@@ -1,0 +1,41 @@
+# Ambiente di sviluppo identico per tutti (docs/architettura.md, D10).
+# Avvio: docker compose up -d
+services:
+  postgres:
+    image: postgres:16.4
+    container_name: arcade-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-arcade}
+      POSTGRES_USER: ${POSTGRES_USER:-arcade}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-arcade_dev}
+      TZ: Europe/Rome
+      PGTZ: Europe/Rome
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./data:/data:ro          # file del kickoff leggibili da COPY come /data/raw/...
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Applica le migrazioni di db/migration a ogni avvio.
+  # Quando l'API Spring Boot userà Flyway, punterà alla stessa cartella: le migrazioni restano una sola.
+  flyway:
+    image: flyway/flyway:10.17.0
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: -connectRetries=10 migrate
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-arcade}
+      FLYWAY_USER: ${POSTGRES_USER:-arcade}
+      FLYWAY_PASSWORD: ${POSTGRES_PASSWORD:-arcade_dev}
+      FLYWAY_LOCATIONS: filesystem:/flyway/sql
+    volumes:
+      - ./db/migration:/flyway/sql:ro
+
+volumes:
+  pgdata:

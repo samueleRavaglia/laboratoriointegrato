@@ -1,0 +1,9 @@
+# Chi viene chiesto in review in automatico, per cartella.
+# Da completare quando entrano BAD-2, BAD-3 e BAD-4.
+/db/              @samueleRavaglia @riccardo-casarotti
+/etl/             @samueleRavaglia
+/api/             @imadelmir
+/web/             @HrarBID2527
+/powerplatform/   @riccardo-casarotti
+/docs/            @samueleRavaglia @riccardo-casarotti
+/docker-compose.yml @samueleRavaglia

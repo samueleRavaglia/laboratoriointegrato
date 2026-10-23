@@ -1,0 +1,39 @@
+# Dati del kickoff: dati personali, non entrano mai in Git (docs/architettura.md, D9)
+data/raw/*
+!data/raw/.gitkeep
+
+# Segreti e configurazione locale
+.env
+*.local.yml
+
+# Java / Spring Boot
+target/
+*.class
+.mvn/wrapper/maven-wrapper.jar
+build/
+.gradle/
+
+# Node / web
+node_modules/
+dist/
+.vite/
+
+# Python (analisi/)
+__pycache__/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Power Platform: si versiona la soluzione spacchettata, non gli zip
+powerplatform/**/*.zip
+*.pbix.bak
+
+# IDE e sistema
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
