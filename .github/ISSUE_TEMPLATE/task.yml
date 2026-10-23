@@ -1,0 +1,33 @@
+name: Task
+description: Una task del piano di lavoro
+labels: []
+body:
+  - type: textarea
+    id: cosa
+    attributes:
+      label: Cosa va fatto
+      description: Il risultato finale, non i passi.
+    validations:
+      required: true
+  - type: input
+    id: chi
+    attributes:
+      label: Chi
+      placeholder: "Nome e ruolo, es. Imad El Mir (BID-2)"
+  - type: input
+    id: giorni
+    attributes:
+      label: Giorni
+      placeholder: "da lun 2/11 a mer 4/11"
+  - type: textarea
+    id: dipende
+    attributes:
+      label: Dipende da
+      placeholder: "#16 Scheletro API"
+  - type: textarea
+    id: fatto
+    attributes:
+      label: Fatto quando
+      value: |
+        - [ ] Il risultato funziona ed è nella repo (PR approvata)
+        - [ ] Chi l'ha fatto sa spiegarlo riga per riga

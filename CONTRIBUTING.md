@@ -3,37 +3,34 @@
 ## Branch
 
 - `main` contiene solo codice approvato. Niente commit diretti.
-- Un branch per issue, con l'id della task nel nome:
-  - `feature/F-10-runner-caricamento`
-  - `fix/STF-05-doppie-letture`
-  - `docs/F-07-definizioni-kpi`
+- Un branch per issue, con prefisso e id della task: `feat/F-10-runner-caricamento`, `fix/STF-05-doppie-letture`, `docs/F-07-definizioni-kpi`, `test/POR-08-isolamento`.
 - Prima di aprire la pull request: `git pull --rebase origin main`.
 
 ## Commit
 
-Messaggi brevi, al presente, con il tipo davanti:
+Messaggi brevi, al presente, con il tipo davanti: `feat:`, `fix:`, `docs:`, `test:`, `chore:`.
 
 ```
 feat: runner di caricamento con COPY in staging
 fix: conversione UTC -> Europe/Rome sui tornelli 2025
-docs: definizioni KPI per il SAL 1
-chore: aggiorna docker-compose
 ```
 
 ## Pull request
 
-- Titolo come il commit principale, descrizione dal template.
-- Nella descrizione: `Closes #<numero issue>`. Così l'issue si chiude da sola al merge e il Project si aggiorna.
-- Almeno **una review**. Sulle parti condivise (`db/`, `api/openapi.yaml`, `docs/`) la review la fa una persona dell'altro team: è la collaborazione BID/BAD che il cliente valuta.
+- Nella descrizione: `Closes #<numero issue>`. L'issue si chiude al merge e il Project si aggiorna.
+- Descrivere scopo, test eseguiti, impatto su schema/API/KPI e note per la demo.
+- Almeno **una review**. Le richieste arrivano in automatico ai due team leader (`.github/CODEOWNERS`).
+- Cambiamenti a modello dati o KPI richiedono la revisione congiunta di una persona BAD e una BID: è la collaborazione che il cliente valuta.
 - Chi approva deve saper spiegare il codice che approva.
 
 ## Database
 
-- Lo schema cambia **solo** con una nuova migrazione in `db/migration/` (`V<n>__descrizione.sql`).
-- Una migrazione già su `main` non si modifica mai.
+- Lo schema cambia **solo** con una nuova migrazione in `db/migrations/` (`V<n>__descrizione.sql`). Una migrazione già su `main` non si modifica mai: la CI blocca la PR.
+- Le viste dei KPI stanno in `db/views/` e si possono modificare.
+- Prima di aprire la PR: `bash scripts/check-db.sh` (serve `docker compose up -d`).
 - Dopo il 30/10 schema e OpenAPI sono congelati: ogni cambiamento passa da una issue discussa con l'altro team.
 
 ## Dati
 
 - I file del kickoff stanno in `data/raw/` e **non entrano in Git**. Se `git status` li mostra, fermati e controlla `.gitignore`.
-- Nessun dato personale in issue, commit, screenshot o log.
+- Nessun dato personale o segreto in issue, commit, test, log o screenshot. Per i test usare dati sintetici (`data/samples/`).

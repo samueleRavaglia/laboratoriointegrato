@@ -1,32 +1,40 @@
-# Dati del kickoff: dati personali, non entrano mai in Git (docs/architettura.md, D9)
+# Dati grezzi del cliente: dati personali, mai in Git (docs/architettura.md, D9)
 data/raw/*
 !data/raw/.gitkeep
+data/export/
+etl/reports/*
+!etl/reports/.gitkeep
 
-# Segreti e configurazione locale
+# Segreti e configurazioni locali
 .env
 *.local.yml
+application-local.yml
 
-# Java / Spring Boot
+# Java / Maven / Gradle
 target/
-*.class
-.mvn/wrapper/maven-wrapper.jar
 build/
 .gradle/
+*.class
+.mvn/wrapper/maven-wrapper.jar
 
 # Node / web
 node_modules/
 dist/
 .vite/
 
-# Python (analisi/)
+# Python (solo analisi/)
 __pycache__/
 .venv/
 venv/
 .ipynb_checkpoints/
 
-# Power Platform: si versiona la soluzione spacchettata, non gli zip
+# Power Platform: si versiona la soluzione spacchettata (pac solution unpack), non gli zip
 powerplatform/**/*.zip
-*.pbix.bak
+
+# Power BI: versioniamo il formato progetto .pbip, non il binario e la cache
+*.pbix
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
 
 # IDE e sistema
 .idea/

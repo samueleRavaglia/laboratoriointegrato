@@ -1,12 +1,10 @@
-# Fine riga coerenti tra Windows, macOS e Linux
-* text=auto
-*.sh   text eol=lf
-*.sql  text eol=lf
-*.yml  text eol=lf
-*.yaml text eol=lf
-*.bat  text eol=crlf
-*.ps1  text eol=crlf
+# Fine riga LF per tutto il testo: evita diff fasulli tra Windows e Linux/Mac
+* text=auto eol=lf
+*.bat eol=crlf
+*.cmd eol=crlf
+*.ps1 eol=crlf
+# Binari
 *.xlsx binary
 *.pbix binary
-*.png  binary
-*.zip  binary
+*.png binary
+*.zip binary

@@ -1,0 +1,17 @@
+codice,edizione,nome_sorgente
+INTERO,2024,Intero
+INTERO,2025,Giornaliero intero
+RIDOTTO,2024,Ridotto
+RIDOTTO,2025,Giornaliero ridotto 8-14 anni
+ABB3,2024,Abb. 3gg
+ABB3,2025,Abbonamento 3 giorni
+FAMILY,2024,Family
+FAMILY,2025,Family 2 adulti + 2 ragazzi
+U8,2024,Omaggio U8
+U8,2025,Gratuito under 8
+BUSINESS,2024,Business
+BUSINESS,2025,Business Day (venerdì mattina)
+VIP,2024,VIP
+VIP,2025,VIP Experience
+STAMPA,2024,Stampa
+STAMPA,2025,Accredito stampa

@@ -21,7 +21,7 @@ Il cliente valuta soprattutto due cose che i fogli Excel oggi non garantiscono: 
 
 ## D1. Un unico repository, una cartella per responsabilità
 
-**Cosa.** Monorepo con cartelle `db/`, `etl/`, `api/`, `web/`, `powerplatform/`, `docs/`, `analisi/`, `data/`.
+**Cosa.** Monorepo con cartelle `db/`, `etl/`, `api/`, `web/`, `powerplatform/`, `docs/`, `analisi/`, `data/`, `scripts/`. Il dettaglio sottocartella per sottocartella è nel README della repo e nei README di ogni area.
 
 **Perché.** È richiesto dalla consegna, ma è anche la scelta giusta: lo schema dati è il contratto tra BAD e BID, e se vive nello stesso repository di chi lo usa ogni modifica è visibile a tutti nella stessa pull request. Le cartelle seguono i **confini di responsabilità**, non i team: così chi apre `db/` sa che lì c'è lo schema, chiunque l'abbia scritto.
 
@@ -44,7 +44,7 @@ Il cliente valuta soprattutto due cose che i fogli Excel oggi non garantiscono: 
 
 ## D3. Il caricamento è ELT in SQL, non un programma separato
 
-**Cosa.** I file vengono caricati con `COPY` di PostgreSQL in `staging`; le trasformazioni sono file `.sql` numerati in `etl/sql/` eseguiti in ordine da uno script. Il foglio Excel viene prima esportato in CSV (un foglio = un file) dallo stesso script.
+**Cosa.** I file vengono caricati con `COPY` di PostgreSQL in `staging`; le trasformazioni sono file `.sql` numerati in `etl/sql/` eseguiti in ordine da uno script. Il foglio Excel viene prima esportato in CSV (un foglio = un file) dallo stesso script. I file SQL sono divisi in tre passi numerati: `01_normalize` (formati), `02_validate` (regole di qualità e scarti), `03_transform` (scrittura in `core`).
 
 **Perché.** I volumi sono piccoli (~200.000 righe in totale): PostgreSQL li trasforma in pochi secondi, quindi non serve uno strumento ETL dedicato. Il SQL è il linguaggio che tutti e 7 conoscono (BAD compresi): chiunque può leggere la regola che scarta le doppie letture e spiegarla, come richiede la commessa. Le stesse trasformazioni girano identiche su 2024, 2025 e 2026.
 
@@ -52,7 +52,7 @@ Il cliente valuta soprattutto due cose che i fogli Excel oggi non garantiscono: 
 
 ## D4. I KPI si calcolano una volta sola, nelle viste `mart`
 
-**Cosa.** Ogni indicatore concordato col cliente diventa una vista (es. `mart.presenze_giornaliere`, `mart.saturazione_padiglione`, `mart.costo_per_contatto`). L'API e Power BI leggono quelle viste e **non applicano altre formule**.
+**Cosa.** Ogni indicatore concordato col cliente diventa una vista (es. `mart.presenze_giornaliere`, `mart.saturazione_padiglione`, `mart.costo_per_contatto`). L'API e Power BI leggono quelle viste e **non applicano altre formule**. Le viste vivono in `db/views/` come migrazioni ripetibili (vedi D11), non in `etl/`.
 
 **Perché.** È il modo più semplice per garantire che "i numeri tornino tra le viste": se il cruscotto, il portale e il report della direzione leggono la stessa vista, non possono divergere. Quando il cliente cambia una definizione (succederà, la commessa lo prevede), si cambia un solo file.
 
@@ -108,8 +108,24 @@ Il cliente valuta soprattutto due cose che i fogli Excel oggi non garantiscono: 
 
 ## D10. Ambiente identico per tutti con Docker
 
-**Cosa.** `docker compose up` avvia PostgreSQL con la stessa versione e configurazione per tutti, e un servizio Flyway applica le migrazioni di `db/migration/` a ogni avvio.
+**Cosa.** `docker compose up` avvia PostgreSQL 16 con la stessa versione e configurazione per tutti, e un servizio Flyway che applica `db/migrations/`, `db/views/` e `db/permissions/` a ogni avvio.
 
-**Perché.** Sette persone con sette installazioni diverse di PostgreSQL perdono ore su problemi di ambiente. Con Flyway lo schema è versionato come il codice: chi scarica la repo ottiene esattamente lo schema degli altri.
+**Perché.** Sette persone con sette installazioni diverse di PostgreSQL perdono ore su problemi di ambiente. Con Flyway lo schema è versionato come il codice: chi scarica la repo ottiene esattamente lo schema degli altri. Le migrazioni le applica Flyway in Docker e non Spring Boot, così il database è utilizzabile da subito anche da chi non avvia l'API (BAD, Power BI).
 
-**Aggiornamento 23/10/2026.** Le migrazioni le applica un servizio `flyway` in Docker Compose, non Spring Boot. Così il database è utilizzabile da subito, anche da chi non avvia l'API (BAD, Power BI). Quando l'API userà Flyway punterà alla stessa cartella `db/migration/`: le migrazioni restano una sola.
+**Una sola cartella di migrazioni.** Quando l'API userà Flyway punterà alle stesse cartelle di `db/`. Non esiste una seconda copia in `api/src/main/resources`: due posti per lo stesso schema finirebbero per divergere.
+
+## D11. Viste e permessi come migrazioni ripetibili
+
+**Cosa.** Tabelle e indici stanno in `db/migrations/` come migrazioni versionate (`V<n>__nome.sql`, mai modificate dopo il merge). Le viste dei KPI stanno in `db/views/` e i permessi in `db/permissions/` come migrazioni **ripetibili** (`R__<nn>_nome.sql`): Flyway le riapplica quando il file cambia, dopo tutte le versionate, in ordine alfabetico.
+
+**Perché.** Il cliente cambierà le definizioni dei KPI e la commessa lo prevede. Con una vista in una migrazione versionata ogni correzione richiederebbe una nuova migrazione; come file ripetibile si modifica il file e la PR mostra esattamente cosa è cambiato nella definizione. Resta una sola definizione per ogni KPI (D4).
+
+**Controllo automatico.** `scripts/check-db.sh` ricostruisce un database da zero applicando tutto nello stesso ordine di Flyway ed esegue `db/tests/`; su ogni PR la CI lo lancia e blocca la modifica o la cancellazione di migrazioni già su `main`.
+
+**Scartato.** Viste dentro `etl/sql/` (una quarta fase `04_marts`): le avrebbe separate dallo schema e dai permessi, e il BAD che le usa in Power BI le avrebbe cercate nel posto sbagliato.
+
+## D12. Convenzioni di nomi e lingua
+
+**Cosa.** Codice e cartelle di codice in inglese (`staff-dashboard`, `exhibitor-portal`, pacchetti Java `it.arcade.*`). Documenti, schemi e oggetti del database in italiano (`qualita`, `core.contratto`), perché sono il linguaggio condiviso con il cliente e con il BAD. Date e ore sempre `timestamptz`, riferimento `Europe/Rome`. Fine riga LF in tutta la repo (`.gitattributes`).
+
+**Perché.** Il database è il punto d'incontro tra BAD e BID e il cliente ne legge i nomi: meglio che parlino la sua lingua. Il codice Java e web segue invece le convenzioni dei suoi strumenti.

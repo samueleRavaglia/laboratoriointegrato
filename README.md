@@ -1,28 +1,37 @@
 # ARCADE Milano · Laboratorio integrato
 
-Piattaforma unica per la fiera ARCADE Milano: vendita di stand e sponsorizzazioni, acquisizione di biglietteria, tornelli e scanner, Business Intelligence per organizzatori ed espositori.
+Piattaforma unica per la fiera ARCADE Milano: vendita di stand e sponsorizzazioni, acquisizione di biglietteria, tornelli e scanner agli stand, Business Intelligence per organizzatori ed espositori.
 
-Team: 3 BID (Business Intelligence Software Developer) e 4 BAD (Business Application Developer). Il punto d'incontro tra i due team è il **modello dati condiviso** in PostgreSQL.
+Team: 3 BID (Business Intelligence Software Developer) e 4 BAD (Business Application Developer). Il punto d'incontro è il **modello dati condiviso** in PostgreSQL: il BID lo progetta e lo alimenta, il BAD porta i dati commerciali e ci costruisce sopra la BI direzionale.
 
-## Struttura della repo
+## Come è organizzata la repo
 
-Le cartelle seguono le responsabilità, non i team (vedi [docs/architettura.md](docs/architettura.md), decisione D1).
+Le cartelle seguono le responsabilità, non i team ([docs/architettura.md](docs/architettura.md), D1). I nomi del codice sono in inglese, i documenti in italiano.
 
-| Cartella | Contenuto | Riferimento |
-|---|---|---|
-| `db/migration/` | Migrazioni Flyway dello schema PostgreSQL (`staging`, `core`, `mart`, `qualita`) | BID-1 · BAD-1 |
-| `etl/` | Runner di caricamento, trasformazioni SQL numerate (`etl/sql/`), test di riconciliazione (`etl/test/`) | BID-1 |
-| `api/` | REST API Java / Spring Boot e contratto `openapi.yaml` | BID-2 |
-| `web/` | Cruscotto staff (`web/staff/`) e portale espositori (`web/portale/`) | BID-3 |
-| `powerplatform/` | Soluzione Power Apps esportata con `pac solution unpack`, flussi, report Power BI | BAD |
-| `docs/` | Architettura, analisi dati, KPI, processo di vendita, stato settimanale al cliente | tutti |
-| `analisi/` | Script di esplorazione dei dati | tutti |
-| `data/reference/` | Tabelle di riferimento versionate (province, abbinamento espositori 2024) | tutti |
-| `data/raw/` | File del kickoff. **Non entra in Git** (dati personali, decisione D9) | — |
+| Cartella | Contenuto |
+|---|---|
+| `db/` | Schema PostgreSQL: `migrations/` (versionate), `views/` (KPI, ripetibili), `permissions/`, `tests/`. Vedi [db/README.md](db/README.md) |
+| `etl/` | Caricamento dei file sorgente: `extract/`, `staging/`, `sql/01_normalize` → `02_validate` → `03_transform`, `quality-rules/`, `reports/` |
+| `api/` | REST API Java / Spring Boot, un pacchetto per dominio in `src/main/java/it/arcade/`. Contratto `openapi.yaml` |
+| `web/` | `staff-dashboard/` (cruscotto in fiera), `exhibitor-portal/` (portale espositori), `shared/` |
+| `powerplatform/` | `solutions/` (Power Apps e Power Automate spacchettati), `environment-variables/`, `powerbi/` (progetto `.pbip`) |
+| `analisi/` | Profilazione esplorativa dei dati: riproduce i numeri di `docs/analisi-dati.md` |
+| `data/` | `raw/` (**non in Git**), `reference/` (tabelle di decodifica), `samples/` (solo dati sintetici) |
+| `docs/` | Analisi, architettura, KPI, dizionario dati, API, sicurezza, test, processo, UI, note riunioni, stato settimanale |
+| `scripts/` | Comandi di utilità, a partire da `check-db.sh` |
+
+## Principi
+
+1. PostgreSQL è il modello dati condiviso; schema e ownership si concordano tra BAD e BID.
+2. Ogni KPI è definito una volta sola, in una vista di `db/views/`, e riusato da API e Power BI.
+3. Le importazioni sono ripetibili e tracciabili; le anomalie non si scartano mai in silenzio: finiscono in `qualita.anomalia`.
+4. Nessun segreto, dato personale o esportazione originale nei commit.
+5. Il portale si protegge lato server: l'identità dell'espositore viene dal token, mai dal browser.
+6. Ogni cambio di schema passa da una migrazione versionata e da una review.
 
 ## Avvio in locale
 
-Prerequisiti: Docker Desktop, Git.
+Prerequisiti: Docker Desktop e Git.
 
 ```bash
 git clone https://github.com/samueleRavaglia/laboratoriointegrato.git
@@ -31,25 +40,29 @@ cp .env.example .env          # su Windows: copy .env.example .env
 docker compose up -d
 ```
 
-`docker compose up` avvia PostgreSQL e applica le migrazioni Flyway di `db/migration/`. Il database risponde su `localhost:5432` (credenziali nel file `.env`).
-
-Per controllare che sia tutto a posto:
+`docker compose up` avvia PostgreSQL 16 e un servizio Flyway che applica le migrazioni. Il database risponde su `localhost:5432`.
 
 ```bash
-docker compose ps                         # postgres "healthy", flyway "exited (0)"
-docker compose logs flyway                # elenco delle migrazioni applicate
-docker compose exec postgres psql -U arcade -d arcade -c "\dn"   # schemi staging, core, mart, qualita
+docker compose ps                                              # db "healthy", flyway "exited (0)"
+docker compose logs flyway                                     # migrazioni applicate
+docker compose exec db psql -U arcade -d arcade -c "\dn"      # staging, core, mart, qualita
 ```
 
-Poi copia i file consegnati al kickoff in `data/raw/`. La cartella è esclusa da Git, quindi i file restano solo sul tuo computer.
+Poi copia i sette file consegnati al kickoff in `data/raw/` (nomi esatti in [data/README.md](data/README.md)). La cartella è esclusa da Git.
+
+Per riprodurre i numeri dell'analisi:
+
+```bash
+pip install -r analisi/requirements.txt
+python analisi/profilazione.py
+```
 
 ## Come lavoriamo
 
-Le regole su branch, commit e pull request sono in [CONTRIBUTING.md](CONTRIBUTING.md). In breve: nessun commit diretto su `main`, un branch per issue, pull request con almeno una review.
+Branch, commit e pull request: [CONTRIBUTING.md](CONTRIBUTING.md). Sicurezza e dati personali: [SECURITY.md](SECURITY.md).
 
-Il piano di lavoro è nel GitHub Project del team: 6 epic, 67 task, milestone settimanali da S1 (SAL 1, 30 ottobre) a S6 (consegna, 4 dicembre).
+Il piano è nel GitHub Project del team: 6 epic, 67 task, milestone settimanali da S1 (SAL 1, 30 ottobre) a S6 (consegna, 4 dicembre).
 
-## Documenti
+## Stato
 
-- [Architettura e decisioni](docs/architettura.md)
-- [Analisi dei dati del kickoff](docs/analisi-dati.md)
+Le cartelle con `.gitkeep` sono punti di organizzazione previsti, non funzionalità già implementate. Oggi esistono: lo schema iniziale (`V1__schemi.sql`), l'ambiente Docker, le tabelle di riferimento (province e tipi biglietto), lo script di profilazione e il controllo automatico del database.

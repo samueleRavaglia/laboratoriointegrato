@@ -1,7 +1,7 @@
 # Analisi dei dati consegnati al kickoff
 
 > Stato: bozza del 16/10/2026, da discutere con il cliente prima del SAL 1 (30/10).
-> Le etichette **[Axx]** sono i codici anomalia usati anche nello schema `qualita`. Lo script di profilazione che rigenera questi numeri va aggiunto in `analisi/`.
+> Ogni numero qui sotto si rigenera con `python analisi/profilazione.py`; le etichette **[Axx]** corrispondono alle sezioni stampate dallo script.
 
 ## 1. Cosa ci hanno dato
 
