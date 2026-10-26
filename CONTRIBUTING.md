@@ -30,6 +30,13 @@ fix: conversione UTC -> Europe/Rome sui tornelli 2025
 - Prima di aprire la PR: `bash scripts/check-db.sh` (serve `docker compose up -d`).
 - Dopo il 30/10 schema e OpenAPI sono congelati: ogni cambiamento passa da una issue discussa con l'altro team.
 
+## Power Platform
+
+- Nel repository va la soluzione **spacchettata** (`powerplatform/solutions/LaboratorioIntegrato/`), mai lo zip: lo produce `scripts/pp-export.ps1`.
+- Ogni componente si crea dentro la soluzione `LaboratorioIntegrato`, con publisher `kineticteam` (prefisso `kteam`).
+- Un'esportazione alla volta: avvisa il team prima di lanciare lo script. I conflitti si risolvono ri-esportando, non modificando l'XML a mano.
+- Dettagli in [powerplatform/README.md](powerplatform/README.md).
+
 ## Dati
 
 - I file del kickoff stanno in `data/raw/` e **non entrano in Git**. Se `git status` li mostra, fermati e controlla `.gitignore`.

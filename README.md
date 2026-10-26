@@ -14,11 +14,11 @@ Le cartelle seguono le responsabilità, non i team ([docs/architettura.md](docs/
 | `etl/` | Caricamento dei file sorgente: `extract/`, `staging/`, `sql/01_normalize` → `02_validate` → `03_transform`, `quality-rules/`, `reports/` |
 | `api/` | REST API Java / Spring Boot, un pacchetto per dominio in `src/main/java/it/arcade/`. Contratto `openapi.yaml` |
 | `web/` | `staff-dashboard/` (cruscotto in fiera), `exhibitor-portal/` (portale espositori), `shared/` |
-| `powerplatform/` | `solutions/` (Power Apps e Power Automate spacchettati), `environment-variables/`, `powerbi/` (progetto `.pbip`) |
+| `powerplatform/` | `solutions/LaboratorioIntegrato/` (Power Apps e Power Automate spacchettati con `pac`), `environment-variables/`, `powerbi/` (progetto `.pbip`). Vedi [powerplatform/README.md](powerplatform/README.md) |
 | `analisi/` | Profilazione esplorativa dei dati: riproduce i numeri di `docs/analisi-dati.md` |
 | `data/` | `raw/` (**non in Git**), `reference/` (tabelle di decodifica), `samples/` (solo dati sintetici) |
 | `docs/` | Analisi, architettura, KPI, dizionario dati, API, sicurezza, test, processo, UI, note riunioni, stato settimanale |
-| `scripts/` | Comandi di utilità, a partire da `check-db.sh` |
+| `scripts/` | Comandi di utilità: `check-db.sh` (database), `pp-export.ps1` e `pp-pack.ps1` (soluzione Power Platform) |
 
 ## Principi
 
@@ -50,6 +50,8 @@ docker compose exec db psql -U arcade -d arcade -c "\dn"      # staging, core, m
 
 Poi copia i sette file consegnati al kickoff in `data/raw/` (nomi esatti in [data/README.md](data/README.md)). La cartella è esclusa da Git.
 
+Per chi lavora su Power Platform (BAD): installa la Power Platform CLI, collegati all'ambiente del team e importa la soluzione con `.\scripts\pp-pack.ps1 -Import`. Passi completi in [powerplatform/README.md](powerplatform/README.md).
+
 Per riprodurre i numeri dell'analisi:
 
 ```bash
@@ -65,4 +67,4 @@ Il piano è nel GitHub Project del team: 6 epic, 67 task, milestone settimanali 
 
 ## Stato
 
-Le cartelle con `.gitkeep` sono punti di organizzazione previsti, non funzionalità già implementate. Oggi esistono: lo schema iniziale (`V1__schemi.sql`), l'ambiente Docker, le tabelle di riferimento (province e tipi biglietto), lo script di profilazione e il controllo automatico del database.
+Le cartelle con `.gitkeep` sono punti di organizzazione previsti, non funzionalità già implementate. Oggi esistono: lo schema iniziale (`V1__schemi.sql`), l'ambiente Docker, le tabelle di riferimento (province e tipi biglietto), lo script di profilazione, il controllo automatico del database e la soluzione Power Platform `LaboratorioIntegrato` (publisher `kineticteam`, ancora senza componenti).
