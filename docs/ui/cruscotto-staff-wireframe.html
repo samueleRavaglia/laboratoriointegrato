@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cruscotto staff · wireframe</title>
+<!--
+  Wireframe del cruscotto staff (STF-01). Specifica: docs/ui/cruscotto-staff.md.
+  Schermo 1920x1080 disegnato a misura reale e rimpicciolito per stare nella finestra.
+  Tutti i numeri sono DI ESEMPIO e tornano tra loro: padiglioni = totale, varchi = padiglioni.
+-->
+<style>
+  :root {
+    --pagina: #e9e9e7;
+    --schermo: #16171a;
+    --pannello: #22242a;
+    --linea: #3a3d45;
+    --testo: #f2f2f0;
+    --tenue: #a9acb5;
+    --oggi: #f2f2f0;
+    --prima: #6b6f7a;
+    --ok: #4cc38a;
+    --attenzione: #f0b429;
+    --allarme: #ef5350;
+    --nota: #5a5d66;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--pagina); color: #1d1e22; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1240px; margin: 0 auto; padding: 32px max(16px, 3vw) 64px; display: grid; gap: 24px; }
+  h1 { margin: 0; font-size: 28px; }
+  p { margin: 0; max-width: 72ch; line-height: 1.5; }
+  .nota { color: var(--nota); font-size: 14px; }
+
+  /* Lo schermo: 1920x1080 reali, scalati con transform */
+  .cornice { width: 100%; aspect-ratio: 16 / 9; position: relative; overflow: hidden; border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,.25); background: var(--schermo); }
+  .schermo { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; transform-origin: 0 0;
+             background: var(--schermo); color: var(--testo); padding: 36px 48px; display: grid; gap: 24px;
+             grid-template-rows: auto 272px 264px 1fr; font-variant-numeric: tabular-nums; }
+
+  .testa { display: flex; justify-content: space-between; align-items: baseline; font-size: 32px; }
+  .testa b { font-size: 40px; }
+  .stato { display: flex; align-items: center; gap: 14px; }
+  .stato i { width: 22px; height: 22px; border-radius: 50%; background: var(--ok); display: inline-block; }
+  .ora { font-size: 48px; font-weight: 700; margin-right: 32px; }
+
+  .pannello { background: var(--pannello); border: 2px solid var(--linea); border-radius: 14px; padding: 20px 30px; display: grid; align-content: start; gap: 6px; min-width: 0; }
+  .etichetta { font-size: 28px; color: var(--tenue); text-transform: uppercase; letter-spacing: .06em; }
+  .etichetta .come { text-transform: none; letter-spacing: 0; font-size: 26px; margin-left: 12px; }
+  .principali { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grande { font-size: 128px; font-weight: 700; line-height: 1; }
+  .grande small { font-size: 56px; font-weight: 500; color: var(--tenue); margin-right: 12px; }
+  .confronto { font-size: 34px; }
+  .confronto b { color: var(--ok); }
+  .spiega { font-size: 26px; color: var(--tenue); }
+
+  .padiglioni { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .padiglioni h2 { margin: 0 0 4px; font-size: 32px; font-weight: 600; display: flex; justify-content: space-between; align-items: baseline; }
+  .padiglioni h2 em { font-style: normal; font-weight: 400; font-size: 26px; color: var(--ok); }
+  .riga { display: flex; justify-content: space-between; align-items: baseline; font-size: 28px; color: var(--tenue); line-height: 1.1; }
+  .riga b { font-size: 64px; color: var(--testo); font-weight: 700; }
+  .riga.piccola b { font-size: 44px; }
+  .varchi-pad { font-size: 28px; color: var(--tenue); line-height: 1.2; }
+  .varchi-pad b { color: var(--testo); font-size: 32px; }
+
+  .basso { display: grid; grid-template-columns: 1fr 600px; gap: 24px; min-height: 0; }
+  .grafico { grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; overflow: hidden; }
+  .grafico svg { display: block; height: 200px; }
+  .grafico svg { width: 100%; }
+  .legenda { display: flex; gap: 36px; font-size: 26px; color: var(--tenue); }
+  .legenda span { display: inline-flex; align-items: center; gap: 12px; }
+  .legenda i { width: 26px; height: 26px; border-radius: 4px; display: inline-block; }
+  .destra { display: grid; gap: 4px; align-content: start; }
+  .voce { display: flex; justify-content: space-between; align-items: baseline; font-size: 28px; color: var(--tenue); border-bottom: 2px solid var(--linea); padding-bottom: 2px; line-height: 1.2; }
+  .voce b { font-size: 36px; color: var(--testo); }
+  .destra .etichetta + .voce { margin-top: 2px; }
+  .destra .etichetta.dopo { margin-top: 4px; }
+
+  .esempio { position: absolute; right: 48px; bottom: 6px; font-size: 20px; color: var(--prima); }
+
+  /* Stati */
+  .stati { display: grid; gap: 12px; }
+  .fascia { border-radius: 8px; padding: 14px 18px; font-size: 16px; display: flex; gap: 12px; align-items: center; background: var(--schermo); color: var(--testo); }
+  .fascia i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; flex: none; }
+  .fascia.ritardo i { background: var(--attenzione); }
+  .fascia.perso { background: var(--allarme); color: #fff; font-weight: 600; }
+  .fascia.perso i { background: #fff; }
+  .fascia.simulazione { background: repeating-linear-gradient(-45deg, #2d2f36 0 14px, #26282e 14px 28px); font-weight: 700; letter-spacing: .04em; }
+  .fascia.simulazione i { background: var(--attenzione); }
+  table.legenda-stati { border-collapse: collapse; width: 100%; font-size: 15px; background: #fff; border-radius: 8px; overflow: hidden; }
+  .legenda-stati td, .legenda-stati th { text-align: left; padding: 10px 14px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  .tabella { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cruscotto staff · wireframe</h1>
+  <p>Lo schermo grande che lo staff guarda in fiera, a misura reale (1920×1080) rimpicciolito per stare nella finestra. Specifica completa, parole da usare e fonti dei dati in <code>docs/ui/cruscotto-staff.md</code>.</p>
+  <p class="nota">Tutti i numeri sono di esempio, simili al sabato 2025, e tornano tra loro: i padiglioni sommano il totale e i varchi sommano i padiglioni.</p>
+
+  <div class="cornice" id="cornice">
+    <div class="schermo" id="schermo">
+      <header class="testa">
+        <div><b>ARCADE Milano 2026</b> · Sabato 19 dicembre · giorno 2 di 3</div>
+        <div class="stato"><span class="ora">11:42</span><i></i>In diretta</div>
+      </header>
+
+      <section class="principali">
+        <div class="pannello">
+          <span class="etichetta">Presenza stimata<span class="come">chi è entrato nelle ultime 4 ore</span></span>
+          <span class="grande"><small>circa</small>16.400</span>
+          <span class="confronto"><b>▲ 16%</b> sulla stessa ora del 2025</span>
+        </div>
+        <div class="pannello">
+          <span class="etichetta">Ingressi oggi<span class="come">passaggi validi ai varchi dalle 9:00</span></span>
+          <span class="grande">16.420</span>
+          <span class="confronto"><b>▲ 16%</b> sulla stessa ora del 2025</span>
+        </div>
+      </section>
+
+      <section class="padiglioni">
+        <div class="pannello">
+          <h2>P1 · Console &amp; PC<em>● varchi ok</em></h2>
+          <div class="riga">presenza stimata <b>~11.200</b></div>
+          <div class="riga piccola">ingressi da P1 oggi <b>11.230</b></div>
+          <div class="varchi-pad">ultima ora · Nord <b>3.580</b> · Sud <b>2.750</b></div>
+        </div>
+        <div class="pannello">
+          <h2>P2 · Esports &amp; Community<em>● varchi ok</em></h2>
+          <div class="riga">presenza stimata <b>~3.400</b></div>
+          <div class="riga piccola">ingressi da P2 oggi <b>3.390</b></div>
+          <div class="varchi-pad">ultima ora · Ovest <b>1.950</b></div>
+        </div>
+        <div class="pannello">
+          <h2>P3 · Indie, Retro &amp; Cosplay<em>● varchi ok</em></h2>
+          <div class="riga">presenza stimata <b>~1.800</b></div>
+          <div class="riga piccola">ingressi da P3 oggi <b>1.800</b></div>
+          <div class="varchi-pad">ultima ora · Est <b>1.020</b></div>
+        </div>
+      </section>
+
+      <section class="basso">
+        <div class="pannello grafico">
+          <span class="etichetta">Ingressi per ora · oggi e sabato 2025</span>
+          <svg id="barre" viewBox="0 0 1300 300" preserveAspectRatio="none" role="img" aria-label="Ingressi per ora, oggi e sabato 2025"></svg>
+          <div class="legenda">
+            <span><i style="background: var(--oggi)"></i>oggi</span>
+            <span><i style="background: var(--prima)"></i>sabato 2025</span>
+            <span><i style="border: 3px dashed var(--oggi)"></i>ora in corso, incompleta</span>
+          </div>
+        </div>
+        <div class="pannello destra">
+          <span class="etichetta">Sicurezza</span>
+          <div class="voce">respinti dopo un ingresso (15 min) <b>3</b></div>
+          <span class="etichetta dopo">Stand più visitati<span class="come">visite, ultima ora</span></span>
+          <div class="voce">P1-A02 <b>412</b></div>
+          <div class="voce">P1-C01 <b>388</b></div>
+          <div class="voce">P2-B03 <b>301</b></div>
+        </div>
+      </section>
+
+      <span class="esempio">wireframe · dati di esempio</span>
+    </div>
+  </div>
+
+  <h1>Stati</h1>
+  <p>Come cambia la riga in alto dello schermo. I numeri restano visibili, ma dicono sempre a che ora si sono fermati.</p>
+  <div class="stati">
+    <div class="fascia"><i style="background: var(--ok)"></i>11:42 · In diretta: ultimo dato da meno di 60 secondi</div>
+    <div class="fascia ritardo"><i></i>11:42 · Ultimo dato 3 min fa: nessun passaggio registrato da 1–5 minuti in orario di apertura</div>
+    <div class="fascia perso"><i></i>Collegamento perso alle 11:37: i numeri sono fermi a quell'ora</div>
+    <div class="fascia simulazione"><i></i>SIMULAZIONE · dati del sabato 2025 accelerati (STF-07): non è la fiera vera</div>
+  </div>
+  <div class="tabella">
+    <table class="legenda-stati">
+      <tr><th>Momento</th><th>Cosa mostra lo schermo</th></tr>
+      <tr><td>Prima delle 9:00</td><td>Zeri, e "Apertura alle 9:00" al posto del confronto con il 2025</td></tr>
+      <tr><td>Dopo le 19:00</td><td>Numeri finali del giorno e picco della presenza stimata con l'ora</td></tr>
+      <tr><td>Varco senza passaggi da 5 minuti</td><td>Nel titolo della scheda del padiglione "● P1-Nord fermo" in rosso al posto di "● varchi ok"</td></tr>
+    </table>
+  </div>
+</main>
+
+<script>
+  // Scala lo schermo 1920x1080 alla larghezza della cornice.
+  const cornice = document.getElementById('cornice'), schermo = document.getElementById('schermo');
+  const adatta = () => { schermo.style.transform = `scale(${cornice.clientWidth / 1920})`; };
+  new ResizeObserver(adatta).observe(cornice);
+  adatta();
+
+  // Barre di esempio: oggi fino alle 11:42 (l'11 e' incompleta), sabato 2025 per intero.
+  const ore = [9, 10, 11, 12, 13, 14, 15, 16, 17];
+  const oggi = { 9: 2180, 10: 7050, 11: 7190 };
+  const prima = { 9: 1980, 10: 6950, 11: 8000, 12: 2650, 13: 560, 14: 480, 15: 470, 16: 420, 17: 230 };
+  const svg = document.getElementById('barre'), ns = 'http://www.w3.org/2000/svg';
+  const W = 1300, H = 300, basso = 250, alto = 10, max = 8000, passo = W / ore.length, larga = passo * 0.34;
+  const y = (v) => basso - (v / max) * (basso - alto);
+  const el = (nome, attr) => { const e = document.createElementNS(ns, nome); for (const k in attr) e.setAttribute(k, attr[k]); svg.appendChild(e); return e; };
+  for (const v of [2000, 4000, 6000, 8000]) el('line', { x1: 0, x2: W, y1: y(v), y2: y(v), stroke: '#3a3d45', 'stroke-width': 2 });
+  ore.forEach((h, i) => {
+    const x = i * passo + passo * 0.14;
+    el('rect', { x, y: y(prima[h]), width: larga, height: basso - y(prima[h]), fill: '#6b6f7a', rx: 4 });
+    if (oggi[h] !== undefined) {
+      const inCorso = h === 11;
+      el('rect', { x: x + larga + 6, y: y(oggi[h]), width: larga, height: basso - y(oggi[h]), rx: 4,
+                   fill: inCorso ? 'transparent' : '#f2f2f0', stroke: inCorso ? '#f2f2f0' : 'none',
+                   'stroke-width': inCorso ? 4 : 0, 'stroke-dasharray': inCorso ? '12 8' : '' });
+    }
+    const t = el('text', { x: i * passo + passo / 2, y: 292, fill: '#a9acb5', 'font-size': 28, 'text-anchor': 'middle' });
+    t.textContent = h;
+  });
+</script>
+</body>
+</html>
