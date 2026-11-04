@@ -54,6 +54,12 @@ Poi copia i sette file consegnati al kickoff in `data/raw/` (nomi esatti in [dat
 bash scripts/carica-dati.sh    # staging -> core, anomalie in qualita.anomalia, esito in etl/reports/
 ```
 
+Su Windows gli script `.sh` vanno lanciati da **Git Bash**. In PowerShell `bash` apre la bash di WSL, che non vede la configurazione Docker del progetto: da PowerShell si usa il percorso completo.
+
+```powershell
+& "C:\Program Files\Git\bin\bash.exe" scripts/carica-dati.sh
+```
+
 Per chi lavora su Power Platform (BAD): installa la Power Platform CLI, collegati all'ambiente del team e importa la soluzione con `.\scripts\pp-pack.ps1 -Import`. Passi completi in [powerplatform/README.md](powerplatform/README.md).
 
 Per riprodurre i numeri dell'analisi:
