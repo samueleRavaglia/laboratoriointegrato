@@ -9,6 +9,7 @@ BEGIN
         'staging.visite_stand_2025', 'staging.contatti_stand_2025', 'staging.commerciale_espositori',
         'staging.commerciale_planimetria', 'staging.commerciale_listino_2026', 'staging.commerciale_contratti',
         'staging.commerciale_righe_contratto', 'staging.ref_province', 'staging.ref_tipi_biglietto',
+        'staging.ref_abbinamento_2024',
         'core.edizione', 'core.data', 'core.padiglione', 'core.varco', 'core.fascia_eta', 'core.provincia',
         'core.provincia_variante', 'core.tipo_biglietto', 'core.tipo_biglietto_nome', 'core.stand', 'core.espositore',
         'core.biglietto', 'core.ingresso', 'core.visita_stand_oraria', 'core.persona_contatto', 'core.contatto_stand',

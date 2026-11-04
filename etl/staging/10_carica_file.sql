@@ -5,7 +5,8 @@
 TRUNCATE staging.biglietteria_2024, staging.biglietteria_2025, staging.tornelli_2024, staging.tornelli_2025,
          staging.visite_stand_2025, staging.contatti_stand_2025, staging.commerciale_espositori,
          staging.commerciale_planimetria, staging.commerciale_listino_2026, staging.commerciale_contratti,
-         staging.commerciale_righe_contratto, staging.ref_province, staging.ref_tipi_biglietto
+         staging.commerciale_righe_contratto, staging.ref_province, staging.ref_tipi_biglietto,
+         staging.ref_abbinamento_2024
     RESTART IDENTITY;
 
 -- biglietteria: separatore ';', 2025 in UTF-8 con accenti
@@ -49,6 +50,8 @@ COPY staging.ref_province (valore_sorgente, sigla, nome)
     FROM '/data/reference/province.csv' (FORMAT csv, HEADER, NULL '\N');
 COPY staging.ref_tipi_biglietto (codice, edizione, nome_sorgente)
     FROM '/data/reference/tipi_biglietto.csv' (FORMAT csv, HEADER, NULL '\N');
+COPY staging.ref_abbinamento_2024 (id_contratto, id_espositore, metodo, ragione_sociale_contratto, ragione_sociale_anagrafica)
+    FROM '/data/reference/abbinamento_contratti_2024.csv' (FORMAT csv, HEADER, NULL '\N');
 
 -- Un nuovo caricamento sostituisce le anomalie del precedente per gli stessi file:
 -- ogni trasformazione le riscrive. I dati arrivati dall'API (sorgente 'api') non si toccano.
