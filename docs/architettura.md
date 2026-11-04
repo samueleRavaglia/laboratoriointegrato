@@ -87,6 +87,8 @@ Il cliente valuta soprattutto due cose che i fogli Excel oggi non garantiscono: 
 
 **Perché.** Un solo punto d'ingresso applica le stesse validazioni a tutti, e il database resta in mano al BID.
 
+**Mappatura (4/11).** Le tabelle Dataverse del commerciale e la loro corrispondenza campo per campo con `core`, con la fonte di ogni dato, sono in [data-dictionary/mapping-dataverse-core.md](data-dictionary/mapping-dataverse-core.md).
+
 **Rischio da verificare.** In Power Automate e Power Apps i connettori **HTTP** e **PostgreSQL** sono *premium*: se le licenze del corso non li includono, servono alternative (es. scrittura su Dataverse o su un file condiviso e importazione periodica dal lato nostro, che però non è tempo reale). Power BI su un database locale richiede inoltre un *gateway* per l'aggiornamento dal servizio: per la demo basta Power BI Desktop.
 
 ## D8. Sicurezza: ogni espositore vede solo il proprio stand, i minori non escono mai
