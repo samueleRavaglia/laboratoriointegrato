@@ -9,15 +9,16 @@ GROUP BY codice, azione
 ORDER BY codice, azione;
 
 \echo
-\echo 'Riconciliazione pubblico (atteso = profilazione dei dati, confermata dal brief)'
+\echo 'Riconciliazione pubblico (atteso = profilazione dei dati, confermata dal brief; letto dalla vista mart)'
 WITH atteso(edizione, biglietti, presenze) AS (VALUES (2024, 35719, 45660), (2025, 42556, 54599))
 SELECT a.edizione,
-       (SELECT count(*) FROM core.biglietto b WHERE b.edizione = a.edizione)                         AS biglietti,
-       a.biglietti                                                                                   AS biglietti_attesi,
-       (SELECT count(*) FROM core.ingresso i WHERE i.edizione = a.edizione AND i.stato = 'valido')  AS presenze,
-       a.presenze                                                                                    AS presenze_attese,
-       CASE WHEN (SELECT count(*) FROM core.biglietto b WHERE b.edizione = a.edizione) = a.biglietti
-             AND (SELECT count(*) FROM core.ingresso i WHERE i.edizione = a.edizione AND i.stato = 'valido') = a.presenze
-            THEN 'ok' ELSE 'DIVERSO' END                                                             AS esito
+       p.biglietti_venduti                                                          AS biglietti,
+       a.biglietti                                                                  AS biglietti_attesi,
+       p.presenze,
+       a.presenze                                                                   AS presenze_attese,
+       p.conversione_pct,
+       CASE WHEN p.biglietti_venduti = a.biglietti AND p.presenze = a.presenze
+            THEN 'ok' ELSE 'DIVERSO' END                                            AS esito
 FROM atteso a
+JOIN mart.presenze_edizione p ON p.edizione = a.edizione
 ORDER BY a.edizione;
