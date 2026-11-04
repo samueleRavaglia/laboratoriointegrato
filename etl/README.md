@@ -23,6 +23,6 @@ Serve solo Docker Desktop e i file del kickoff in `data/raw/`. Lo script aggiorn
 
 ## Come si aggiunge un passo
 
-I file in `sql/` sono numerati e si eseguono in ordine: prima tutte le cartelle `01_normalize`, poi `02_validate`, `03_transform`, `04_report`; dentro ogni cartella in ordine di nome. Usiamo `10_` per i riferimenti, `20_` biglietteria, `30_` tornelli, `40_` stand, `50_` commerciale. I passi condividono la stessa sessione, quindi una tabella `TEMP` creata in `01_normalize` è visibile anche ai passi successivi. Le viste dei KPI **non** stanno qui: vivono in `db/views/`.
+I file in `sql/` sono numerati e si eseguono in ordine: prima tutte le cartelle `01_normalize`, poi `02_validate`, `03_transform`, `04_report`; dentro ogni cartella in ordine di nome. Usiamo `10_` per i riferimenti, `20_` biglietteria, `30_` tornelli, `40_` stand, `50_` anagrafiche commerciali (espositori, stand, listini), `55_` contratti, righe e pagamenti. I passi condividono la stessa sessione, quindi una tabella `TEMP` creata in `01_normalize` è visibile anche ai passi successivi. Le viste dei KPI **non** stanno qui: vivono in `db/views/`.
 
 Ogni caricamento registra sorgente, timestamp, righe lette, accettate e scartate, più le anomalie con motivazione in `qualita.anomalia`. Non correggere né eliminare in silenzio record originali. Nei test usare dati sintetici. I test di riconciliazione sui numeri del brief stanno in `db/tests/`.
