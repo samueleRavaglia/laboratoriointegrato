@@ -38,5 +38,13 @@ services:
     volumes:
       - ./db:/flyway/db:ro
 
+  # Converte l'Excel del commerciale in CSV (un foglio = un file) in data/export/.
+  # Non parte con "up": lo lancia scripts/carica-dati.sh (profilo etl).
+  extract:
+    build: ./etl/extract
+    profiles: ["etl"]
+    volumes:
+      - ./data:/data
+
 volumes:
   pgdata:

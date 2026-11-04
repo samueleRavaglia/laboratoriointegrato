@@ -48,7 +48,11 @@ docker compose logs flyway                                     # migrazioni appl
 docker compose exec db psql -U arcade -d arcade -c "\dn"      # staging, core, mart, qualita
 ```
 
-Poi copia i sette file consegnati al kickoff in `data/raw/` (nomi esatti in [data/README.md](data/README.md)). La cartella è esclusa da Git.
+Poi copia i sette file consegnati al kickoff in `data/raw/` (nomi esatti in [data/README.md](data/README.md)). La cartella è esclusa da Git. Per caricarli nel database:
+
+```bash
+bash scripts/carica-dati.sh    # staging -> core, anomalie in qualita.anomalia, esito in etl/reports/
+```
 
 Per chi lavora su Power Platform (BAD): installa la Power Platform CLI, collegati all'ambiente del team e importa la soluzione con `.\scripts\pp-pack.ps1 -Import`. Passi completi in [powerplatform/README.md](powerplatform/README.md).
 
