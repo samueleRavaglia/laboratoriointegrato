@@ -1,4 +1,5 @@
--- Biglietteria: dai due file grezzi a una tabella tipizzata (n_biglietto), ancora senza scartare nulla.
+-- Biglietteria: dai file grezzi a una tabella tipizzata (n_biglietto), ancora senza scartare nulla.
+-- Le tabelle di staging delle edizioni non caricate questa volta sono vuote (F-17): l'UNION le attraversa senza righe.
 -- Formati: separatore ';', decimali con virgola, date gg/mm/aaaa in ora locale (sessione in Europe/Rome).
 -- Decodifiche: tipo biglietto per edizione (A08), provincia libera -> sigla (A05), fascia vuota -> ND (A06).
 
@@ -25,6 +26,8 @@ FROM (
     SELECT 'biglietteria_2024.csv' AS sorgente, 2024 AS edizione, * FROM staging.biglietteria_2024
     UNION ALL
     SELECT 'biglietteria_2025.csv', 2025, * FROM staging.biglietteria_2025
+    UNION ALL
+    SELECT 'biglietteria_2026.csv', 2026, * FROM staging.biglietteria_2026
 ) b
 LEFT JOIN core.tipo_biglietto_nome tn ON tn.edizione = b.edizione AND tn.nome_sorgente = b.tipo_biglietto
 LEFT JOIN core.provincia_variante pv  ON pv.valore_sorgente = b.provincia

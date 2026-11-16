@@ -1,0 +1,9 @@
+ID ordine;ID biglietto;Data acquisto;Canale;Tipo biglietto;Giorno valido;Prezzo;Persone;Fascia eta titolare;Provincia;Codice sconto
+O26000001;T26000001;02/11/2026 10:15;Online;Giornaliero intero;18/12/2026;20,00;1;18-24;MI;EARLY10
+O26000002;T26000002;11/12/2026 21:40;Online;Giornaliero intero;18/12/2026;22,00;1;25-34;Milano;
+O26000003;T26000003;20/11/2026 18:05;Online;Abbonamento 3 giorni;3 giorni;49,00;1;25-34;MB;
+O26000004;T26000004;19/12/2026 09:55;Cassa;Family 2 adulti + 2 ragazzi;19/12/2026;60,00;4;famiglia;;
+O26000005;T26000005;14/12/2026 12:30;Online;Giornaliero ridotto 8-14 anni;19/12/2026;14,00;1;8-13;Bergamo;SCUOLA
+O26000006;T26000006;20/12/2026 08:50;Rivenditore partner;Giornaliero intero;20/12/2026;22,00;1;;MI;
+O26000007;T26000007;11/12/2026 21:40;Online;Gratuito under 8;18/12/2026;0,00;1;0-7;Milano;SCUOLA
+O26000008;T26000008;01/12/2026 17:20;Online;Biglietto serale;18/12/2026;12,00;1;18-24;MI;

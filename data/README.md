@@ -10,3 +10,5 @@
 
   Se arrivano nuove grafie (es. dati 2026) si aggiunge una riga qui: il caricamento le segnala in `qualita.anomalia` finché non sono mappate.
 - `samples/` — esclusivamente dati sintetici e anonimizzati, per test e demo.
+  - `2026/biglietteria_2026.csv`, `2026/tornelli_2026.csv`: pochi biglietti e letture inventati, nel formato del 2025, con un caso per ogni regola (A05–A12). Servono a provare il caricamento incrementale (F-17): si copiano in `raw/` e si lancia `bash scripts/carica-dati.sh 2026`.
+- `reference/tipi_biglietto.csv` ha anche le righe 2026, con gli stessi nomi del 2025: se il fornitore li cambia, i biglietti si scartano con A08 finché non si aggiunge la riga.

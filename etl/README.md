@@ -16,10 +16,24 @@ Pipeline ripetibile: file sorgente → `staging` (testo grezzo, con file e riga 
 ## Come si lancia
 
 ```bash
-bash scripts/carica-dati.sh
+bash scripts/carica-dati.sh            # tutto: file del kickoff obbligatori, 2026 se presente in data/raw/
+bash scripts/carica-dati.sh 2026       # solo il 2026: 2024 e 2025 restano come sono
+bash scripts/carica-dati.sh 2025 2026  # piu' edizioni
 ```
 
-Serve solo Docker Desktop e i file del kickoff in `data/raw/`. Lo script aggiorna il database con Flyway, converte l'Excel in `data/export/` (non versionata), poi esegue `staging/` e `sql/` **in una sola transazione**: se un passo fallisce, il database resta com'era. Ogni esecuzione ricarica da zero i file e riscrive le loro anomalie; i dati arrivati dall'API non si toccano.
+Serve solo Docker Desktop e i file in `data/raw/`. Lo script aggiorna il database con Flyway, converte l'Excel in `data/export/` (non versionata) se è nel caricamento, poi esegue `staging/` e `sql/` **in una sola transazione**: se un passo fallisce, il database resta com'era.
+
+**Caricamento incrementale (F-17).** Ogni esecuzione ricarica da zero solo i file del caricamento e riscrive solo le loro anomalie. Il runner li elenca nella tabella temporanea `carica` e accende una variabile psql per ognuno (`:biglietteria_2026`…). Ogni passo che cancella da `core` lo fa con `WHERE sorgente IN (SELECT sorgente FROM carica)`, mai con l'elenco dei file scritto a mano. I dati arrivati dall'API (sorgente `api`, contratti con origine `power_apps`) non si toccano mai. L'Excel del commerciale contiene 2024 e 2025: si ricarica intero quando c'è una delle due edizioni e non si tocca quando si carica solo il 2026.
+
+Nel 2026 arrivano da file i biglietti (`biglietteria_2026.csv`, da caricare **prima** della fiera: senza biglietti in `core` ogni lettura dall'API risulta «codice sconosciuto») ed eventualmente, dopo la fiera, i tornelli (`tornelli_2026.csv`). Le letture già ricevute dall'API si scartano con A23 ([quality-rules/pubblico.md](quality-rules/pubblico.md)). Contratti, scansioni e contatti 2026 arrivano solo dall'API. Per provare senza dati reali: copia i file sintetici di `data/samples/2026/` in `data/raw/` e lancia `bash scripts/carica-dati.sh 2026`.
+
+## Come si aggiunge un'edizione
+
+1. Una migrazione con le tabelle di staging dei nuovi file (come `V9__staging_2026.sql`; se il formato cambia, colonne nuove).
+2. I `COPY` in `staging/10_carica_file.sql`, dentro `\if :<nome_file>`, e la riga nel conteggio di `qualita.caricamento`.
+3. Il ramo `UNION ALL` nel `01_normalize` del file.
+4. Il file con la sua edizione in `FILE_EDIZIONE` ed `EDIZIONI_NOTE` di `scripts/carica-dati.sh`.
+5. I nomi dei tipi biglietto della nuova edizione in `data/reference/tipi_biglietto.csv`, altrimenti i biglietti si scartano con A08.
 
 ## Come si aggiunge un passo
 
