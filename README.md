@@ -60,6 +60,8 @@ Su Windows gli script `.sh` vanno lanciati da **Git Bash**. In PowerShell `bash`
 & "C:\Program Files\Git\bin\bash.exe" scripts/carica-dati.sh
 ```
 
+Per Power BI Desktop serve l'utenza in sola lettura sulle viste `mart`: `bash scripts/crea-utenti-db.sh` (password in `.env`). Collegamento e regole del modello in [powerplatform/powerbi/README.md](powerplatform/powerbi/README.md), permessi e dati personali in [docs/security/permessi-database.md](docs/security/permessi-database.md).
+
 Per chi lavora su Power Platform (BAD): installa la Power Platform CLI, collegati all'ambiente del team e importa la soluzione con `.\scripts\pp-pack.ps1 -Import`. Passi completi in [powerplatform/README.md](powerplatform/README.md).
 
 Per riprodurre i numeri dell'analisi:

@@ -1,0 +1,53 @@
+-- t006: minimo privilegio e nessun dato personale nelle viste mart (F-20, DIR-03).
+DO $$
+DECLARE
+    elenco text;
+BEGIN
+    -- 1. Nessuna colonna di mart ha un nome da dato personale (email, referente, persona, telefono, codice fiscale)
+    SELECT string_agg(table_name || '.' || column_name, ', ') INTO elenco
+    FROM information_schema.columns
+    WHERE table_schema = 'mart'
+      AND column_name ~* '(email|referente|persona|telefono|codice_fiscale|cognome)';
+    IF elenco IS NOT NULL THEN
+        RAISE EXCEPTION 'Colonne con dati personali nelle viste mart: %', elenco;
+    END IF;
+
+    -- 2. Il ruolo di lettura legge tutte le viste mart
+    SELECT string_agg(c.relname, ', ') INTO elenco
+    FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'mart' AND c.relkind IN ('r', 'v', 'm')
+      AND NOT has_table_privilege('arcade_mart_lettura', c.oid, 'SELECT');
+    IF elenco IS NOT NULL THEN
+        RAISE EXCEPTION 'arcade_mart_lettura non puo'' leggere: %', elenco;
+    END IF;
+
+    -- 3. ... e non entra negli strati interni, ne' scrive in mart
+    SELECT string_agg(s, ', ') INTO elenco
+    FROM unnest(ARRAY['staging', 'core', 'qualita']) AS s
+    WHERE has_schema_privilege('arcade_mart_lettura', s, 'USAGE');
+    IF elenco IS NOT NULL THEN
+        RAISE EXCEPTION 'arcade_mart_lettura ha accesso agli schemi: %', elenco;
+    END IF;
+    IF has_schema_privilege('arcade_mart_lettura', 'mart', 'CREATE') THEN
+        RAISE EXCEPTION 'arcade_mart_lettura puo'' creare oggetti in mart';
+    END IF;
+
+    -- 4. Una vista creata dopo i permessi (Flyway rilancia solo il file della vista cambiata) e' gia' leggibile
+    CREATE VIEW mart.t006_nuova AS SELECT 1 AS x;
+    IF NOT has_table_privilege('arcade_mart_lettura', 'mart.t006_nuova', 'SELECT') THEN
+        RAISE EXCEPTION 'Una nuova vista mart non eredita il SELECT per arcade_mart_lettura (privilegi di default)';
+    END IF;
+    DROP VIEW mart.t006_nuova;
+END $$;
+
+-- 5. Prova vera con il ruolo: legge una vista mart, viene respinto su core.espositore (referente ed email)
+SET ROLE arcade_mart_lettura;
+SELECT count(*) FROM mart.presenze_edizione;
+DO $$
+BEGIN
+    PERFORM 1 FROM core.espositore LIMIT 1;
+    RAISE EXCEPTION 'arcade_mart_lettura ha letto core.espositore: non deve';
+EXCEPTION WHEN insufficient_privilege THEN
+    NULL;   -- atteso
+END $$;
+RESET ROLE;
