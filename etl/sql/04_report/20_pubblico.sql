@@ -22,3 +22,16 @@ SELECT a.edizione,
 FROM atteso a
 JOIN mart.presenze_edizione p ON p.edizione = a.edizione
 ORDER BY a.edizione;
+
+\echo
+\echo 'Biglietti per giorno di acquisto (atteso: 48,4% e 49,2% dal settimo giorno prima dell''apertura; letto dalla vista mart)'
+WITH atteso(edizione, biglietti, da7) AS (VALUES (2024, 35719, 48.4), (2025, 42556, 49.2)),
+reale AS (
+    SELECT edizione, sum(biglietti) AS biglietti,
+           max(quota_da_qui_pct) FILTER (WHERE giorni_all_apertura = 7) AS da7
+    FROM mart.biglietti_anticipo GROUP BY edizione
+)
+SELECT a.edizione, r.biglietti, a.biglietti AS biglietti_attesi, r.da7 AS dal_settimo_pct, a.da7 AS atteso_pct,
+       CASE WHEN r.biglietti = a.biglietti AND r.da7 = a.da7 THEN 'ok' ELSE 'DIVERSO' END AS esito
+FROM atteso a LEFT JOIN reale r USING (edizione)
+ORDER BY a.edizione;
