@@ -1,0 +1,2047 @@
+# Contratto delle API REST di ARCADE Milano (F-06) · bozza v1 da approvare da BID e BAD
+# Leggibile con Swagger Editor o importabile in un custom connector di Power Platform.
+openapi: "3.0.3"
+info:
+  title: ARCADE Milano API
+  version: 1.0.0-bozza
+  description: |-
+    Contratto delle API REST della piattaforma ARCADE Milano (task F-06).
+
+    Si scrive prima del codice (decisione D6): lo scheletro F-09 restituisce gli esempi di questo file, così cruscotto, area espositori e Power Platform lavorano in parallelo.
+
+    Principi:
+    - Power Platform scrive nel database condiviso solo attraverso queste API (D7).
+    - Le letture riportano le viste mart senza ricalcolare nulla (D4): nessuna formula KPI in Java né nel browser.
+    - L'espositore è identificato dal token, mai da un parametro della richiesta (D8). I contatti dei minori e quelli senza consenso non escono mai; le celle aggregate sotto 10 persone sono oscurate.
+
+    Convenzioni:
+    - Nomi di campi e percorsi in italiano, come il database e la mappatura Dataverse ↔ core.
+    - Tra i sistemi viaggiano solo codici (ESP001, P1-A01, C2026-0001, SPAZIO-P1); i GUID di Dataverse non escono mai.
+    - Date senza ora: YYYY-MM-DD. Istanti: ISO 8601 con fuso (Europe/Rome in risposta).
+    - Importi in euro come numero con due decimali, IVA esclusa. Le scelte si inviano come testo (acconto, P1), mai come numero Dataverse.
+    - Un campo vuoto è null.
+    - Errori nel formato application/problem+json (RFC 9457) con l'elenco dei campi non validi.
+
+    Stato: BOZZA da approvare da BID e BAD. Ogni operazione dichiara in x-stato se è confermata dai documenti, una proposta o da confermare; le decisioni aperte sono in x-decisioni-aperte.
+  contact:
+    name: "Team KINETIC · BID-2 e BAD-3 (F-06)"
+servers:
+  - url: "http://localhost:8080/api"
+    description: Sviluppo locale
+  - url: "https://{host}/api"
+    description: Indirizzo pubblico per Power Platform (da decidere in F-19)
+    variables:
+      host:
+        default: api.esempio.invalid
+        description: Hosting o tunnel di sviluppo, da definire in F-19
+tags:
+  - name: Sistema
+    description: Stato del servizio
+  - name: Accesso
+    description: Login degli utenti STAFF ed ESPOSITORE (F-14)
+  - name: Commerciale
+    description: "Scritture da Power Automate: contratti e pagamenti 2026 (COM-06, COM-12)"
+  - name: Varchi
+    description: Letture dei tornelli in tempo reale e dal simulatore (STF-05, STF-07)
+  - name: Stand
+    description: Scansioni allo stand dall'app del BAD (POR-03)
+  - name: Cruscotto
+    description: Letture per lo schermo dello staff (STF-03, STF-06, STF-08)
+  - name: Portale
+    description: "Area espositori: solo i dati del proprio stand (POR-04, POR-07, POR-09, POR-10)"
+  - name: Qualita
+    description: Anomalie trovate nei dati (STF-09)
+x-decisioni-aperte:
+  - id: D-API-1
+    tema: SSE e autenticazione
+    proposta: "EventSource del browser non invia l'header Authorization: per /cruscotto/stream usare un cookie di sessione HttpOnly oppure fetch in streaming. Da decidere con Youssef (STF-08)."
+  - id: D-API-2
+    tema: Scansioni allo stand
+    proposta: "Payload proposto in POST /stand/{codice}/scansioni. In core non esiste una tabella per la singola scansione: serve una nuova migrazione (Samuele) e la conferma del contenuto del QR e dei campi dell'app (Amine, POR-02)."
+  - id: D-API-3
+    tema: Idempotenza letture varchi
+    proposta: "Chiave naturale codice_biglietto + varco + letto_il: un nuovo tentativo non genera una falsa doppia lettura."
+  - id: D-API-4
+    tema: Contratto annullato o modificato
+    proposta: "Fuori dalla v1: l'API riceve solo contratti firmati e non li modifica. Domanda al cliente (mapping, domande aperte 1 e 2)."
+  - id: D-API-5
+    tema: Endpoint dell'area espositori
+    proposta: "Provvisori: il wireframe POR-01 e le viste mart POR-12 non esistono ancora."
+  - id: D-API-6
+    tema: Versione OpenAPI per il custom connector
+    proposta: Se l'import in Power Platform non accetta la 3.0, si converte in 2.0 senza cambiare gli endpoint.
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      tags:
+        - Sistema
+      operationId: getHealth
+      summary: Stato del servizio
+      security: []
+      x-stato: proposta
+      description: Risponde senza autenticazione. Utile per il monitoraggio e per verificare il tunnel di F-19.
+      responses:
+        '200':
+          description: Servizio attivo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Salute"
+              example:
+                stato: ok
+                database: ok
+                versione: "1.0.0"
+  /auth/login:
+    post:
+      tags:
+        - Accesso
+      operationId: login
+      summary: Login di un utente STAFF o ESPOSITORE
+      security: []
+      x-stato: proposta
+      x-task: F-14
+      description: "Restituisce un token JWT. Il token dell'espositore contiene il suo codice: le letture del portale filtrano sempre su quel valore lato server. Gli account espositore nascono dai contratti (POR-06)."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Credenziali"
+            example:
+              username: staff.regia
+              password: password-di-esempio
+      responses:
+        '200':
+          description: Accesso riuscito
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sessione"
+              example:
+                token: eyJhbGciOiJIUzI1NiJ9.esempio.firma
+                scade_il: "2026-12-19T20:00:00+01:00"
+                utente:
+                  username: staff.regia
+                  ruolo: STAFF
+                  espositore: null
+        '401':
+          description: Credenziali non valide
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: "https://arcade-milano.invalid/errori/credenziali"
+                title: Credenziali non valide
+                status: 401
+        '422':
+          $ref: "#/components/responses/DatiNonValidi"
+  /auth/me:
+    get:
+      tags:
+        - Accesso
+      operationId: getCurrentUser
+      summary: Utente collegato
+      x-stato: proposta
+      x-task: F-14
+      x-ruoli:
+        - STAFF
+        - ESPOSITORE
+      responses:
+        '200':
+          description: Utente del token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Utente"
+              example:
+                username: lumen.games
+                ruolo: ESPOSITORE
+                espositore:
+                  codice: ESP042
+                  ragione_sociale: Lumen Games S.r.l.
+        '401':
+          $ref: "#/components/responses/NonAutenticato"
+  /contratti:
+    post:
+      tags:
+        - Commerciale
+      operationId: createContract
+      summary: Registra un contratto firmato
+      security:
+        - apiKeyAuth: []
+      x-stato: confermato
+      x-task: COM-06, COM-08
+      x-ruoli:
+        - SERVIZIO_POWER_AUTOMATE
+      description: |-
+        Power Automate lo chiama quando un contratto diventa Firmato in Dataverse. Il contratto arriva con tutte le righe nella stessa chiamata.
+
+        Idempotenza: il codice del contratto è la chiave. Se il flusso ritenta con gli stessi dati, la risposta è 200 e nulla viene duplicato; se il codice esiste con dati diversi, la risposta è 409.
+
+        Validazioni (le stesse del back-office):
+        - lo stand esiste e non è già venduto nella stessa edizione (UNIQUE edizione + stand);
+        - imponibile_eur = imponibile_listino_eur × (1 − sconto_pct), con tolleranza di 0,01 € (regola A22);
+        - la somma degli importi delle righe è uguale a imponibile_listino_eur;
+        - l'espositore esiste, oppure è nuovo e porta almeno la ragione sociale.
+
+        Referente ed email del referente non viaggiano: restano nel back-office. In core l'origine viene scritta come power_apps.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContrattoNuovo"
+            example:
+              codice: C2026-0075
+              edizione: 2026
+              espositore:
+                codice: ESP136
+                ragione_sociale: Polygon Peak S.r.l.
+                partita_iva: "01234567890"
+                settore: Videogiochi
+                citta: Milano
+              codice_stand: P1-C04
+              data_firma: "2026-11-05"
+              imponibile_listino_eur: 12816
+              sconto_pct: 0.05
+              imponibile_eur: 12175.2
+              rinnovo: false
+              righe:
+                - riga: 1
+                  codice_voce: SPAZIO-P1
+                  descrizione: Area espositiva P1
+                  quantita: 36
+                  prezzo_unitario_eur: 210
+                  importo_eur: 7560
+                - riga: 2
+                  codice_voce: MAGG-ANGOLO
+                  descrizione: Maggiorazione posizione angolo
+                  quantita: 1
+                  prezzo_unitario_eur: 756
+                  importo_eur: 756
+                - riga: 3
+                  codice_voce: SP-STAGE
+                  descrizione: Sponsorizzazione palco P1
+                  quantita: 1
+                  prezzo_unitario_eur: 4500
+                  importo_eur: 4500
+      responses:
+        '200':
+          description: Contratto già presente con gli stessi dati (nuovo tentativo del flusso)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contratto"
+              example:
+                codice: C2026-0075
+                edizione: 2026
+                espositore:
+                  codice: ESP136
+                  ragione_sociale: Polygon Peak S.r.l.
+                codice_stand: P1-C04
+                data_firma: "2026-11-05"
+                imponibile_listino_eur: 12816
+                sconto_pct: 0.05
+                imponibile_eur: 12175.2
+                rinnovo: false
+                righe:
+                  - riga: 1
+                    codice_voce: SPAZIO-P1
+                    descrizione: Area espositiva P1
+                    quantita: 36
+                    prezzo_unitario_eur: 210
+                    importo_eur: 7560
+                  - riga: 2
+                    codice_voce: MAGG-ANGOLO
+                    descrizione: Maggiorazione posizione angolo
+                    quantita: 1
+                    prezzo_unitario_eur: 756
+                    importo_eur: 756
+                  - riga: 3
+                    codice_voce: SP-STAGE
+                    descrizione: Sponsorizzazione palco P1
+                    quantita: 1
+                    prezzo_unitario_eur: 4500
+                    importo_eur: 4500
+                origine: power_apps
+        '201':
+          description: Contratto registrato
+          headers:
+            Location:
+              description: Percorso del contratto creato
+              schema:
+                type: string
+                example: "/api/contratti/C2026-0075"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contratto"
+              example:
+                codice: C2026-0075
+                edizione: 2026
+                espositore:
+                  codice: ESP136
+                  ragione_sociale: Polygon Peak S.r.l.
+                codice_stand: P1-C04
+                data_firma: "2026-11-05"
+                imponibile_listino_eur: 12816
+                sconto_pct: 0.05
+                imponibile_eur: 12175.2
+                rinnovo: false
+                righe:
+                  - riga: 1
+                    codice_voce: SPAZIO-P1
+                    descrizione: Area espositiva P1
+                    quantita: 36
+                    prezzo_unitario_eur: 210
+                    importo_eur: 7560
+                  - riga: 2
+                    codice_voce: MAGG-ANGOLO
+                    descrizione: Maggiorazione posizione angolo
+                    quantita: 1
+                    prezzo_unitario_eur: 756
+                    importo_eur: 756
+                  - riga: 3
+                    codice_voce: SP-STAGE
+                    descrizione: Sponsorizzazione palco P1
+                    quantita: 1
+                    prezzo_unitario_eur: 4500
+                    importo_eur: 4500
+                origine: power_apps
+        '401':
+          $ref: "#/components/responses/NonAutenticato"
+        '409':
+          description: Stand già venduto nell'edizione, oppure codice già usato con dati diversi
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: "https://arcade-milano.invalid/errori/stand-venduto"
+                title: Stand già venduto
+                status: 409
+                detail: Lo stand P1-C04 ha già un contratto per l'edizione 2026 (C2026-0061).
+                instance: "/api/contratti"
+        '422':
+          description: "Dati non validi: ogni errore indica il campo"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: "https://arcade-milano.invalid/errori/validazione"
+                title: Dati non validi
+                status: 422
+                detail: Il contratto C2026-0075 non rispetta le regole di importo.
+                errori:
+                  - campo: imponibile_eur
+                    messaggio: "Atteso 12175.20 (imponibile_listino_eur × (1 − sconto_pct)), ricevuto 12000.00"
+  /contratti/{codice}:
+    get:
+      tags:
+        - Commerciale
+      operationId: getContract
+      summary: Legge un contratto
+      security:
+        - apiKeyAuth: []
+        - bearerAuth: []
+      x-stato: proposta
+      x-ruoli:
+        - SERVIZIO_POWER_AUTOMATE
+        - STAFF
+      description: Permette al flusso di verificare l'esito di un invio e allo staff di controllare un contratto.
+      parameters:
+        - $ref: "#/components/parameters/CodiceContratto"
+      responses:
+        '200':
+          description: Contratto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contratto"
+              example:
+                codice: C2026-0075
+                edizione: 2026
+                espositore:
+                  codice: ESP136
+                  ragione_sociale: Polygon Peak S.r.l.
+                codice_stand: P1-C04
+                data_firma: "2026-11-05"
+                imponibile_listino_eur: 12816
+                sconto_pct: 0.05
+                imponibile_eur: 12175.2
+                rinnovo: false
+                righe:
+                  - riga: 1
+                    codice_voce: SPAZIO-P1
+                    descrizione: Area espositiva P1
+                    quantita: 36
+                    prezzo_unitario_eur: 210
+                    importo_eur: 7560
+                  - riga: 2
+                    codice_voce: MAGG-ANGOLO
+                    descrizione: Maggiorazione posizione angolo
+                    quantita: 1
+                    prezzo_unitario_eur: 756
+                    importo_eur: 756
+                  - riga: 3
+                    codice_voce: SP-STAGE
+                    descrizione: Sponsorizzazione palco P1
+                    quantita: 1
+                    prezzo_unitario_eur: 4500
+                    importo_eur: 4500
+                origine: power_apps
+        '401':
+          $ref: "#/components/responses/NonAutenticato"
+        '403':
+          $ref: "#/components/responses/NonAutorizzato"
+        '404':
+          $ref: "#/components/responses/NonTrovato"
+  /pagamenti:
+    post:
+      tags:
+        - Commerciale
+      operationId: upsertPayment
+      summary: Registra o aggiorna un acconto o un saldo
+      security:
+        - apiKeyAuth: []
+      x-stato: confermato
+      x-task: COM-12, COM-13
+      x-ruoli:
+        - SERVIZIO_POWER_AUTOMATE
+      description: |-
+        Power Automate lo chiama a ogni registrazione di un pagamento 2026 in Dataverse.
+
+        Chiave: codice_contratto + tipo (in core c'è al massimo un acconto e un saldo per contratto). Se il pagamento non esiste viene creato (201); se esiste viene aggiornato, per esempio quando arriva la data di pagamento (200). Lo stato (pagato, in ritardo, insoluto) non si invia: lo calcolano le viste mart.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PagamentoNuovo"
+            example:
+              codice_contratto: C2026-0075
+              tipo: acconto
+              scadenza: "2026-11-30"
+              pagato_il: null
+              importo_eur: 3652.56
+      responses:
+        '200':
+          description: Pagamento già presente, aggiornato o invariato
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pagamento"
+              example:
+                codice_contratto: C2026-0075
+                tipo: acconto
+                scadenza: "2026-11-30"
+                pagato_il: "2026-11-21"
+                importo_eur: 3652.56
+        '201':
+          description: Pagamento registrato
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pagamento"
+              example:
+                codice_contratto: C2026-0075
+                tipo: acconto
+                scadenza: "2026-11-30"
+                pagato_il: null
+                importo_eur: 3652.56
+        '401':
+          $ref: "#/components/responses/NonAutenticato"
+        '422':
+          description: Dati non validi, per esempio contratto sconosciuto
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: "https://arcade-milano.invalid/errori/validazione"
+                title: Dati non validi
+                status: 422
+                errori:
+                  - campo: codice_contratto
+                    messaggio: Il contratto C2026-0999 non esiste in core
+  /espositori/{codice}:
+    get:
+      tags:
+        - Commerciale
+      operationId: getExhibitor
+      summary: Legge l'anagrafica di un espositore
+      security:
+        - apiKeyAuth: []
+        - bearerAuth: []
+      x-stato: proposta
+      x-ruoli:
+        - SERVIZIO_POWER_AUTOMATE
+        - STAFF
+      description: "Solo dati aziendali: referente ed email del referente non vengono mai restituiti."
+      parameters:
+        - $ref: "#/components/parameters/CodiceEspositore"
+      responses:
+        '200':
+          description: Espositore
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Espositore"
+              example:
+                codice: ESP042
+                ragione_sociale: Lumen Games S.r.l.
+                partita_iva: "09876543210"
+                settore: Videogiochi
+                citta: Milano
+        '401':
+          $ref: "#/components/responses/NonAutenticato"
+        '403':
+          $ref: "#/components/responses/NonAutorizzato"
+        '404':
+          $ref: "#/components/responses/NonTrovato"
+  /varchi/letture:
+    post:
+      tags:
+        - Varchi
+      operationId: registerGateReadings
+      summary: Registra letture ai tornelli
+      security:
+        - apiKeyAuth: []
+      x-stato: confermato
+      x-task: STF-05, STF-07
+      x-ruoli:
+        - SERVIZIO_TORNELLI
+      description: |-
+        Accetta da 1 a 500 letture per chiamata (i tornelli ne mandano una alla volta, il simulatore a blocchi). Ogni lettura passa da core.registra_lettura(), la stessa regola usata dal caricamento storico: doppia lettura entro 10 secondi, codice mai venduto, antipassback.
+
+        Ogni lettura è valutata da sola: quelle non valide finiscono in scarti, le altre vengono registrate (risposta 200). La risposta è 422 solo se il corpo intero non è valido.
+
+        Idempotenza (proposta D-API-3): una lettura con lo stesso codice_biglietto, varco e letto_il già presente non viene registrata di nuovo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LettureVarchi"
+            example:
+              letture:
+                - edizione: 2026
+                  codice_biglietto: T26004217
+                  varco: P1-Nord
+                  letto_il: "2026-12-19T11:42:03+01:00"
+                  esito_varco: true
+                - edizione: 2026
+                  codice_biglietto: T26004217
+                  varco: P1-Nord
+                  letto_il: "2026-12-19T11:42:07+01:00"
+                  esito_varco: true
+      responses:
+        '200':
+          description: Letture elaborate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EsitoLetture"
+              example:
+                ricevute: 2
+                registrate: 2
+                gia_presenti: 0
+                per_stato:
+                  valido: 1
+                  doppia_lettura: 1
+                  codice_sconosciuto: 0
+                  antipassback: 0
+                  respinto: 0
+                scarti: []
+        '401':
+          $ref: "#/components/responses/NonAutenticato"
+        '422':
+          $ref: "#/components/responses/DatiNonValidi"
+  /stand/{codice}/scansioni:
+    post:
+      tags:
+        - Stand
+      operationId: registerStandScan
+      summary: Registra una scansione allo stand
+      security:
+        - apiKeyAuth: []
+      x-stato: da-confermare
+      x-task: POR-02, POR-03, POR-05
+      x-ruoli:
+        - SERVIZIO_APP_SCANNER
+      description: |-
+        L'app di scansione del BAD lo chiama a ogni lettura, in tempo reale.
+
+        Idempotenza: id_scansione è generato dall'app (UUID). Se l'app era senza rete e reinvia, la scansione non viene contata due volte (risposta 200).
+
+        Tutele:
+        - per le fasce 14-17 la risposta segnala minore = true e l'email non viene mai salvata, anche con il consenso;
+        - senza consenso esplicito (false) l'email non viene salvata;
+        - l'email finisce in una tabella separata ad accesso ristretto (A21).
+
+        Da confermare (D-API-2): contenuto del QR letto (codice del biglietto o altro), elenco dei campi dell'app e nuova tabella in core per la singola scansione.
+      parameters:
+        - $ref: "#/components/parameters/CodiceStand"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScansioneNuova"
+            example:
+              id_scansione: 3f6c2a9e-1b7d-4c55-9a0e-6d2b8f41c7a3
+              edizione: 2026
+              scansionata_il: "2026-12-19T12:14:31+01:00"
+              codice_biglietto: T26004217
+              fascia_eta: "25-34"
+              provincia: MI
+              consenso_marketing: true
+              email: "visitatore@esempio.invalid"
+              interesse: Giochi indie
+      responses:
+        '200':
+          description: Scansione già ricevuta (nuovo invio dell'app)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EsitoScansione"
+              example:
+                id_scansione: 3f6c2a9e-1b7d-4c55-9a0e-6d2b8f41c7a3
+                codice_stand: P1-A02
+                minore: false
+                contatto_registrato: true
+        '201':
+          description: Scansione registrata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EsitoScansione"
+              example:
+                id_scansione: 3f6c2a9e-1b7d-4c55-9a0e-6d2b8f41c7a3
+                codice_stand: P1-A02
+                minore: false
+                contatto_registrato: true
+        '401':
+          $ref: "#/components/responses/NonAutenticato"
+        '404':
+          $ref: "#/components/responses/NonTrovato"
+        '422':
+          $ref: "#/components/responses/DatiNonValidi"
+  /cruscotto/riepilogo:
+    get:
+      tags:
+        - Cruscotto
+      operationId: getDashboardSummary
+      summary: Numeri principali, padiglioni e varchi
+      x-stato: confermato
+      x-task: F-18, STF-06
+      x-ruoli:
+        - STAFF
+      description: |-
+        Fonti: mart.presenza_stimata (ultimo istante non successivo all'ora corrente), mart.ingressi_orari. Viste ancora da creare: ingressi ogni 15 minuti per varco ("stessa ora dell'anno prima", "ultima ora"), respinti negli ultimi 15 minuti e varco fermo (STF-05, STF-09).
+
+        I valori sono quelli delle viste: l'arrotondamento della presenza stimata alle centinaia ("circa 16.400") è solo presentazione e lo fa il cruscotto. Le percentuali di confronto sono null quando manca l'anno precedente.
+      parameters:
+        - $ref: "#/components/parameters/Edizione"
+        - $ref: "#/components/parameters/Data"
+      responses:
+        '200':
+          description: Riepilogo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Riepilogo"
+              example:
+                edizione: 2026
+                data: "2026-12-19"
+                giorno_fiera: 2
+                aggiornato_il: "2026-12-19T11:42:00+01:00"
+                presenza_stimata:
+                  valore: 16420
+                  istante: "2026-12-19T11:30:00+01:00"
+                  permanenza_minuti: 240
+                  confronto_anno_prima_pct: 19.4
+                ingressi_oggi:
+                  valore: 16420
+                  confronto_anno_prima_pct: 19.4
+                padiglioni:
+                  - codice: P1
+                    nome: "Console & PC"
+                    presenza_stimata: 11120
+                    ingressi_oggi: 11120
+                    varchi:
+                      - codice: P1-Nord
+                        ingressi_ultima_ora: 3070
+                        ultimo_passaggio_il: "2026-12-19T11:41:58+01:00"
+                        fermo: false
+                      - codice: P1-Sud
+                        ingressi_ultima_ora: 2450
+                        ultimo_passaggio_il: "2026-12-19T11:41:55+01:00"
+                        fermo: false
+                  - codice: P2
+                    nome: "Esports & Community"
+                    presenza_stimata: 3460
+                    ingressi_oggi: 3460
+                    varchi:
+                      - codice: P2-Ovest
+                        ingressi_ultima_ora: 1720
+                        ultimo_passaggio_il: "2026-12-19T11:41:50+01:00"
+                        fermo: false
+                  - codice: P3
+                    nome: "Indie, Retro & Cosplay"
+                    presenza_stimata: 1840
+                    ingressi_oggi: 1840
+                    varchi:
+                      - codice: P3-Est
+                        ingressi_ultima_ora: 920
+                        ultimo_passaggio_il: "2026-12-19T11:41:12+01:00"
+                        fermo: false
+                sicurezza:
+                  respinti_ultimi_15_min: 3
+        '401':
+          $ref: "#/components/responses/NonAutenticato"
+        '403':
+          $ref: "#/components/responses/NonAutorizzato"
+  /cruscotto/ingressi-orari:
+    get:
+      tags:
+        - Cruscotto
+      operationId: getHourlyEntries
+      summary: "Ingressi per ora: oggi e stesso giorno dell'anno prima"
+      x-stato: confermato
+      x-task: F-18, STF-06
+      x-ruoli:
+        - STAFF
+      description: "Fonte: mart.ingressi_orari, sommata su tutti i varchi. L'ora in corso ha completa = false. Il giorno di confronto è lo stesso giorno di fiera dell'edizione precedente."
+      parameters:
+        - $ref: "#/components/parameters/Edizione"
+        - $ref: "#/components/parameters/Data"
+      responses:
+        '200':
+          description: Serie oraria
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IngressiOrari"
+              example:
+                data: "2026-12-19"
+                data_confronto: "2025-12-20"
+                ore:
+                  - ora: 9
+                    oggi: 3980
+                    anno_prima: 3450
+                    completa: true
+                  - ora: 10
+                    oggi: 6120
+                    anno_prima: 5390
+                    completa: true
+                  - ora: 11
+                    oggi: 6320
+                    anno_prima: 7020
+                    completa: false
+                  - ora: 12
+                    oggi: null
+                    anno_prima: 4310
+                    completa: false
+        '401':
+          $ref: "#/components/responses/NonAutenticato"
+        '403':
+          $ref: "#/components/responses/NonAutorizzato"
+  /cruscotto/stand:
+    get:
+      tags:
+        - Cruscotto
+      operationId: getTopStands
+      summary: Stand più visitati nell'ultima ora
+      x-stato: proposta
+      x-task: POR-03, POR-12
+      x-ruoli:
+        - STAFF
+      description: Visite (scansioni), non visitatori unici (A17). Vista mart da creare.
+      parameters:
+        - $ref: "#/components/parameters/Edizione"
+        - name: limite
+          in: query
+          required: false
+          description: Quanti stand restituire
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10
+            default: 3
+      responses:
+        '200':
+          description: Classifica
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StandPiuVisitati"
+              example:
+                finestra_minuti: 60
+                aggiornato_il: "2026-12-19T11:42:00+01:00"
+                stand:
+                  - codice: P1-A02
+                    padiglione: P1
+                    visite: 418
+                  - codice: P1-C01
+                    padiglione: P1
+                    visite: 391
+                  - codice: P2-B03
+                    padiglione: P2
+                    visite: 307
+        '401':
+          $ref: "#/components/responses/NonAutenticato"
+        '403':
+          $ref: "#/components/responses/NonAutorizzato"
+  /cruscotto/stream:
+    get:
+      tags:
+        - Cruscotto
+      operationId: streamDashboard
+      summary: Aggiornamenti in diretta (Server-Sent Events)
+      x-stato: proposta
+      x-task: STF-08
+      x-ruoli:
+        - STAFF
+      description: |-
+        Connessione aperta che invia eventi senza ricaricare la pagina:
+        - riepilogo: stesso contenuto di GET /cruscotto/riepilogo;
+        - stand: stesso contenuto di GET /cruscotto/stand;
+        - battito: ogni 15 secondi, per mostrare lo stato del collegamento.
+
+        Da decidere (D-API-1): il browser con EventSource non può inviare l'header Authorization, quindi serve un cookie di sessione oppure fetch in streaming.
+      parameters:
+        - $ref: "#/components/parameters/Edizione"
+      responses:
+        '200':
+          description: Flusso di eventi
+          content:
+            text/event-stream:
+              schema:
+                type: string
+              example: "event: battito\ndata: {\"ora\":\"2026-12-19T11:42:15+01:00\"}\n\nevent: stand\ndata: {\"finestra_minuti\":60,\"stand\":[{\"codice\":\"P1-A02\",\"padiglione\":\"P1\",\"visite\":418}]}\n\n"
+        '401':
+          $ref: "#/components/responses/NonAutenticato"
+        '403':
+          $ref: "#/components/responses/NonAutorizzato"
+  /portale/stand:
+    get:
+      tags:
+        - Portale
+      operationId: getMyStand
+      summary: Il mio stand
+      x-stato: proposta
+      x-task: POR-04, POR-07
+      x-ruoli:
+        - ESPOSITORE
+      description: Espositore e stand dell'edizione richiesta, ricavati dal token.
+      parameters:
+        - $ref: "#/components/parameters/Edizione"
+      responses:
+        '200':
+          description: Stand dell'espositore
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortaleStand"
+              example:
+                edizione: 2026
+                espositore:
+                  codice: ESP042
+                  ragione_sociale: Lumen Games S.r.l.
+                stand:
+                  codice: P1-A02
+                  padiglione: P1
+                  mq: 36
+                  posizione: linea
+                scanner_attivo: true
+        '401':
+          $ref: "#/components/responses/NonAutenticato"
+        '403':
+          $ref: "#/components/responses/NonAutorizzato"
+        '404':
+          $ref: "#/components/responses/NonTrovato"
+  /portale/visite:
+    get:
+      tags:
+        - Portale
+      operationId: getMyVisits
+      summary: Visite al mio stand per giorno e ora
+      x-stato: proposta
+      x-task: POR-07, POR-11, POR-12
+      x-ruoli:
+        - ESPOSITORE
+      description: "Visite = scansioni, non persone uniche (A17). Un'ora senza dati ha visite = null ed è un dato mancante, non zero (A15). Se lo stand non ha scanner, scanner_attivo = false e le serie sono vuote (A16)."
+      parameters:
+        - $ref: "#/components/parameters/Edizione"
+      responses:
+        '200':
+          description: Visite
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VisiteStand"
+              example:
+                edizione: 2026
+                codice_stand: P1-A02
+                scanner_attivo: true
+                totale: 8370
+                per_giorno:
+                  - data: "2026-12-18"
+                    visite: 2140
+                  - data: "2026-12-19"
+                    visite: 3870
+                  - data: "2026-12-20"
+                    visite: 2360
+                per_ora:
+                  - data: "2026-12-20"
+                    ora: 17
+                    visite: 214
+                  - data: "2026-12-20"
+                    ora: 18
+                    visite: null
+        '401':
+          $ref: "#/components/responses/NonAutenticato"
+        '403':
+          $ref: "#/components/responses/NonAutorizzato"
+  /portale/confronto-padiglione:
+    get:
+      tags:
+        - Portale
+      operationId: getPavilionComparison
+      summary: Confronto anonimo con la media del padiglione
+      x-stato: proposta
+      x-task: POR-07, POR-12
+      x-ruoli:
+        - ESPOSITORE
+      description: Media degli stand del padiglione con scanner attivo. Nessun dato di un altro espositore viene restituito.
+      parameters:
+        - $ref: "#/components/parameters/Edizione"
+      responses:
+        '200':
+          description: Confronto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfrontoPadiglione"
+              example:
+                edizione: 2026
+                padiglione: P1
+                stand_nel_confronto: 38
+                tue_visite: 8370
+                media_visite_per_stand: 5940
+                differenza_pct: 40.9
+                per_ora:
+                  - ora: 12
+                    tue: 377
+                    media: 267
+        '401':
+          $ref: "#/components/responses/NonAutenticato"
+        '403':
+          $ref: "#/components/responses/NonAutorizzato"
+  /portale/contatti:
+    get:
+      tags:
+        - Portale
+      operationId: getMyContactsSummary
+      summary: "Contatti raccolti: solo numeri aggregati"
+      x-stato: proposta
+      x-task: POR-09
+      x-ruoli:
+        - ESPOSITORE
+      description: "Conteggi aggregati per fascia d'età e provincia. Le celle con meno di 10 persone hanno valore null e oscurata = true (A20). Nessuna email in questa risposta."
+      parameters:
+        - $ref: "#/components/parameters/Edizione"
+      responses:
+        '200':
+          description: Riepilogo dei contatti
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContattiAggregati"
+              example:
+                edizione: 2026
+                totali: 312
+                esportabili: 198
+                senza_consenso: 87
+                minori: 27
+                per_fascia:
+                  - chiave: "14-17"
+                    valore: 27
+                    oscurata: false
+                  - chiave: "18-24"
+                    valore: 96
+                    oscurata: false
+                per_provincia:
+                  - chiave: MI
+                    valore: 141
+                    oscurata: false
+                  - chiave: LC
+                    valore: null
+                    oscurata: true
+        '401':
+          $ref: "#/components/responses/NonAutenticato"
+        '403':
+          $ref: "#/components/responses/NonAutorizzato"
+  /portale/contatti/export:
+    get:
+      tags:
+        - Portale
+      operationId: exportMyContacts
+      summary: Esporta i contatti con consenso
+      x-stato: confermato
+      x-task: POR-09
+      x-ruoli:
+        - ESPOSITORE
+      description: |-
+        File CSV con i soli contatti del proprio stand che hanno consenso esplicito e non sono minori.
+        - Consenso vuoto = no (A19).
+        - Fascia 14-17 esclusa sempre, anche con il consenso (A18, proposta prudente da confermare col cliente).
+        - Ogni esportazione viene registrata (chi, quando, quante righe).
+      parameters:
+        - $ref: "#/components/parameters/Edizione"
+      responses:
+        '200':
+          description: File CSV
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+                example: "attachment; filename=\"contatti-P1-A02-2026.csv\""
+          content:
+            text/csv:
+              schema:
+                type: string
+              example: "email;fascia_eta;provincia;interesse;raccolto_il\nvisitatore@esempio.invalid;25-34;MI;Giochi indie;2026-12-19T12:14:31+01:00\n"
+        '401':
+          $ref: "#/components/responses/NonAutenticato"
+        '403':
+          $ref: "#/components/responses/NonAutorizzato"
+  /portale/riepilogo:
+    get:
+      tags:
+        - Portale
+      operationId: getMyPostShowSummary
+      summary: Riepilogo post-fiera e rinnovo
+      x-stato: proposta
+      x-task: POR-10, COM-14
+      x-ruoli:
+        - ESPOSITORE
+      description: "Il confronto con l'anno prima è possibile solo se lo stand aveva lo scanner (le visite esistono dal 2025); altrimenti i campi sono null. Le informazioni di prelazione arrivano dal back-office."
+      parameters:
+        - $ref: "#/components/parameters/Edizione"
+      responses:
+        '200':
+          description: Riepilogo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiepilogoPostFiera"
+              example:
+                edizione: 2026
+                visite: 8370
+                visite_anno_prima: 6980
+                differenza_pct: 19.9
+                momento_migliore:
+                  data: "2026-12-19"
+                  ora: 12
+                  visite: 488
+                contatti_esportabili: 198
+                rinnovo:
+                  prelazione: true
+                  scadenza_prelazione: null
+        '401':
+          $ref: "#/components/responses/NonAutenticato"
+        '403':
+          $ref: "#/components/responses/NonAutorizzato"
+  /qualita/anomalie:
+    get:
+      tags:
+        - Qualita
+      operationId: getDataQualityIssues
+      summary: Anomalie trovate nei dati, per codice
+      x-stato: proposta
+      x-task: STF-09
+      x-ruoli:
+        - STAFF
+      description: "Conteggi aggregati da qualita.anomalia (codici A01–A22). Nessuna riga di dato personale."
+      parameters:
+        - $ref: "#/components/parameters/Edizione"
+        - name: sorgente
+          in: query
+          required: false
+          description: Filtra per file o per api
+          schema:
+            type: string
+            example: tornelli_2025.csv
+      responses:
+        '200':
+          description: Anomalie
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnomalieQualita"
+              example:
+                anomalie:
+                  - codice: A10
+                    descrizione: Doppia lettura entro 10 secondi
+                    azione: Esclusa dalle presenze
+                    righe: 1120
+                  - codice: A12
+                    descrizione: Respinto dopo un ingresso (antipassback)
+                    azione: Esclusa, conteggiata
+                    righe: 214
+        '401':
+          $ref: "#/components/responses/NonAutenticato"
+        '403':
+          $ref: "#/components/responses/NonAutorizzato"
+components:
+  securitySchemes:
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: "Chiave per i servizi: Power Automate, app scanner, tornelli e simulatore. Non va nel repository: in Power Platform sta in una variabile d'ambiente della soluzione."
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token ottenuto da POST /auth/login. Contiene il ruolo (STAFF o ESPOSITORE) e, per l'espositore, il suo codice.
+  parameters:
+    Edizione:
+      name: edizione
+      in: query
+      required: false
+      description: "Anno dell'edizione; se assente, l'edizione in corso"
+      schema:
+        type: integer
+        minimum: 2024
+        example: 2026
+    Data:
+      name: data
+      in: query
+      required: false
+      description: "Giorno di fiera; se assente, oggi (Europe/Rome)"
+      schema:
+        type: string
+        format: date
+        example: "2026-12-19"
+    CodiceStand:
+      name: codice
+      in: path
+      required: true
+      description: Codice dello stand
+      schema:
+        type: string
+        pattern: "^P[1-3]-[A-Z][0-9]{2}$"
+        example: P1-A02
+    CodiceContratto:
+      name: codice
+      in: path
+      required: true
+      description: Codice del contratto
+      schema:
+        type: string
+        pattern: "^C[0-9]{4}-[0-9]{4}$"
+        example: C2026-0075
+    CodiceEspositore:
+      name: codice
+      in: path
+      required: true
+      description: Codice dell'espositore
+      schema:
+        type: string
+        pattern: "^ESP[0-9]{3,}$"
+        example: ESP042
+  responses:
+    NonAutenticato:
+      description: Credenziali assenti o non valide
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: "https://arcade-milano.invalid/errori/non-autenticato"
+            title: Autenticazione richiesta
+            status: 401
+    NonAutorizzato:
+      description: Il ruolo non permette questa operazione
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: "https://arcade-milano.invalid/errori/non-autorizzato"
+            title: Operazione non permessa
+            status: 403
+            detail: Il ruolo ESPOSITORE non può leggere il cruscotto.
+    NonTrovato:
+      description: Risorsa inesistente
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: "https://arcade-milano.invalid/errori/non-trovato"
+            title: Non trovato
+            status: 404
+            detail: Lo stand P9-Z99 non esiste.
+    DatiNonValidi:
+      description: "Dati non validi: ogni errore indica il campo"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: "https://arcade-milano.invalid/errori/validazione"
+            title: Dati non validi
+            status: 422
+            errori:
+              - campo: varco
+                messaggio: "Valore non ammesso: P4-Nord"
+  schemas:
+    Problem:
+      type: object
+      description: Errore nel formato RFC 9457 (application/problem+json), con l'elenco dei campi non validi. Il flusso Power Automate scrive title e detail in erroreinvio.
+      required:
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          format: uri
+          description: Identificativo del tipo di errore
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        errori:
+          type: array
+          items:
+            $ref: "#/components/schemas/ErroreCampo"
+    ErroreCampo:
+      type: object
+      required:
+        - campo
+        - messaggio
+      properties:
+        campo:
+          type: string
+          example: imponibile_eur
+        messaggio:
+          type: string
+    CodicePadiglione:
+      type: string
+      enum:
+        - P1
+        - P2
+        - P3
+    CodiceVarco:
+      type: string
+      enum:
+        - P1-Nord
+        - P1-Sud
+        - P2-Ovest
+        - P3-Est
+    Posizione:
+      type: string
+      enum:
+        - linea
+        - angolo
+        - penisola
+        - isola
+    FasciaEtaContatto:
+      type: string
+      enum:
+        - "14-17"
+        - "18-24"
+        - "25-34"
+        - "35-44"
+        - "45+"
+      description: "Fasce raccolte allo stand. 14-17 = minore: dati mai esportati."
+    Ruolo:
+      type: string
+      enum:
+        - STAFF
+        - ESPOSITORE
+    Edizione:
+      type: integer
+      minimum: 2024
+      example: 2026
+    Importo:
+      type: number
+      format: double
+      minimum: 0
+      description: Euro con due decimali, IVA esclusa
+    Salute:
+      type: object
+      required:
+        - stato
+      properties:
+        stato:
+          type: string
+          enum:
+            - ok
+            - degradato
+        database:
+          type: string
+          enum:
+            - ok
+            - non_raggiungibile
+        versione:
+          type: string
+    Credenziali:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+    Utente:
+      type: object
+      required:
+        - username
+        - ruolo
+      properties:
+        username:
+          type: string
+        ruolo:
+          $ref: "#/components/schemas/Ruolo"
+        espositore:
+          type: object
+          nullable: true
+          description: Solo per il ruolo ESPOSITORE
+          required:
+            - codice
+            - ragione_sociale
+          properties:
+            codice:
+              type: string
+            ragione_sociale:
+              type: string
+    Sessione:
+      type: object
+      required:
+        - token
+        - scade_il
+        - utente
+      properties:
+        token:
+          type: string
+        scade_il:
+          type: string
+          format: date-time
+        utente:
+          $ref: "#/components/schemas/Utente"
+    EspositoreSintesi:
+      type: object
+      required:
+        - codice
+        - ragione_sociale
+      properties:
+        codice:
+          type: string
+          pattern: "^ESP[0-9]{3,}$"
+        ragione_sociale:
+          type: string
+    Espositore:
+      type: object
+      required:
+        - codice
+        - ragione_sociale
+      description: Anagrafica aziendale. Referente ed email del referente non sono mai esposti.
+      properties:
+        codice:
+          type: string
+          pattern: "^ESP[0-9]{3,}$"
+        ragione_sociale:
+          type: string
+        partita_iva:
+          type: string
+          nullable: true
+        settore:
+          type: string
+          nullable: true
+        citta:
+          type: string
+          nullable: true
+    EspositoreNelContratto:
+      type: object
+      required:
+        - codice
+      description: Per un espositore già presente basta il codice. Per un espositore nuovo (dal 2026) la ragione sociale è obbligatoria e gli altri campi sono facoltativi.
+      properties:
+        codice:
+          type: string
+          pattern: "^ESP[0-9]{3,}$"
+        ragione_sociale:
+          type: string
+          nullable: true
+        partita_iva:
+          type: string
+          nullable: true
+        settore:
+          type: string
+          nullable: true
+        citta:
+          type: string
+          nullable: true
+    RigaContratto:
+      type: object
+      required:
+        - riga
+        - codice_voce
+        - descrizione
+        - quantita
+        - prezzo_unitario_eur
+        - importo_eur
+      properties:
+        riga:
+          type: integer
+          minimum: 1
+        codice_voce:
+          type: string
+          example: SPAZIO-P1
+          description: Codice della voce di listino (testo, non collegamento)
+        descrizione:
+          type: string
+        quantita:
+          type: number
+          format: double
+          minimum: 0
+        prezzo_unitario_eur:
+          $ref: "#/components/schemas/Importo"
+        importo_eur:
+          allOf:
+            - $ref: "#/components/schemas/Importo"
+          description: Prima dello sconto del contratto
+    ContrattoNuovo:
+      type: object
+      required:
+        - codice
+        - edizione
+        - espositore
+        - codice_stand
+        - data_firma
+        - imponibile_listino_eur
+        - sconto_pct
+        - imponibile_eur
+        - rinnovo
+        - righe
+      properties:
+        codice:
+          type: string
+          pattern: "^C[0-9]{4}-[0-9]{4}$"
+          description: Codice del contratto e chiave di idempotenza
+        edizione:
+          $ref: "#/components/schemas/Edizione"
+        espositore:
+          $ref: "#/components/schemas/EspositoreNelContratto"
+        codice_stand:
+          type: string
+          pattern: "^P[1-3]-[A-Z][0-9]{2}$"
+        data_firma:
+          type: string
+          format: date
+        imponibile_listino_eur:
+          $ref: "#/components/schemas/Importo"
+        sconto_pct:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+          description: "Da 0 a 1 (0.05 = 5%)"
+        imponibile_eur:
+          allOf:
+            - $ref: "#/components/schemas/Importo"
+          description: "Dopo lo sconto: è il ricavo del brief"
+        rinnovo:
+          type: boolean
+        righe:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/RigaContratto"
+    Contratto:
+      allOf:
+        - $ref: "#/components/schemas/ContrattoNuovo"
+        - type: object
+          required:
+            - origine
+          properties:
+            origine:
+              type: string
+              enum:
+                - storico
+                - power_apps
+    PagamentoNuovo:
+      type: object
+      required:
+        - codice_contratto
+        - tipo
+        - scadenza
+      properties:
+        codice_contratto:
+          type: string
+          pattern: "^C[0-9]{4}-[0-9]{4}$"
+        tipo:
+          type: string
+          enum:
+            - acconto
+            - saldo
+        scadenza:
+          type: string
+          format: date
+        pagato_il:
+          type: string
+          format: date
+          nullable: true
+          description: "null = non ancora pagato"
+        importo_eur:
+          type: number
+          format: double
+          minimum: 0
+          nullable: true
+          description: "Euro con due decimali; negli storici può mancare"
+    Pagamento:
+      allOf:
+        - $ref: "#/components/schemas/PagamentoNuovo"
+    LetturaVarco:
+      type: object
+      required:
+        - edizione
+        - codice_biglietto
+        - varco
+        - letto_il
+        - esito_varco
+      properties:
+        edizione:
+          $ref: "#/components/schemas/Edizione"
+        codice_biglietto:
+          type: string
+          example: T26004217
+        varco:
+          $ref: "#/components/schemas/CodiceVarco"
+        letto_il:
+          type: string
+          format: date-time
+          description: Istante della lettura con fuso orario
+        esito_varco:
+          type: boolean
+          description: "Quello che ha deciso il tornello: true = passato"
+    LettureVarchi:
+      type: object
+      required:
+        - letture
+      properties:
+        letture:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/LetturaVarco"
+    EsitoLetture:
+      type: object
+      required:
+        - ricevute
+        - registrate
+        - gia_presenti
+        - per_stato
+        - scarti
+      properties:
+        ricevute:
+          type: integer
+        registrate:
+          type: integer
+        gia_presenti:
+          type: integer
+          description: Letture già ricevute (nuovo tentativo)
+        per_stato:
+          type: object
+          description: Classificazione di core.registra_lettura()
+          properties:
+            valido:
+              type: integer
+            doppia_lettura:
+              type: integer
+            codice_sconosciuto:
+              type: integer
+            antipassback:
+              type: integer
+            respinto:
+              type: integer
+        scarti:
+          type: array
+          items:
+            type: object
+            required:
+              - indice
+              - errori
+            properties:
+              indice:
+                type: integer
+                description: Posizione nella lista inviata, da 0
+              errori:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ErroreCampo"
+    ScansioneNuova:
+      type: object
+      required:
+        - id_scansione
+        - edizione
+        - scansionata_il
+        - fascia_eta
+        - consenso_marketing
+      description: Proposta da confermare (D-API-2).
+      properties:
+        id_scansione:
+          type: string
+          format: uuid
+          description: "Generato dall'app: chiave di idempotenza"
+        edizione:
+          $ref: "#/components/schemas/Edizione"
+        scansionata_il:
+          type: string
+          format: date-time
+        codice_biglietto:
+          type: string
+          nullable: true
+          description: "Da confermare: contenuto del QR letto"
+        fascia_eta:
+          $ref: "#/components/schemas/FasciaEtaContatto"
+        provincia:
+          type: string
+          nullable: true
+          example: MI
+        consenso_marketing:
+          type: boolean
+          description: "Consenso esplicito; non si presume mai"
+        email:
+          type: string
+          format: email
+          nullable: true
+          description: Salvata solo con consenso e mai per i minori
+        interesse:
+          type: string
+          nullable: true
+    EsitoScansione:
+      type: object
+      required:
+        - id_scansione
+        - codice_stand
+        - minore
+        - contatto_registrato
+      properties:
+        id_scansione:
+          type: string
+          format: uuid
+        codice_stand:
+          type: string
+        minore:
+          type: boolean
+        contatto_registrato:
+          type: boolean
+          description: false se manca il consenso o se è un minore
+    VarcoLive:
+      type: object
+      required:
+        - codice
+        - ingressi_ultima_ora
+        - fermo
+      properties:
+        codice:
+          $ref: "#/components/schemas/CodiceVarco"
+        ingressi_ultima_ora:
+          type: integer
+          nullable: true
+          description: Vista a 15 minuti da creare
+        ultimo_passaggio_il:
+          type: string
+          format: date-time
+          nullable: true
+        fermo:
+          type: boolean
+          description: Nessun passaggio da 5 minuti in orario di apertura
+    PadiglioneLive:
+      type: object
+      required:
+        - codice
+        - nome
+        - presenza_stimata
+        - ingressi_oggi
+        - varchi
+      properties:
+        codice:
+          $ref: "#/components/schemas/CodicePadiglione"
+        nome:
+          type: string
+        presenza_stimata:
+          type: integer
+          description: Ingressi da questo padiglione, non persone presenti
+        ingressi_oggi:
+          type: integer
+        varchi:
+          type: array
+          items:
+            $ref: "#/components/schemas/VarcoLive"
+    Riepilogo:
+      type: object
+      required:
+        - edizione
+        - data
+        - aggiornato_il
+        - presenza_stimata
+        - ingressi_oggi
+        - padiglioni
+      properties:
+        edizione:
+          $ref: "#/components/schemas/Edizione"
+        data:
+          type: string
+          format: date
+        giorno_fiera:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 3
+        aggiornato_il:
+          type: string
+          format: date-time
+        presenza_stimata:
+          type: object
+          required:
+            - valore
+          properties:
+            valore:
+              type: integer
+            istante:
+              type: string
+              format: date-time
+            permanenza_minuti:
+              type: integer
+              description: Parametro core.parametro.permanenza_media
+            confronto_anno_prima_pct:
+              type: number
+              format: double
+              nullable: true
+        ingressi_oggi:
+          type: object
+          required:
+            - valore
+          properties:
+            valore:
+              type: integer
+            confronto_anno_prima_pct:
+              type: number
+              format: double
+              nullable: true
+        padiglioni:
+          type: array
+          items:
+            $ref: "#/components/schemas/PadiglioneLive"
+        sicurezza:
+          type: object
+          properties:
+            respinti_ultimi_15_min:
+              type: integer
+              nullable: true
+              description: "Antipassback (A12); vista da creare"
+    IngressiOrari:
+      type: object
+      required:
+        - data
+        - ore
+      properties:
+        data:
+          type: string
+          format: date
+        data_confronto:
+          type: string
+          format: date
+          nullable: true
+        ore:
+          type: array
+          items:
+            type: object
+            required:
+              - ora
+              - completa
+            properties:
+              ora:
+                type: integer
+                minimum: 0
+                maximum: 23
+              oggi:
+                type: integer
+                nullable: true
+              anno_prima:
+                type: integer
+                nullable: true
+              completa:
+                type: boolean
+    StandPiuVisitati:
+      type: object
+      required:
+        - finestra_minuti
+        - stand
+      properties:
+        finestra_minuti:
+          type: integer
+        aggiornato_il:
+          type: string
+          format: date-time
+        stand:
+          type: array
+          items:
+            type: object
+            required:
+              - codice
+              - padiglione
+              - visite
+            properties:
+              codice:
+                type: string
+              padiglione:
+                $ref: "#/components/schemas/CodicePadiglione"
+              visite:
+                type: integer
+    PortaleStand:
+      type: object
+      required:
+        - edizione
+        - espositore
+        - stand
+        - scanner_attivo
+      properties:
+        edizione:
+          $ref: "#/components/schemas/Edizione"
+        espositore:
+          $ref: "#/components/schemas/EspositoreSintesi"
+        stand:
+          type: object
+          required:
+            - codice
+            - padiglione
+            - mq
+            - posizione
+          properties:
+            codice:
+              type: string
+            padiglione:
+              $ref: "#/components/schemas/CodicePadiglione"
+            mq:
+              type: number
+              format: double
+            posizione:
+              $ref: "#/components/schemas/Posizione"
+        scanner_attivo:
+          type: boolean
+    VisiteStand:
+      type: object
+      required:
+        - edizione
+        - codice_stand
+        - scanner_attivo
+        - totale
+        - per_giorno
+        - per_ora
+      properties:
+        edizione:
+          $ref: "#/components/schemas/Edizione"
+        codice_stand:
+          type: string
+        scanner_attivo:
+          type: boolean
+        totale:
+          type: integer
+        per_giorno:
+          type: array
+          items:
+            type: object
+            required:
+              - data
+              - visite
+            properties:
+              data:
+                type: string
+                format: date
+              visite:
+                type: integer
+        per_ora:
+          type: array
+          items:
+            type: object
+            required:
+              - data
+              - ora
+              - visite
+            properties:
+              data:
+                type: string
+                format: date
+              ora:
+                type: integer
+                minimum: 0
+                maximum: 23
+              visite:
+                type: integer
+                nullable: true
+                description: "null = dato mancante (A15), non zero"
+    ConfrontoPadiglione:
+      type: object
+      required:
+        - edizione
+        - padiglione
+        - stand_nel_confronto
+        - tue_visite
+        - media_visite_per_stand
+      properties:
+        edizione:
+          $ref: "#/components/schemas/Edizione"
+        padiglione:
+          $ref: "#/components/schemas/CodicePadiglione"
+        stand_nel_confronto:
+          type: integer
+          description: Stand con scanner attivo usati per la media
+        tue_visite:
+          type: integer
+        media_visite_per_stand:
+          type: integer
+        differenza_pct:
+          type: number
+          format: double
+          nullable: true
+        per_ora:
+          type: array
+          items:
+            type: object
+            required:
+              - ora
+            properties:
+              ora:
+                type: integer
+              tue:
+                type: integer
+                nullable: true
+              media:
+                type: integer
+                nullable: true
+    CellaAggregata:
+      type: object
+      required:
+        - chiave
+        - oscurata
+      properties:
+        chiave:
+          type: string
+        valore:
+          type: integer
+          nullable: true
+          description: null se la cella ha meno di 10 persone
+        oscurata:
+          type: boolean
+    ContattiAggregati:
+      type: object
+      required:
+        - edizione
+        - totali
+        - esportabili
+        - senza_consenso
+        - minori
+      properties:
+        edizione:
+          $ref: "#/components/schemas/Edizione"
+        totali:
+          type: integer
+        esportabili:
+          type: integer
+          description: Maggiorenni con consenso esplicito
+        senza_consenso:
+          type: integer
+        minori:
+          type: integer
+          description: "Fascia 14-17: mai esportati"
+        per_fascia:
+          type: array
+          items:
+            $ref: "#/components/schemas/CellaAggregata"
+        per_provincia:
+          type: array
+          items:
+            $ref: "#/components/schemas/CellaAggregata"
+    RiepilogoPostFiera:
+      type: object
+      required:
+        - edizione
+        - visite
+        - contatti_esportabili
+      properties:
+        edizione:
+          $ref: "#/components/schemas/Edizione"
+        visite:
+          type: integer
+        visite_anno_prima:
+          type: integer
+          nullable: true
+        differenza_pct:
+          type: number
+          format: double
+          nullable: true
+        momento_migliore:
+          type: object
+          nullable: true
+          properties:
+            data:
+              type: string
+              format: date
+            ora:
+              type: integer
+            visite:
+              type: integer
+        contatti_esportabili:
+          type: integer
+        rinnovo:
+          type: object
+          properties:
+            prelazione:
+              type: boolean
+            scadenza_prelazione:
+              type: string
+              format: date
+              nullable: true
+              description: Da definire con il cliente
+    AnomalieQualita:
+      type: object
+      required:
+        - anomalie
+      properties:
+        anomalie:
+          type: array
+          items:
+            type: object
+            required:
+              - codice
+              - righe
+            properties:
+              codice:
+                type: string
+                pattern: "^A[0-9]{2}$"
+              descrizione:
+                type: string
+              azione:
+                type: string
+              righe:
+                type: integer

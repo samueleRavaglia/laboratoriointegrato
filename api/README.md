@@ -1,6 +1,6 @@
 # API — BID
 
-Java / Spring Boot, REST versionata (`/api/v1`). Il contratto è `openapi.yaml` in questa cartella: si scrive prima del codice e si congela al SAL 1 ([docs/architettura.md](../docs/architettura.md), D6).
+Java / Spring Boot, REST con prefisso `/api` (per esempio `POST /api/contratti`), come nei documenti di integrazione con Power Platform. Il contratto è [`openapi.yaml`](openapi.yaml) in questa cartella: si scrive prima del codice e si congela al SAL 1 ([docs/architettura.md](../docs/architettura.md), D6).
 
 ## Pacchetti (uno per dominio, in `src/main/java/it/arcade/`)
 
