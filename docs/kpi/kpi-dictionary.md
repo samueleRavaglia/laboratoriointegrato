@@ -16,17 +16,17 @@ Le prime misure e le scelte aperte sono già in [docs/analisi-dati.md](../analis
 | Ricavo per m² | Quali padiglioni rendono di più? | `vendite_padiglione` | DIR-04 | [sotto](#ricavo-per-m²) |
 | Ricavo per padiglione | Quali padiglioni rendono di più? | `vendite_padiglione` | DIR-04 | [sotto](#ricavo-per-padiglione) |
 | Rinnovi, nuovi e persi | Quali espositori tornano e quali perdiamo? | `rinnovi_espositore`, `rinnovi_edizione` | DIR-04 | [sotto](#rinnovi-nuovi-e-persi) |
-| Stato dei pagamenti | (solleciti, incassi, insoluti) | `pagamenti_stato` | DIR-04, COM-09 | [sotto](#stato-dei-pagamenti) |
+| Stato dei pagamenti | (solleciti, incassi, insoluti) | `pagamenti_stato`, `incassi_edizione` | DIR-04, COM-09 | [sotto](#stato-dei-pagamenti) |
 | Vendite per giorni all'apertura | Come va il 2026 rispetto alle edizioni precedenti? | `vendite_giorni_apertura` | DIR-08 | [sotto](#vendite-per-giorni-allapertura) |
-| Biglietti per giorno di acquisto | In quali giorni il pubblico compra i biglietti? | `biglietti_giorno_acquisto` | DIR-04 | [sotto](#biglietti-per-giorno-di-acquisto) |
+| Biglietti per giorno di acquisto | In quali giorni il pubblico compra i biglietti? | `biglietti_giorno_acquisto`, `biglietti_anticipo` | DIR-04 | [sotto](#biglietti-per-giorno-di-acquisto) |
 | Tentativi non validi | (sicurezza ai varchi, cruscotto staff) | `tentativi_non_validi` | STF-04 | [sotto](#tentativi-non-validi) |
 | Visite agli stand | (portale espositori) | `visite_stand_oraria` | POR-07 | [sotto](#visite-agli-stand) |
 | Contatti raccolti | (portale espositori) | `contatti_stand` | POR-07, POR-09 | [sotto](#contatti-raccolti) |
-| Costo per contatto | Quanto rende lo stand all'espositore? | `costo_per_contatto` | DIR-04 | [sotto](#costo-per-contatto) |
+| Costo per contatto | Quanto rende lo stand all'espositore? | `costo_per_contatto`, `costo_per_contatto_stand` | DIR-04 | [sotto](#costo-per-contatto) |
 | Confronto con la media del padiglione | (portale espositori) | `confronto_padiglione_stand` | POR-07 | [sotto](#confronto-con-la-media-del-padiglione) |
 | Confronto tra edizioni | Come va il 2025 rispetto al 2024? | `confronto_edizioni` | DIR-05, DIR-08 | [sotto](#confronto-tra-edizioni) |
 
-Le formule sono proposte iniziali: approvarle con il cliente prima di implementarle. Le schede sul pubblico sono già implementate; le altre descrivono viste **ancora da creare** (nomi e file indicativi) e i valori di controllo, calcolati dai file del kickoff, che i test di riconciliazione devono riprodurre.
+Le formule sono proposte iniziali: approvarle con il cliente prima di implementarle. Le schede sul pubblico e quelle di DIR-04 sono implementate; dove la fonte riporta «da creare» il nome della vista è indicativo e i valori di controllo, calcolati dai file del kickoff, che i test di riconciliazione devono riprodurre.
 
 ## Regole comuni a tutte le schede
 
@@ -92,7 +92,7 @@ Valori di controllo: calcolati dai file del kickoff (`ARCADE_Commerciale.xlsx`) 
 - Scopo: quanti espositori hanno partecipato e quanto hanno pagato; base del confronto tra edizioni.
 - Formula: espositori = contratti dell'edizione (1 contratto = 1 espositore = 1 stand). Ricavi = somma di `imponibile_eur`, cioè dopo lo sconto e IVA esclusa; comprende area, maggiorazioni, extra e sponsorizzazioni.
 - Granularità e filtri: edizione e padiglione dello stand, più la riga `TOTALE`.
-- Fonte: `db/views/R__20_commerciale_base.sql` → `mart.vendite_padiglione` (da creare).
+- Fonte: `db/views/R__20_commerciale_base.sql` → `mart.vendite_padiglione` (DIR-04, #89).
 - Proprietario: BID-1 e BAD-4; BAD-1 per i dati dei contratti.
 - Limiti e assunzioni: dal 2026 contano solo i contratti firmati arrivati con `POST /api/contratti`, non preventivi né opzioni. Un contratto annullato dopo la firma oggi non ha modo di uscire da `core` (domanda aperta in [mapping-dataverse-core.md](../data-dictionary/mapping-dataverse-core.md)): finché non si decide, i ricavi 2026 possono essere sovrastimati.
 - Test di riconciliazione: `db/tests/t005_viste_commerciali.sql`. Espositori 88 (2024) e 110 (2025); ricavi 706.310,35 € e 821.730,60 € (il brief arrotonda a 706 k€ e 822 k€).
@@ -105,7 +105,7 @@ Valori di controllo: calcolati dai file del kickoff (`ARCADE_Commerciale.xlsx`) 
 - Fonte: `mart.vendite_padiglione` (colonne `mq_venduti`, `mq_disponibili`, `saturazione_mq_pct`, `saturazione_stand_pct`).
 - Proprietario: BID-1 e BAD-4.
 - Limiti e assunzioni: il denominatore cambia da un'edizione all'altra perché la planimetria cresce (115 stand attivi nel 2024, 130 dal 2025, 4.580 m² contro 4.677 m²). P2 è venduto al 22% e 29%: se una parte è occupata da palco e tornei, la saturazione di P2 e del totale è sottostimata (A04). Valore iniziale di `mq_non_vendibili_p2` = 0, cioè nessuna riduzione, finché il cliente non risponde.
-- Test di riconciliazione: `t005`. Totale per m²: 66,1% (2024) e 70,8% (2025). Per stand: 76,5% e 84,6%. Per padiglione, 2024: P1 96,0%, P2 22,0%, P3 100%; 2025: P1 98,0%, P2 29,0%, P3 100%.
+- Test di riconciliazione: `t005`. Totale per m²: 66,1% (2024) e 70,8% (2025). Per stand: 76,5% e 84,6%. Per padiglione, 2024: P1 95,5%, P2 22,4%, P3 100%; 2025: P1 98,5%, P2 28,6%, P3 100%.
 - Deciso con il cliente il: ancora aperto (domanda 3 di `docs/analisi-dati.md`).
 
 ### Ricavo per m²
@@ -132,7 +132,7 @@ Valori di controllo: calcolati dai file del kickoff (`ARCADE_Commerciale.xlsx`) 
 - Scopo: rispondere a «quali espositori tornano e quali perdiamo?»; base di prelazione e invito al rinnovo.
 - Formula: per l'edizione E, un espositore è **tornato** se ha un contratto in E e in E − 1, **nuovo** se ce l'ha in E ma non in E − 1, **perso** se ce l'aveva in E − 1 e non in E. **Tasso di rinnovo** = tornati / espositori di E − 1.
 - Granularità e filtri: edizione ed espositore (`rinnovi_espositore`, con lo stato); sintesi per edizione (`rinnovi_edizione`).
-- Fonte: `db/views/R__20_commerciale_base.sql` → `mart.rinnovi_espositore`, `mart.rinnovi_edizione` (da creare).
+- Fonte: `db/views/R__20_commerciale_base.sql` → `mart.rinnovi_espositore`, `mart.rinnovi_edizione` (DIR-04, #89).
 - Proprietario: BAD-1 e BID-1.
 - Limiti e assunzioni: il 2024 non ha un'edizione precedente, quindi il tasso è `NULL`. Per i contratti 2024 l'espositore viene dall'abbinamento rivisto a mano (A01, `data/reference/abbinamento_contratti_2024.csv`). Conta l'espositore, non lo stand: chi torna con uno stand diverso è «tornato». Finché un'edizione è in vendita, un «perso» non è definitivo: la vista li espone come `da confermare`.
 - Test di riconciliazione: `t005`. 2025: 70 tornati, 18 persi, 40 nuovi; tasso 79,5% (70 / 88). Il flag `rinnovo` dei contratti 2025 (70) deve coincidere con il calcolo della vista.
@@ -142,7 +142,7 @@ Valori di controllo: calcolati dai file del kickoff (`ARCADE_Commerciale.xlsx`) 
 - Scopo: sapere cosa è incassato, cosa è in ritardo e cosa è insoluto; alimenta incassi e solleciti.
 - Formula: per ogni pagamento (acconto o saldo). **pagato** = `pagato_il` valorizzata. **da pagare** = non pagato e scadenza futura. **in ritardo** = non pagato, scadenza passata da non più di `giorni_insoluto` giorni. **insoluto** = non pagato, scadenza passata da più di `giorni_insoluto` giorni. Colonna a parte `pagato_in_ritardo` = `pagato_il` > `scadenza`.
 - Granularità e filtri: contratto e tipo (`pagamenti_stato`); incassato, da incassare e insoluto per edizione.
-- Fonte: `db/views/R__22_pagamenti.sql` → `mart.pagamenti_stato`, `mart.incassi_edizione` (da creare).
+- Fonte: `db/views/R__22_pagamenti.sql` → `mart.pagamenti_stato`, `mart.incassi_edizione` (DIR-04, #89).
 - Proprietario: BID-1 e BAD-2; la stessa regola è calcolata in Dataverse per i solleciti (COM-09, COM-10).
 - Limiti e assunzioni: **la regola è scritta in due posti** (viste `mart` e Dataverse): serve un test che confronti i due calcoli sugli stessi contratti di prova. Nei dati storici `importo_eur` è `NULL`: gli importi di acconto e saldo si derivano dalle condizioni di listino (acconto 30% dell'imponibile, saldo il resto), da verificare. Un pagamento storico senza data risulta insoluto, ma resta segnalato con A02 e non va letto come denaro davvero non incassato.
 - Test di riconciliazione: `t005`. Pagamenti senza data: 8 acconti (1 nel 2024, 7 nel 2025) e 8 saldi (3 e 5). Un test su dati sintetici copre i quattro stati.
@@ -164,7 +164,7 @@ Valori di controllo: calcolati dai file del kickoff (`ARCADE_Commerciale.xlsx`) 
 - Scopo: rispondere a «in quali giorni il pubblico compra i biglietti?».
 - Formula: numero di biglietti e incasso (prezzo pagato) per giorno di acquisto, con i giorni mancanti all'apertura e il giorno della settimana.
 - Granularità e filtri: edizione, data di acquisto, canale.
-- Fonte: `db/views/R__21_biglietti_giorno_acquisto.sql` → `mart.biglietti_giorno_acquisto` (da creare); calendario in `core.data`.
+- Fonte: `db/views/R__21_biglietti_giorno_acquisto.sql` → `mart.biglietti_giorno_acquisto` (edizione, giorno, canale) e `mart.biglietti_anticipo` (edizione e giorni all'apertura, con le quote cumulate nei due sensi); calendario in `core.data`.
 - Proprietario: BID-1.
 - Limiti e assunzioni: si acquista anche durante la fiera (ultimo acquisto il 22/12/2024 e il 21/12/2025), quindi i giorni all'apertura possono essere negativi. L'ora di acquisto è quella del file, senza indicazione di fuso: da verificare con il fornitore, a differenza dei tornelli 2025 che sono in UTC (A09). Si usa sempre il prezzo pagato, mai quello ricostruito dal codice sconto (A07).
 - Test di riconciliazione: biglietti 35.719 (2024) e 42.556 (2025), come `mart.presenze_edizione`. Circa metà (48,4% e 49,2%) è acquistata dal settimo giorno prima dell'apertura in poi, giornate di fiera comprese; circa tre quarti (75,3% e 75,9%) dal trentesimo. Giorno con più acquisti: 21/12/2024 (3.051, secondo giorno di fiera) e 19/12/2025 (3.907, primo giorno).
@@ -208,7 +208,7 @@ I dati degli stand esistono solo per il 2025. Le viste per il portale (POR-07) v
 - Scopo: quanto costa a un espositore ogni contatto raccolto con lo stand.
 - Formula: imponibile del contratto dello stand / contatti dello stesso stand, solo per gli stand con scanner (A16). L'aggregato è la somma dei ricavi di quegli stand / la somma dei loro contatti. Il parametro `costo_contatto_denominatore` sceglie il denominatore: 1 = contatti raccolti, 2 = contatti esportabili, 3 = visite.
 - Granularità e filtri: edizione e stand; aggregato per padiglione ed edizione.
-- Fonte: `db/views/R__31_costo_per_contatto.sql` → `mart.costo_per_contatto` (da creare).
+- Fonte: `db/views/R__31_costo_per_contatto.sql` → `mart.costo_per_contatto_stand` (per contratto) e `mart.costo_per_contatto` (padiglione e `TOTALE`).
 - Proprietario: BAD-4 e BID-3.
 - Limiti e assunzioni: nel 2024 non esiste (`NULL`). Il numeratore è quanto paga l'espositore, non il costo sostenuto dalla fiera. Con le visite al posto dei contatti il valore scende a circa un ventesimo, quindi la scelta del denominatore va comunicata sempre accanto al numero.
 - Test di riconciliazione: con il denominatore 1: 390,9 € aggregato sugli 84 stand con scanner e 363,4 € mediana per stand. Con le visite: 18,9 € (35.301 scansioni). Con tutti i 110 contratti e i contatti raccolti sarebbe 481,4 €: non è la definizione scelta.
