@@ -22,6 +22,8 @@ info:
     - Un campo vuoto è null.
     - Errori nel formato application/problem+json (RFC 9457) con l'elenco dei campi non validi.
 
+    Database (docs/security/permessi-database.md): l'API legge le viste mart con il ruolo arcade_mart_lettura e scrive solo nelle tabelle dei propri endpoint con un ruolo dedicato (F-14, F-20). Le viste mart contengono tutti gli stand: il filtro sull'espositore del token lo applica sempre l'API, con la Row Level Security come seconda barriera (POR-08).
+
     Stato: BOZZA da approvare da BID e BAD. Ogni operazione dichiara in x-stato se è confermata dai documenti, una proposta o da confermare; le decisioni aperte sono in x-decisioni-aperte.
   contact:
     name: "Team KINETIC · BID-2 e BAD-3 (F-06)"
@@ -60,16 +62,22 @@ x-decisioni-aperte:
     proposta: "Payload proposto in POST /stand/{codice}/scansioni. In core non esiste una tabella per la singola scansione: serve una nuova migrazione (Samuele) e la conferma del contenuto del QR e dei campi dell'app (Amine, POR-02)."
   - id: D-API-3
     tema: Idempotenza letture varchi
-    proposta: "Chiave naturale codice_biglietto + varco + letto_il: un nuovo tentativo non genera una falsa doppia lettura."
+    proposta: "Stessa chiave della regola A23 del caricamento (F-17): edizione, codice_biglietto, varco, letto_il ed esito_varco. Una lettura identica già presente non si registra di nuovo e non genera una falsa doppia lettura."
   - id: D-API-4
     tema: Contratto annullato o modificato
     proposta: "Fuori dalla v1: l'API riceve solo contratti firmati e non li modifica. Domanda al cliente (mapping, domande aperte 1 e 2)."
   - id: D-API-5
     tema: Endpoint dell'area espositori
-    proposta: "Provvisori: il wireframe POR-01 e le viste mart POR-12 non esistono ancora."
+    proposta: "Basati sulle viste POR-12 (mergiate il 16/11), ma provvisori finché non c'è il wireframe POR-01. Le viste restano vuote finché non chiude F-12."
   - id: D-API-6
     tema: Versione OpenAPI per il custom connector
     proposta: Se l'import in Power Platform non accetta la 3.0, si converte in 2.0 senza cambiare gli endpoint.
+  - id: D-API-7
+    tema: Totali delle visite per giorno
+    proposta: "mart.visite_stand_oraria è per ora: totale e per_giorno sono la somma delle sue righe, senza formule. Se Samuele preferisce, si aggiunge una vista per giorno."
+  - id: D-API-8
+    tema: Granularità del cruscotto
+    proposta: "La specifica parla di respinti negli ultimi 15 minuti e di varco fermo dopo 5 minuti; le viste sono per ora (mart.tentativi_non_validi) e per quarto d'ora (mart.ingressi_quarto_ora). Il contratto segue le viste: da confermare con Youssef e Samuele se cambiare le parole sullo schermo o le viste."
 security:
   - bearerAuth: []
 paths:
@@ -520,7 +528,9 @@ paths:
 
         Ogni lettura è valutata da sola: quelle non valide finiscono in scarti, le altre vengono registrate (risposta 200). La risposta è 422 solo se il corpo intero non è valido.
 
-        Idempotenza (proposta D-API-3): una lettura con lo stesso codice_biglietto, varco e letto_il già presente non viene registrata di nuovo.
+        Idempotenza (D-API-3): una lettura identica a una già presente (stessa edizione, codice_biglietto, varco, letto_il ed esito_varco, come la regola A23 del caricamento) non viene registrata di nuovo.
+
+        Prima della fiera i biglietti 2026 si caricano da file (scripts/carica-dati.sh 2026): senza biglietto ogni lettura risulterebbe codice sconosciuto.
       requestBody:
         required: true
         content:
@@ -642,7 +652,11 @@ paths:
       x-ruoli:
         - STAFF
       description: |-
-        Fonti: mart.presenza_stimata (ultimo istante non successivo all'ora corrente), mart.ingressi_orari. Viste ancora da creare: ingressi ogni 15 minuti per varco ("stessa ora dell'anno prima", "ultima ora"), respinti negli ultimi 15 minuti e varco fermo (STF-05, STF-09).
+        Fonti, tutte disponibili (STF-04):
+        - presenza stimata: mart.presenza_stimata, ultimo istante non successivo all'ora corrente;
+        - ingressi del giorno, ultima ora e confronto con l'anno prima: mart.ingressi_quarto_ora. L'ultima ora è la somma degli ultimi quattro quarti d'ora chiusi; il confronto usa il cumulato all'ultimo quarto d'ora chiuso dello stesso giorno_fiera dell'anno prima;
+        - varco fermo: ultimo quarto d'ora chiuso a 0 in orario di apertura (granularità 15 minuti, vedi D-API-8);
+        - tentativi non validi: mart.tentativi_non_validi nell'ora in corso (granularità oraria, vedi D-API-8).
 
         I valori sono quelli delle viste: l'arrotondamento della presenza stimata alle centinaia ("circa 16.400") è solo presentazione e lo fa il cruscotto. Le percentuali di confronto sono null quando manca l'anno precedente.
       parameters:
@@ -701,7 +715,10 @@ paths:
                         ultimo_passaggio_il: "2026-12-19T11:41:12+01:00"
                         fermo: false
                 sicurezza:
-                  respinti_ultimi_15_min: 3
+                  ora: 11
+                  antipassback: 3
+                  codice_sconosciuto: 0
+                  respinto: 1
         '401':
           $ref: "#/components/responses/NonAutenticato"
         '403':
@@ -761,7 +778,7 @@ paths:
       x-task: POR-03, POR-12
       x-ruoli:
         - STAFF
-      description: Visite (scansioni), non visitatori unici (A17). Vista mart da creare.
+      description: "Visite (scansioni), non visitatori unici (A17). Vista ancora da creare: serve la scansione in tempo reale di POR-03 (oggi mart.visite_stand_oraria è per ora intera)."
       parameters:
         - $ref: "#/components/parameters/Edizione"
         - name: limite
@@ -858,7 +875,7 @@ paths:
                   padiglione: P1
                   mq: 36
                   posizione: linea
-                scanner_attivo: true
+                con_scanner: true
         '401':
           $ref: "#/components/responses/NonAutenticato"
         '403':
@@ -875,7 +892,7 @@ paths:
       x-task: POR-07, POR-11, POR-12
       x-ruoli:
         - ESPOSITORE
-      description: "Visite = scansioni, non persone uniche (A17). Un'ora senza dati ha visite = null ed è un dato mancante, non zero (A15). Se lo stand non ha scanner, scanner_attivo = false e le serie sono vuote (A16)."
+      description: "Fonte: mart.visite_stand_oraria, filtrata sull'espositore del token. Visite = scansioni, non persone uniche (A17). Un'ora senza dati ha visite = null ed è un dato mancante, non zero (A15). Se lo stand non ha scanner, con_scanner = false (A16). Totale e per_giorno sono somme delle righe della vista (D-API-7)."
       parameters:
         - $ref: "#/components/parameters/Edizione"
       responses:
@@ -888,20 +905,25 @@ paths:
               example:
                 edizione: 2026
                 codice_stand: P1-A02
-                scanner_attivo: true
+                con_scanner: true
                 totale: 8370
                 per_giorno:
                   - data: "2026-12-18"
+                    giorno_fiera: 1
                     visite: 2140
                   - data: "2026-12-19"
+                    giorno_fiera: 2
                     visite: 3870
                   - data: "2026-12-20"
+                    giorno_fiera: 3
                     visite: 2360
                 per_ora:
                   - data: "2026-12-20"
+                    giorno_fiera: 3
                     ora: 17
                     visite: 214
                   - data: "2026-12-20"
+                    giorno_fiera: 3
                     ora: 18
                     visite: null
         '401':
@@ -918,7 +940,7 @@ paths:
       x-task: POR-07, POR-12
       x-ruoli:
         - ESPOSITORE
-      description: Media degli stand del padiglione con scanner attivo. Nessun dato di un altro espositore viene restituito.
+      description: "Fonte: mart.confronto_padiglione_stand, filtrata sull'espositore del token. Per ogni ora: le visite del proprio stand e la media per stand del padiglione nella stessa ora. La media è null se il campione ha meno di min_stand_confronto stand (core.parametro, oggi 5). Nessun dato di un altro espositore viene restituito."
       parameters:
         - $ref: "#/components/parameters/Edizione"
       responses:
@@ -931,14 +953,20 @@ paths:
               example:
                 edizione: 2026
                 padiglione: P1
-                stand_nel_confronto: 38
-                tue_visite: 8370
-                media_visite_per_stand: 5940
-                differenza_pct: 40.9
+                codice_stand: P1-A02
                 per_ora:
-                  - ora: 12
-                    tue: 377
-                    media: 267
+                  - data: "2026-12-19"
+                    giorno_fiera: 2
+                    ora: 12
+                    visite: 488
+                    media_padiglione: 342.6
+                    stand_nel_campione: 33
+                  - data: "2026-12-20"
+                    giorno_fiera: 3
+                    ora: 18
+                    visite: null
+                    media_padiglione: 151.2
+                    stand_nel_campione: 31
         '401':
           $ref: "#/components/responses/NonAutenticato"
         '403':
@@ -953,7 +981,7 @@ paths:
       x-task: POR-09
       x-ruoli:
         - ESPOSITORE
-      description: "Conteggi aggregati per fascia d'età e provincia. Le celle con meno di 10 persone hanno valore null e oscurata = true (A20). Nessuna email in questa risposta."
+      description: "Fonti: mart.contatti_stand e mart.contatti_stand_profilo, filtrate sull'espositore del token. Esportabili = consenso sì e nessun minore (A18, A19). Nel profilo le celle sotto soglia_celle_minima (oggi 10) sono raccolte in \"altre\", che a sua volta è oscurata se resta sotto soglia (A20). Nessuna email in questa risposta."
       parameters:
         - $ref: "#/components/parameters/Edizione"
       responses:
@@ -965,24 +993,25 @@ paths:
                 $ref: "#/components/schemas/ContattiAggregati"
               example:
                 edizione: 2026
-                totali: 312
+                codice_stand: P1-A02
+                con_scanner: true
+                raccolti: 312
                 esportabili: 198
-                senza_consenso: 87
                 minori: 27
-                per_fascia:
-                  - chiave: "14-17"
-                    valore: 27
-                    oscurata: false
-                  - chiave: "18-24"
-                    valore: 96
-                    oscurata: false
-                per_provincia:
-                  - chiave: MI
-                    valore: 141
-                    oscurata: false
-                  - chiave: LC
-                    valore: null
-                    oscurata: true
+                senza_consenso: 87
+                profilo:
+                  - dimensione: fascia_eta
+                    valore: "18-24"
+                    contatti: 96
+                    oscurato: false
+                  - dimensione: provincia
+                    valore: MI
+                    contatti: 141
+                    oscurato: false
+                  - dimensione: provincia
+                    valore: altre
+                    contatti: 35
+                    oscurato: false
         '401':
           $ref: "#/components/responses/NonAutenticato"
         '403':
@@ -1666,15 +1695,14 @@ components:
           $ref: "#/components/schemas/CodiceVarco"
         ingressi_ultima_ora:
           type: integer
-          nullable: true
-          description: Vista a 15 minuti da creare
+          description: Somma degli ultimi quattro quarti d'ora chiusi (mart.ingressi_quarto_ora)
         ultimo_passaggio_il:
           type: string
           format: date-time
           nullable: true
         fermo:
           type: boolean
-          description: Nessun passaggio da 5 minuti in orario di apertura
+          description: Ultimo quarto d'ora chiuso a 0 in orario di apertura
     PadiglioneLive:
       type: object
       required:
@@ -1754,11 +1782,20 @@ components:
             $ref: "#/components/schemas/PadiglioneLive"
         sicurezza:
           type: object
+          description: "Tentativi non validi dell'ora in corso (mart.tentativi_non_validi). Le doppie letture non sono tentativi e non compaiono."
           properties:
-            respinti_ultimi_15_min:
+            ora:
               type: integer
-              nullable: true
-              description: "Antipassback (A12); vista da creare"
+              minimum: 0
+              maximum: 23
+            antipassback:
+              type: integer
+              description: Respinti dopo un ingresso già riuscito (A12)
+            codice_sconosciuto:
+              type: integer
+              description: Codici mai venduti (A11)
+            respinto:
+              type: integer
     IngressiOrari:
       type: object
       required:
@@ -1824,7 +1861,7 @@ components:
         - edizione
         - espositore
         - stand
-        - scanner_attivo
+        - con_scanner
       properties:
         edizione:
           $ref: "#/components/schemas/Edizione"
@@ -1847,26 +1884,28 @@ components:
               format: double
             posizione:
               $ref: "#/components/schemas/Posizione"
-        scanner_attivo:
+        con_scanner:
           type: boolean
+          description: false = stand senza scanner (A16)
     VisiteStand:
       type: object
       required:
         - edizione
         - codice_stand
-        - scanner_attivo
-        - totale
-        - per_giorno
+        - con_scanner
         - per_ora
       properties:
         edizione:
           $ref: "#/components/schemas/Edizione"
         codice_stand:
           type: string
-        scanner_attivo:
+        con_scanner:
           type: boolean
+          description: "false = stand senza scanner (A16): nessuna visita da mostrare"
         totale:
           type: integer
+          nullable: true
+          description: Somma delle ore con dato; null se lo stand non ha scanner
         per_giorno:
           type: array
           items:
@@ -1878,8 +1917,12 @@ components:
               data:
                 type: string
                 format: date
+              giorno_fiera:
+                type: integer
+                nullable: true
               visite:
                 type: integer
+                nullable: true
         per_ora:
           type: array
           items:
@@ -1892,6 +1935,9 @@ components:
               data:
                 type: string
                 format: date
+              giorno_fiera:
+                type: integer
+                nullable: true
               ora:
                 type: integer
                 minimum: 0
@@ -1905,83 +1951,107 @@ components:
       required:
         - edizione
         - padiglione
-        - stand_nel_confronto
-        - tue_visite
-        - media_visite_per_stand
+        - codice_stand
+        - per_ora
       properties:
         edizione:
           $ref: "#/components/schemas/Edizione"
         padiglione:
           $ref: "#/components/schemas/CodicePadiglione"
-        stand_nel_confronto:
-          type: integer
-          description: Stand con scanner attivo usati per la media
-        tue_visite:
-          type: integer
-        media_visite_per_stand:
-          type: integer
-        differenza_pct:
-          type: number
-          format: double
-          nullable: true
+        codice_stand:
+          type: string
         per_ora:
           type: array
           items:
             type: object
             required:
+              - data
               - ora
+              - visite
+              - media_padiglione
+              - stand_nel_campione
             properties:
+              data:
+                type: string
+                format: date
+              giorno_fiera:
+                type: integer
+                nullable: true
               ora:
                 type: integer
-              tue:
+                minimum: 0
+                maximum: 23
+              visite:
                 type: integer
                 nullable: true
-              media:
-                type: integer
+                description: Visite del proprio stand; null = dato mancante
+              media_padiglione:
+                type: number
+                format: double
                 nullable: true
-    CellaAggregata:
+                description: Media per stand con un decimale; null se il campione è troppo piccolo
+              stand_nel_campione:
+                type: integer
+                description: Stand con dato in quell'ora
+    CellaProfilo:
       type: object
       required:
-        - chiave
-        - oscurata
+        - dimensione
+        - valore
+        - contatti
+        - oscurato
       properties:
-        chiave:
+        dimensione:
           type: string
+          enum:
+            - fascia_eta
+            - provincia
         valore:
+          type: string
+          description: Fascia o provincia; "altre" raccoglie le celle sotto soglia
+        contatti:
           type: integer
           nullable: true
-          description: null se la cella ha meno di 10 persone
-        oscurata:
+          description: Vuoto se la cella resta sotto soglia
+        oscurato:
           type: boolean
     ContattiAggregati:
       type: object
       required:
         - edizione
-        - totali
+        - codice_stand
+        - con_scanner
+        - raccolti
         - esportabili
-        - senza_consenso
         - minori
+        - senza_consenso
+        - profilo
       properties:
         edizione:
           $ref: "#/components/schemas/Edizione"
-        totali:
+        codice_stand:
+          type: string
+        con_scanner:
+          type: boolean
+        raccolti:
           type: integer
+          nullable: true
+          description: Vuoto se lo stand non ha scanner
         esportabili:
           type: integer
-          description: Maggiorenni con consenso esplicito
-        senza_consenso:
-          type: integer
+          nullable: true
+          description: Consenso sì e nessun minore
         minori:
           type: integer
+          nullable: true
           description: "Fascia 14-17: mai esportati"
-        per_fascia:
+        senza_consenso:
+          type: integer
+          nullable: true
+        profilo:
           type: array
           items:
-            $ref: "#/components/schemas/CellaAggregata"
-        per_provincia:
-          type: array
-          items:
-            $ref: "#/components/schemas/CellaAggregata"
+            $ref: "#/components/schemas/CellaProfilo"
     RiepilogoPostFiera:
       type: object
       required:
