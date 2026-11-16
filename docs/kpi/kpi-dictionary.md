@@ -174,7 +174,7 @@ Valori di controllo: calcolati dai file del kickoff (`ARCADE_Commerciale.xlsx`) 
 - Scopo: dare allo staff i tentativi di ingresso respinti, separati dalle presenze.
 - Formula: letture di `core.ingresso` con stato `codice_sconosciuto` (A11, codici mai venduti), `antipassback` (A12, biglietto già usato da poco) e `respinto`. Le doppie letture (A10) non sono tentativi: sono un errore del lettore e restano fuori.
 - Granularità e filtri: edizione, giorno, ora, varco e tipo di tentativo.
-- Fonte: `db/views/R__13_tentativi_non_validi.sql` → `mart.tentativi_non_validi` (da creare).
+- Fonte: `db/views/R__13_tentativi_non_validi.sql` → `mart.tentativi_non_validi` (#91).
 - Proprietario: BID-1.
 - Limiti e assunzioni: un antipassback non dimostra una frode, indica solo un probabile passaggio del biglietto a un'altra persona. In cruscotto si scrive «tentativi non validi», senza accusare.
 - Test di riconciliazione: `t004` (estesa). Codici sconosciuti 35 per edizione; antipassback 195 (2024) e 221 (2025).
@@ -188,9 +188,9 @@ I dati degli stand esistono solo per il 2025. Le viste per il portale (POR-07) v
 - Scopo: quante volte è stato scansionato lo stand, per giorno e ora.
 - Formula: somma di `scansioni` di `core.visita_stand_oraria`. Sono **visite**, non visitatori unici (A17). La riga delle 08:00 di P1-A02 (912 scansioni, A14) è esclusa dalla trasformazione.
 - Granularità e filtri: edizione, stand, giorno e ora.
-- Fonte: `db/views/R__30_stand.sql` → `mart.visite_stand_oraria` (da creare).
+- Fonte: `db/views/R__30_stand.sql` → `mart.visite_stand_oraria` (POR-12, #93).
 - Proprietario: BID-3.
-- Limiti e assunzioni: le ore senza riga sono **dato mancante** (`NULL`, non 0; A15): 43 stand su 84 non hanno tutte le 30 fasce. 26 stand venduti su 110 non hanno alcun dato (A16): per loro il portale mostra uno stato vuoto, non zero visite.
+- Limiti e assunzioni: le ore senza riga sono **dato mancante** (`NULL`, non 0; A15): 44 stand su 84 non hanno tutte le 30 fasce (P1-A02 ne ha 30 solo contando la riga A14 delle 08:00). 26 stand venduti su 110 non hanno alcun dato (A16): per loro il portale mostra uno stato vuoto, non zero visite.
 - Test di riconciliazione: scansioni 35.301 (36.213 con la riga A14); 84 stand venduti con scanner su 110 contratti 2025.
 - Deciso con il cliente il: ancora aperto (domanda 8 di `docs/analisi-dati.md`, scanner opzionale nel 2025?).
 
@@ -198,7 +198,7 @@ I dati degli stand esistono solo per il 2025. Le viste per il portale (POR-07) v
 - Scopo: i contatti lasciati dai visitatori allo stand, e quanti si possono davvero esportare all'espositore.
 - Formula: **raccolti** = righe di `core.contatto_stand`. **Esportabili** = consenso marketing sì e fascia d'età diversa da 14-17. Consenso vuoto = no (A19).
 - Granularità e filtri: edizione, stand ed espositore. Il portale vede solo il proprio stand.
-- Fonte: `db/views/R__30_stand.sql` → `mart.contatti_stand` (da creare). L'email sta in `core.persona_contatto` con accesso ristretto: non passa per la vista.
+- Fonte: `db/views/R__30_stand.sql` → `mart.contatti_stand` e `mart.contatti_stand_profilo` (POR-12, #93). L'email sta in `core.persona_contatto` con accesso ristretto: non passa per la vista.
 - Proprietario: BID-3 per la vista, BID-2 per l'export (POR-09).
 - Limiti e assunzioni: i minori non si esportano mai, anche con consenso (A18). Le statistiche sul pubblico dei contatti sono aggregate e le celle con meno di `soglia_celle_minima` persone sono oscurate (A20).
 - Test di riconciliazione: contatti raccolti 1.707; esportabili 1.684, cioè 1.707 meno 14 minori e 9 consensi vuoti.
@@ -218,7 +218,7 @@ I dati degli stand esistono solo per il 2025. Le viste per il portale (POR-07) v
 - Scopo: far vedere all'espositore come va il suo stand rispetto agli altri dello stesso padiglione, senza mostrare i concorrenti.
 - Formula: visite del proprio stand per giorno e ora, e media delle visite per stand degli stand del padiglione con scanner nella stessa ora, compreso il proprio.
 - Granularità e filtri: edizione, padiglione, giorno e ora; lo stand è sempre quello del token.
-- Fonte: `db/views/R__32_confronto_padiglione_stand.sql` → `mart.confronto_padiglione_stand` (da creare).
+- Fonte: `db/views/R__30_stand.sql` → `mart.confronto_padiglione_stand` (POR-12, #93). Sta nello stesso file delle visite perché ne dipende.
 - Proprietario: BID-3.
 - Limiti e assunzioni: la media si mostra solo se gli stand nel campione sono almeno `min_stand_confronto` (proposta nostra: 5), perché con pochi stand la media permetterebbe di risalire al singolo concorrente. Nessuna riga di un altro stand arriva al portale.
 - Test di riconciliazione: POR-08 (isolamento): l'espositore A non riceve righe dello stand B in nessun caso; con meno di 5 stand nel campione la media è `NULL`.
