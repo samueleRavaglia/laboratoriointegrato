@@ -1,12 +1,21 @@
 -- Commerciale, contratti: regole A01, A02 e A22. Ogni contratto scartato ha il motivo in n_contratto.motivo_scarto.
 
--- Scarti: senza espositore, stand sconosciuto o non ancora esistente, stand gia' venduto nella stessa edizione
+-- Scarti: senza espositore, stand sconosciuto o non ancora esistente, stand gia' venduto nella stessa edizione.
+-- Espositori e stand si cercano anche nelle anagrafiche dello stesso caricamento (n_espositore, n_stand):
+-- 03_transform/50_anagrafiche le scrive in core solo dopo questo passo, e su un database vuoto core e' ancora vuoto.
+-- Per gli stand vale lo stesso filtro di 03_transform/50_anagrafiche (padiglione noto, posizione valida).
 UPDATE n_contratto c SET motivo_scarto = 'espositore'
-WHERE id_espositore IS NULL OR NOT EXISTS (SELECT 1 FROM core.espositore e WHERE e.id = c.id_espositore);
+WHERE id_espositore IS NULL
+   OR (NOT EXISTS (SELECT 1 FROM core.espositore e WHERE e.id = c.id_espositore)
+       AND NOT EXISTS (SELECT 1 FROM n_espositore e WHERE e.id = c.id_espositore));
 
 UPDATE n_contratto c SET motivo_scarto = 'stand'
 WHERE motivo_scarto IS NULL
-  AND NOT EXISTS (SELECT 1 FROM core.stand s WHERE s.codice = c.codice_stand AND s.attivo_dal <= c.edizione);
+  AND NOT EXISTS (SELECT 1 FROM core.stand s WHERE s.codice = c.codice_stand AND s.attivo_dal <= c.edizione)
+  AND NOT EXISTS (SELECT 1 FROM n_stand s
+                  WHERE s.codice = c.codice_stand AND s.attivo_dal <= c.edizione
+                    AND EXISTS (SELECT 1 FROM core.padiglione p WHERE p.codice = s.padiglione)
+                    AND s.posizione IN ('linea', 'angolo', 'penisola', 'isola'));
 
 UPDATE n_contratto c SET motivo_scarto = 'stand_doppio'
 WHERE motivo_scarto IS NULL
