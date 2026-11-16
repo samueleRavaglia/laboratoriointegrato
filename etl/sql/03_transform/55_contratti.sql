@@ -2,7 +2,9 @@
 -- Si ricaricano da zero solo i contratti storici del file: quelli arrivati da Power Apps (origine power_apps) restano.
 -- Righe e pagamenti si cancellano con il contratto (ON DELETE CASCADE).
 
-DELETE FROM core.contratto WHERE origine = 'storico';
+-- Solo se l'Excel e' in questo caricamento (F-17): un caricamento del solo 2026 non tocca i contratti 2024 e 2025.
+DELETE FROM core.contratto
+WHERE origine = 'storico' AND EXISTS (SELECT 1 FROM carica WHERE sorgente = 'ARCADE_Commerciale.xlsx');
 
 INSERT INTO core.contratto (id, edizione, id_espositore, codice_stand, data_firma, imponibile_listino_eur, sconto_pct,
                             imponibile_eur, rinnovo, origine)
