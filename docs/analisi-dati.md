@@ -75,7 +75,7 @@ Altri fatti utili: il 96,4% dei biglietti venduti diventa almeno un ingresso in 
 | # | Anomalia | Quanto | Gestione proposta |
 |---|---|---:|---|
 | A14 | Una riga alle 08:00, prima dell'apertura, con 912 scansioni (P1-A02) | 1 riga, il 2,5% di tutte le scansioni | Quasi certamente un test o un carico in allestimento: esclusa, in tabella scarti. |
-| A15 | Fasce orarie mancanti (atteso 10 ore × 3 giorni = 30 righe per stand) | 43 stand su 84 | Ora assente = scanner spento o nessuna visita? Non distinguibile: la mostriamo come "dato mancante", non come zero. |
+| A15 | Fasce orarie mancanti (atteso 10 ore × 3 giorni = 30 righe per stand) | 44 stand su 84 (P1-A02 ha 30 righe, ma una è la riga A14 delle 08:00) | Ora assente = scanner spento o nessuna visita? Non distinguibile: la mostriamo come "dato mancante", non come zero. |
 | A16 | Stand venduti senza alcun dato scanner | 26 su 110 | Questi espositori non avrebbero nulla nel portale. Chiedere se lo scanner era opzionale; nel 2026 lo scanner è l'app Power Apps del BAD, quindi va previsto per tutti. |
 | A17 | Le visite sono conteggi orari aggregati, non persone | 35.301 scansioni | "Visite" ≠ "visitatori unici". Il portale deve dirlo chiaramente. |
 
