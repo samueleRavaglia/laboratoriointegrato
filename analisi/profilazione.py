@@ -194,8 +194,8 @@ def stand(x):
     print("righe:", len(v), "| stand con scanner:", v.codice_stand.nunique(), "su", len(c25), "venduti")
     print("[A14] fasce orarie:", v["ora"].value_counts().sort_index().to_dict())
     print("      riga anomala:", v[v.ora == "08:00"].to_dict("records"))
-    slot = v.groupby("codice_stand").size()
-    print("[A15] stand con ore mancanti (attese 30):", (slot < 30).sum())
+    slot = v[v.ora != "08:00"].groupby("codice_stand").size()   # la riga A14 delle 08:00 non e' una fascia valida
+    print("[A15] stand con ore mancanti (attese 30, senza la riga A14):", (slot < 30).sum())
     print("[A16] stand venduti senza visite:", len(set(c25.codice_stand) - set(v.codice_stand)))
     print("scansioni totali (esclusa 08:00):", v[v.ora != "08:00"].scansioni.sum())
 
