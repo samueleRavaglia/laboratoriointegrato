@@ -94,11 +94,12 @@ Nessun numero si calcola nel browser né in Java: tutto viene dalle viste `mart`
 | Ingressi oggi e per padiglione | `mart.ingressi_orari` | idem | sì, ma a ore: vedi sotto |
 | Ingressi per ora | `mart.ingressi_orari` | `GET /api/cruscotto/ingressi-orari` | sì |
 | Varchi nelle schede, ultima ora | `mart.ingressi_orari` per varco | `GET /api/cruscotto/riepilogo` | sì, ma a ore: vedi sotto |
-| Respinti dopo un ingresso, varco fermo | da aggiungere: vista sugli stati di `core.ingresso` negli ultimi minuti | idem | no (STF-05, STF-09) |
+| Tentativi non validi (respinti dopo un ingresso, codici sconosciuti) | `mart.tentativi_non_validi` | idem | sì (STF-04) |
+| Varco fermo, ultima ora, stessa ora del 2025 al quarto d'ora | `mart.ingressi_quarto_ora` (fasce a 0 comprese, `ingressi_cumulati`) | idem | sì (STF-04) |
 | Stand più visitati | da aggiungere: vista sulle visite dell'ultima ora | `GET /api/cruscotto/stand` | no (POR-03, #77) |
 | Aggiornamento senza ricaricare | eventi dall'API | `GET /api/cruscotto/stream` (SSE) | no (STF-08) |
 
-**Una vista in più per "alla stessa ora" e "ultima ora".** `mart.ingressi_orari` conta per ora intera: alle 11:42 il confronto con il 2025 dovrebbe fermarsi alle 11:42 dell'anno prima, e l'ultima ora va dalle 10:42 alle 11:42, non dalle 11:00. Per STF-06 serve una vista degli ingressi ogni 15 minuti per varco, sullo stesso modello di `mart.presenza_stimata`.
+**"Alla stessa ora" e "ultima ora".** `mart.ingressi_orari` conta per ora intera: alle 11:42 il confronto con il 2025 dovrebbe fermarsi alle 11:42 dell'anno prima, e l'ultima ora va dalle 10:42 alle 11:42, non dalle 11:00. Per questo c'è `mart.ingressi_quarto_ora`: ingressi ogni 15 minuti per varco, con il cumulato del giorno. Alle 11:42 il confronto usa l'ultimo quarto d'ora chiuso (11:30) con lo stesso `giorno_fiera` dell'anno prima; l'ultima ora è la somma degli ultimi quattro quarti d'ora. Un varco con quarti d'ora a 0 in orario di apertura è un varco fermo: le fasce vuote ci sono, a 0.
 
 ## Domande per il cliente
 
