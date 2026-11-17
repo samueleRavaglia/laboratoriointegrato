@@ -20,7 +20,8 @@ import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
 
 /**
- * Legge il contratto openapi.yaml e ne ricava, per ogni operazione, gli esempi di risposta.
+ * Legge il contratto openapi.yaml e ne ricava, per ogni operazione, gli esempi di risposta
+ * e i ruoli ammessi (x-ruoli, usati dai test di sicurezza di F-14).
  * È il "catalogo" usato da {@link ExampleController}: nessun esempio è scritto nel codice Java.
  */
 @Component
@@ -30,9 +31,12 @@ public class OpenApiExamples {
     public record Example(int status, String mediaType, Object body) {
     }
 
-    /** Un'operazione del contratto, per esempio GET /portale/visite. */
+    /**
+     * Un'operazione del contratto, per esempio GET /portale/visite.
+     * {@code roles} sono i ruoli ammessi (x-ruoli): vuoto per gli endpoint aperti, come /health.
+     */
     public record Operation(String method, String pathTemplate, Pattern pathPattern,
-                            String operationId, Map<Integer, Example> examples) {
+                            String operationId, Map<Integer, Example> examples, List<String> roles) {
 
         /**
          * La risposta normale: 201 se il contratto la documenta (creazione, per esempio POST /contratti,
@@ -105,8 +109,9 @@ public class OpenApiExamples {
                     int status = Integer.parseInt(response.getKey());
                     examples.put(status, toExample(status, resolve((Map<String, Object>) response.getValue())));
                 }
+                List<String> roles = (List<String>) op.getOrDefault("x-ruoli", List.of());
                 result.add(new Operation(method.toUpperCase(), path.getKey(), toPattern(path.getKey()),
-                        (String) op.get("operationId"), Collections.unmodifiableMap(examples)));
+                        (String) op.get("operationId"), Collections.unmodifiableMap(examples), List.copyOf(roles)));
             }
         }
         return result;

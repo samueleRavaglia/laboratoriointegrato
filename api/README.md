@@ -32,10 +32,13 @@ Gli endpoint si concordano con il BAD e si documentano prima di congelare il con
 Serve solo **Java 21** (per esempio Eclipse Temurin: `winget install EclipseAdoptium.Temurin.21.JDK`). Maven non va installato: lo scarica il wrapper `mvnw` alla prima esecuzione.
 
 ```bash
+cp .env.example .env        # una volta, dalla radice della repo (Windows: copy .env.example .env)
 cd api
 ./mvnw spring-boot:run      # Windows: mvnw.cmd spring-boot:run
-./mvnw test                 # test su tutte le operazioni del contratto
+./mvnw test                 # test su tutte le operazioni del contratto e sulle regole di accesso
 ```
+
+L'API legge i segreti da `../.env` (o da variabili d'ambiente con lo stesso nome): senza `ARCADE_JWT_SECRET` non parte. I test non hanno bisogno di `.env`: usano i valori di `src/test/resources/application-test.properties`.
 
 L'API risponde su `http://localhost:8080/api`, per esempio `GET http://localhost:8080/api/cruscotto/riepilogo`.
 
@@ -47,4 +50,29 @@ Finché un endpoint non ha il suo controller, risponde con l'**esempio scritto i
 
 Quando si scrive il controller vero di un endpoint (COM-06, STF-05, F-18…), Spring usa quello e gli altri continuano a rispondere con gli esempi. Se il contratto cambia, lo scheletro si aggiorna da solo: Maven copia `openapi.yaml` nel pacchetto.
 
-**Lo scheletro non controlla chiave API né token**: l'autenticazione arriva con F-14. Le origini del frontend ammesse in sviluppo (CORS) sono in `src/main/resources/application.properties`.
+Le origini del frontend ammesse in sviluppo (CORS) sono in `src/main/resources/application.properties`.
+
+## Autenticazione e ruoli (F-14)
+
+Ogni endpoint accetta solo i ruoli scritti in `x-ruoli` nel contratto. Le regole sono in `security/SecurityConfig.java`, e `SecurityRulesTest` le confronta con `openapi.yaml` endpoint per endpoint: senza credenziali 401, con un ruolo non ammesso 403, con un ruolo ammesso la richiesta passa. Errori in `application/problem+json`, come nel contratto.
+
+| Chi | Come entra | Ruolo |
+|---|---|---|
+| Staff, espositori | `POST /api/auth/login` con username e password, poi `Authorization: Bearer <token>` | `STAFF`, `ESPOSITORE` |
+| Power Automate | `X-API-Key: <ARCADE_API_KEY_POWER_AUTOMATE>` | `SERVIZIO_POWER_AUTOMATE` |
+| Tornelli e simulatore | `X-API-Key: <ARCADE_API_KEY_TORNELLI>` | `SERVIZIO_TORNELLI` |
+| App scanner degli stand | `X-API-Key: <ARCADE_API_KEY_APP_SCANNER>` | `SERVIZIO_APP_SCANNER` |
+
+- **Token JWT** firmato con `ARCADE_JWT_SECRET` (HS256), valido 8 ore (`arcade.security.token-duration`). Contiene username, ruolo e, per un espositore, il suo codice: un token modificato, scaduto o firmato con un altro segreto risponde 401.
+- **L'espositore viene sempre dal token** (D8): i controller del portale usano `CurrentUser.exhibitorCode()`, mai un codice passato dal browser.
+- **Utenti di prova**: `staff.regia` (STAFF) e `lumen.games` (ESPOSITORE, `ESP042`), con la password `ARCADE_DEMO_PASSWORD`, tenuta in memoria solo come hash BCrypt. Sono in `application.properties` finché gli account non stanno nel database (POR-06): allora basterà un'altra implementazione di `UserDirectory`.
+- **Chiavi API**: una per servizio, così la chiave dei tornelli non può creare contratti. In Power Platform la chiave va in una variabile d'ambiente della soluzione, mai nel repository.
+- Una richiesta con chiave e token insieme risponde 401: si usa una credenziale sola.
+
+```bash
+curl -s -X POST http://localhost:8080/api/auth/login -H "Content-Type: application/json" -d '{"username": "staff.regia", "password": "<ARCADE_DEMO_PASSWORD>"}'
+curl -s http://localhost:8080/api/cruscotto/riepilogo -H "Authorization: Bearer <token>"
+curl -s -X POST http://localhost:8080/api/contratti -H "X-API-Key: <ARCADE_API_KEY_POWER_AUTOMATE>" -H "Content-Type: application/json" -d '{}'
+```
+
+Ancora da fare: `/cruscotto/stream` per ora vuole l'header `Authorization`, che `EventSource` del browser non sa inviare (D-API-1, con STF-08).
