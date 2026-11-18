@@ -1,0 +1,46 @@
+name: api-check
+
+# Su ogni PR che tocca l'API o il database: l'API si compila e passano tutti i test Java (CON-03),
+# compresi quelli d'integrazione su un PostgreSQL 16.4 vero (Testcontainers), con lo schema costruito
+# da db/migrations, db/views e db/permissions come in docker-compose.yml. Per questo parte anche con db/**:
+# una migrazione o un permesso cambiati possono rompere l'API.
+# Nessun segreto: i test usano api/src/test/resources/application-test.properties e un database temporaneo.
+on:
+  pull_request:
+    paths: ['api/**', 'db/**', '.github/workflows/api-check.yml']
+  push:
+    branches: [main]
+    paths: ['api/**', 'db/**']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest   # ha gia' Docker, che serve a Testcontainers
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: api/pom.xml
+
+      - name: Compilazione e test (unit e integrazione)
+        run: ./mvnw -B -ntp test
+
+      # Se un test fallisce, i report si scaricano dalla pagina della run (Artifacts): dicono quale test e perche'.
+      - name: Report dei test
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-test-api
+          path: api/target/surefire-reports/
+          retention-days: 7
