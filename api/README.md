@@ -98,6 +98,9 @@ Tornelli e simulatore inviano da 1 a 500 letture per chiamata con la chiave `SER
 
 `src/test/java/it/arcade/`: gli unit test stanno accanto ai pacchetti che provano; i test d'integrazione estendono `integration/DatabaseTest`, che avvia con Testcontainers un PostgreSQL 16.4 vero (serve Docker acceso), costruisce lo schema con Flyway dalle cartelle di `db/` e collega l'API con l'utenza `arcade_api`; `security/` verifica che un espositore non legga i dati di un altro e che i contatti dei minori non escano.
 
+- **Scenario della demo** (`integration/DemoScenarioIntegrationTest`, CON-03): il percorso completo solo attraverso gli endpoint HTTP, in un unico database — contratto da Power Automate, account senza password, password dallo staff, login, pagamento che in `mart.pagamenti_stato` passa da "da pagare" a "pagato", letture ai varchi contate dal cruscotto, export dei contatti senza minori, un secondo espositore che non vede nulla del primo. Se fallisce questo, la demo del SAL non funziona.
+- **CI** (`.github/workflows/api-check.yml`): su ogni PR e push su `main` che tocca `api/**` o `db/**`, GitHub esegue `./mvnw -B -ntp test` con Java 21 (circa un minuto e mezzo, di cui una parte per scaricare l'immagine di PostgreSQL). Se un test fallisce, i report sono nella pagina della run, alla voce *Artifacts* (`report-test-api`). I test SQL del database restano in `db-check.yml`.
+
 Gli endpoint si concordano con il BAD e si documentano prima di congelare il contratto.
 
 ## Avviare lo scheletro (F-09)
