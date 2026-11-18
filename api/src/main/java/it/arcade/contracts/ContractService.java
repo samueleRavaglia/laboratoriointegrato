@@ -27,9 +27,10 @@ import it.arcade.common.validation.FieldError;
  * </ol>
  *
  * <p>Idempotenza: Power Automate ritenta se non riceve risposta, quindi lo stesso contratto può arrivare
- * più volte, anche nello stesso istante. Il database ha la chiave primaria sul codice e il vincolo
- * UNIQUE (edizione, codice_stand): se due chiamate scrivono insieme, la seconda fallisce, la sua
- * transazione viene annullata e la si ripete una volta, trovando il contratto già scritto.
+ * più volte, anche nello stesso istante. Gli invii con lo stesso codice si mettono in fila
+ * (ContractRepository.lockContractCode): il secondo parte quando il primo ha finito e trova il contratto.
+ * Restano i casi tra contratti diversi (stesso stand, stesso espositore nuovo): li fermano la chiave
+ * primaria e il vincolo UNIQUE (edizione, codice_stand); la transazione annullata si ripete una volta.
  */
 @Service
 public class ContractService {
@@ -61,6 +62,7 @@ public class ContractService {
     }
 
     private Result registerInTransaction(ContractRequest request) {
+        repository.lockContractCode(request.code());
         Optional<ContractView> existing = repository.find(request.code());
         if (existing.isPresent()) {
             List<String> different = differences(existing.get(), request);

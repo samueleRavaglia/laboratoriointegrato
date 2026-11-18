@@ -29,6 +29,17 @@ public class ContractRepository {
         this.jdbc = jdbc;
     }
 
+    /**
+     * Mette in fila, fino alla fine della transazione, gli invii con lo stesso codice contratto.
+     * Power Automate può mandare lo stesso contratto più volte nello stesso istante: senza questo blocco
+     * due invii potrebbero controllare il database a metà dell'altro e rispondere 409 a un nuovo tentativo.
+     */
+    public void lockContractCode(String contractCode) {
+        jdbc.sql("SELECT count(*) FROM (SELECT pg_advisory_xact_lock(hashtext('contratto:' || :codice))) bloccato")
+                .param("codice", contractCode)
+                .query(Long.class).single();
+    }
+
     public boolean editionExists(int edition) {
         return jdbc.sql("SELECT EXISTS (SELECT 1 FROM core.edizione WHERE anno = :anno)")
                 .param("anno", edition)
@@ -107,8 +118,29 @@ public class ContractRepository {
         }
     }
 
-    /** Il contratto salvato, con le righe in ordine e la ragione sociale dell'espositore. */
+    /**
+     * Il contratto salvato, con le righe in ordine e la ragione sociale dell'espositore.
+     *
+     * <p>Prima la testata, poi le righe. L'ordine conta: ogni query vede i dati confermati in quell'istante,
+     * e un altro invio dello stesso contratto può confermare la sua transazione tra le due query.
+     * Testata e righe si confermano insieme, quindi se la testata c'è ci sono anche le righe;
+     * al contrario si rischierebbe di vedere la testata senza righe e rispondere 409 a un nuovo tentativo.
+     */
     public Optional<ContractView> find(String contractCode) {
+        Optional<ContractView> header = jdbc.sql("""
+                SELECT c.id, c.edizione, c.id_espositore, e.ragione_sociale, c.codice_stand, c.data_firma,
+                       c.imponibile_listino_eur, c.sconto_pct, c.imponibile_eur, c.rinnovo, c.origine
+                FROM core.contratto c
+                JOIN core.espositore e ON e.id = c.id_espositore
+                WHERE c.id = :id
+                """)
+                .param("id", contractCode)
+                .query((rs, row) -> contract(rs, List.of()))
+                .optional();
+        if (header.isEmpty()) {
+            return header;
+        }
+
         List<ContractView.Line> lines = jdbc.sql("""
                 SELECT riga, codice_voce, descrizione, quantita, prezzo_unitario_eur, importo_eur
                 FROM core.riga_contratto
@@ -118,17 +150,9 @@ public class ContractRepository {
                 .param("id", contractCode)
                 .query(ContractRepository::line)
                 .list();
-
-        return jdbc.sql("""
-                SELECT c.id, c.edizione, c.id_espositore, e.ragione_sociale, c.codice_stand, c.data_firma,
-                       c.imponibile_listino_eur, c.sconto_pct, c.imponibile_eur, c.rinnovo, c.origine
-                FROM core.contratto c
-                JOIN core.espositore e ON e.id = c.id_espositore
-                WHERE c.id = :id
-                """)
-                .param("id", contractCode)
-                .query((rs, row) -> contract(rs, lines))
-                .optional();
+        ContractView c = header.get();
+        return Optional.of(new ContractView(c.code(), c.edition(), c.exhibitor(), c.standCode(), c.signedOn(),
+                c.listPrice(), c.discount(), c.netPrice(), c.renewal(), lines, c.origin()));
     }
 
     private static ContractView contract(ResultSet rs, List<ContractView.Line> lines) throws SQLException {

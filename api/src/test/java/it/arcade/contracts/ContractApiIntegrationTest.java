@@ -48,6 +48,8 @@ class ContractApiIntegrationTest extends DatabaseTest {
         asOwner("""
                 INSERT INTO core.stand (codice, padiglione, mq, posizione, attivo_dal)
                 SELECT 'P1-C0' || n, 'P1', 36, 'angolo', 2024 FROM generate_series(1, 9) AS n;
+                INSERT INTO core.stand (codice, padiglione, mq, posizione, attivo_dal)
+                SELECT 'P2-D0' || n, 'P2', 36, 'linea', 2024 FROM generate_series(1, 5) AS n;
                 INSERT INTO core.espositore (id, ragione_sociale) VALUES ('ESP042', 'Lumen Games S.r.l.');
                 INSERT INTO core.contratto (id, edizione, id_espositore, codice_stand, data_firma, imponibile_listino_eur,
                                             sconto_pct, imponibile_eur, rinnovo, origine)
@@ -143,24 +145,30 @@ class ContractApiIntegrationTest extends DatabaseTest {
 
     @Test
     void parallelRetriesCreateTheContractOnce() throws Exception {
-        ContractRequest contract = contract("C2026-0107", "P1-C07", "ESP904", "Neon Bits S.r.l.");
-        ExecutorService pool = Executors.newFixedThreadPool(4);
+        // 5 giri da 8 invii contemporanei dello stesso contratto, con un espositore nuovo ogni volta:
+        // in ogni giro un solo 201, tutti gli altri 200 (mai 409 o 500).
+        ExecutorService pool = Executors.newFixedThreadPool(8);
         try {
-            List<Future<Integer>> answers = new ArrayList<>();
-            for (int i = 0; i < 4; i++) {
-                Callable<Integer> call = () -> mvc.perform(send(contract)).andReturn().getResponse().getStatus();
-                answers.add(pool.submit(call));
+            for (int round = 1; round <= 5; round++) {
+                String code = "C2026-020" + round;
+                ContractRequest contract = contract(code, "P2-D0" + round, "ESP91" + round, "Studio " + round + " S.r.l.");
+                List<Future<Integer>> answers = new ArrayList<>();
+                for (int i = 0; i < 8; i++) {
+                    Callable<Integer> call = () -> mvc.perform(send(contract)).andReturn().getResponse().getStatus();
+                    answers.add(pool.submit(call));
+                }
+                List<Integer> statuses = new ArrayList<>();
+                for (Future<Integer> answer : answers) {
+                    statuses.add(answer.get());
+                }
+                assertThat(statuses).as("giro %d", round).containsOnly(201, 200);
+                assertThat(statuses).as("giro %d", round).filteredOn(s -> s == 201).hasSize(1);
+                assertThat(scalar("SELECT count(*) FROM core.riga_contratto WHERE id_contratto = '" + code + "'"))
+                        .isEqualTo("3");
             }
-            List<Integer> statuses = new ArrayList<>();
-            for (Future<Integer> answer : answers) {
-                statuses.add(answer.get());
-            }
-            assertThat(statuses).containsOnly(201, 200);
-            assertThat(statuses).filteredOn(s -> s == 201).hasSize(1);
         } finally {
             pool.shutdown();
         }
-        assertThat(scalar("SELECT count(*) FROM core.contratto WHERE id = 'C2026-0107'")).isEqualTo("1");
     }
 
     @Test
