@@ -12,8 +12,14 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 public final class TestCredentials {
 
     public static final String STAFF_USER = "staff.regia";
-    public static final String EXHIBITOR_USER = "lumen.games";
     public static final String PASSWORD = "password-dei-test";
+
+    /**
+     * L'espositore dei test che non usano il database. Gli account espositore stanno in core.account_espositore
+     * (POR-06): qui il token si crea direttamente, come se l'espositore avesse appena fatto login.
+     */
+    public static final UserDirectory.RegisteredUser EXHIBITOR = new UserDirectory.RegisteredUser(
+            "ESP042", Role.ESPOSITORE, new SecurityProperties.Exhibitor("ESP042", "Lumen Games S.r.l."), "");
 
     public static final Map<Role, String> API_KEYS = Map.of(
             Role.SERVIZIO_POWER_AUTOMATE, "chiave-test-power-automate",
@@ -29,8 +35,7 @@ public final class TestCredentials {
         if (!role.isPerson()) {
             return request.header(ApiKeyAuthenticationFilter.HEADER, API_KEYS.get(role));
         }
-        String username = role == Role.STAFF ? STAFF_USER : EXHIBITOR_USER;
-        UserDirectory.RegisteredUser user = users.find(username).orElseThrow();
+        UserDirectory.RegisteredUser user = role == Role.STAFF ? users.find(STAFF_USER).orElseThrow() : EXHIBITOR;
         return request.header(HttpHeaders.AUTHORIZATION, "Bearer " + tokens.issue(user).token());
     }
 }

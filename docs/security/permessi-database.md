@@ -12,6 +12,7 @@ I file del kickoff sono sintetici, ma li trattiamo come reali.
 | Email dei visitatori che lasciano il contatto allo stand (A21) | `core.persona_contatto.email`, tabella separata | solo il proprietario; l'export con tutele (POR-09) avrà un ruolo dedicato |
 | Fascia d'età, provincia, consenso dei contatti | `core.contatto_stand` | nelle viste `mart` solo in forma aggregata, con le tutele per i minori (A18) e le celle sotto soglia oscurate (A20) |
 | Biglietti e ingressi | `core.biglietto`, `core.ingresso` | nessun dato identificativo: codice biglietto, fascia, provincia |
+| Credenziali del portale espositori (POR-06) | `core.account_espositore.password_hash`, solo hash BCrypt | l'API al login; nessuna vista `mart` (t006 vieta colonne `password`); le password le imposta solo lo staff con `scripts/imposta-password-espositore.sh` |
 
 La ragione sociale e il codice dell'espositore non sono dati personali: compaiono nelle viste per la direzione (rinnovi, pagamenti).
 
@@ -22,7 +23,7 @@ La ragione sociale e il codice dell'espositore non sono dati personali: compaion
 | `arcade` | proprietario | tutto: migrazioni, caricamento, viste | — | `docker-compose.yml`, `.env` |
 | `arcade_mart_lettura` | gruppo, senza login | leggere tutte le viste `mart`, anche quelle create in seguito | entrare in `core`, `staging`, `qualita`; creare o modificare oggetti | `db/permissions/R__90_ruoli.sql` |
 | `powerbi` | utenza con login | quello che può `arcade_mart_lettura`; transazioni solo in lettura, massimo 5 connessioni | tutto il resto | `scripts/sql/crea-utenti.sql`, password in `.env` |
-| `arcade_api_scrittura` | gruppo, senza login | `SELECT` su `core.edizione`, `core.stand`, `core.contratto`, `core.riga_contratto`, `core.varco`, `core.ingresso` e sulle colonne aziendali di `core.espositore`; `INSERT` su espositore (stesse colonne), contratto e righe; `EXECUTE` su `core.registra_lettura()` (STF-05) | leggere referente ed email del referente e `core.biglietto`; scrivere direttamente in `core.ingresso`; `UPDATE`, `DELETE`; entrare in `staging` e `qualita` | `db/permissions/R__91_api.sql` |
+| `arcade_api_scrittura` | gruppo, senza login | `SELECT` su `core.edizione`, `core.stand`, `core.contratto`, `core.riga_contratto`, `core.varco`, `core.ingresso` e sulle colonne aziendali di `core.espositore`; `INSERT` su espositore (stesse colonne), contratto e righe; `EXECUTE` su `core.registra_lettura()` (STF-05); `SELECT` su `core.account_espositore` e `INSERT` di username, espositore e origine (POR-06) | leggere referente ed email del referente e `core.biglietto`; scrivere direttamente in `core.ingresso`; scrivere o cambiare password ed eseguire `core.imposta_password_espositore()` / `core.crea_account_prova()`; `UPDATE`, `DELETE`; entrare in `staging` e `qualita` | `db/permissions/R__91_api.sql` |
 | `arcade_api` | utenza con login | quello che possono `arcade_mart_lettura` e `arcade_api_scrittura`; massimo 20 connessioni | tutto il resto | `scripts/sql/crea-utenti.sql`, password `API_DB_PASSWORD` in `.env` |
 
 Le viste `mart` girano con i diritti del loro proprietario: chi ha `arcade_mart_lettura` legge una vista che usa `core.contratto` senza poter leggere `core.contratto` direttamente. Per questo la protezione dei dati personali sta tutta nella scelta delle colonne delle viste.

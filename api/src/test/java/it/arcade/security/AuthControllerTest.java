@@ -26,8 +26,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 /** Login, /auth/me e i token che non devono essere accettati. */
 @SpringBootTest
@@ -35,13 +33,14 @@ import tools.jackson.databind.json.JsonMapper;
 @ActiveProfiles("test")
 class AuthControllerTest {
 
-    private static final JsonMapper JSON = JsonMapper.builder().build();
-
     @Autowired
     private MockMvc mvc;
 
     @Autowired
     private JwtEncoder encoder;
+
+    @Autowired
+    private TokenService tokens;
 
     @Test
     void staffLogsInAndGetsAToken() throws Exception {
@@ -58,11 +57,12 @@ class AuthControllerTest {
 
     @Test
     void theExhibitorComesFromTheToken() throws Exception {
-        String token = tokenOf(TestCredentials.EXHIBITOR_USER);
+        // Il login degli espositori (account nel database) è provato in ExhibitorAccountIntegrationTest.
+        String token = tokens.issue(TestCredentials.EXHIBITOR).token();
 
         mvc.perform(SecurityRulesTest.call("GET", "/auth/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.username").value("lumen.games"))
+                .andExpect(jsonPath("$.username").value("ESP042"))
                 .andExpect(jsonPath("$.ruolo").value("ESPOSITORE"))
                 .andExpect(jsonPath("$.espositore.codice").value("ESP042"))
                 .andExpect(jsonPath("$.espositore.ragione_sociale").value("Lumen Games S.r.l."));
@@ -114,7 +114,7 @@ class AuthControllerTest {
     @Test
     void aModifiedTokenIsRefused() throws Exception {
         // Si cambia il ruolo nel contenuto del token senza poterlo firmare di nuovo.
-        String[] parts = tokenOf(TestCredentials.EXHIBITOR_USER).split("\\.");
+        String[] parts = tokens.issue(TestCredentials.EXHIBITOR).token().split("\\.");
         String payload = new String(java.util.Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8)
                 .replace("\"ESPOSITORE\"", "\"STAFF\"");
         String forged = parts[0] + "." + java.util.Base64.getUrlEncoder().withoutPadding()
@@ -143,14 +143,6 @@ class AuthControllerTest {
     private static String sign(JwtEncoder encoder, JwtClaimsSet claims) {
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).type("JWT").build();
         return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
-    }
-
-    private String tokenOf(String username) throws Exception {
-        String body = mvc.perform(login(username, TestCredentials.PASSWORD))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
-        JsonNode node = JSON.readTree(body);
-        return node.get("token").asString();
     }
 
     private static MockHttpServletRequestBuilder login(String username, String password) {
