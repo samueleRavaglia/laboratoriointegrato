@@ -102,7 +102,13 @@ Ogni endpoint accetta solo i ruoli scritti in `x-ruoli` nel contratto. Le regole
 
 - **Token JWT** firmato con `ARCADE_JWT_SECRET` (HS256), valido 8 ore (`arcade.security.token-duration`). Contiene username, ruolo e, per un espositore, il suo codice: un token modificato, scaduto o firmato con un altro segreto risponde 401.
 - **L'espositore viene sempre dal token** (D8): i controller del portale usano `CurrentUser.exhibitorCode()`, mai un codice passato dal browser.
-- **Utenti di prova**: `staff.regia` (STAFF) e `lumen.games` (ESPOSITORE, `ESP042`), con la password `ARCADE_DEMO_PASSWORD`, tenuta in memoria solo come hash BCrypt. Sono in `application.properties` finché gli account non stanno nel database (POR-06): allora basterà un'altra implementazione di `UserDirectory`.
+- **Staff**: `staff.regia` (STAFF), in `application.properties`, con la password `ARCADE_DEMO_PASSWORD` tenuta in memoria solo come hash BCrypt (`ConfiguredUserDirectory`).
+- **Espositori (POR-06)**: gli account stanno in `core.account_espositore` (V10); lo username è il codice espositore (`ESP042`, anche in minuscolo). `CombinedUserDirectory` cerca prima lo staff, poi il database (`DatabaseUserDirectory`, solo per username con la forma `ESP…`: lo staff entra anche a database spento).
+  - `POST /contratti` crea l'account dell'espositore **senza password**, nella stessa transazione del contratto: finché la password manca nessuno può entrare.
+  - Lo staff imposta la password con `bash scripts/imposta-password-espositore.sh ESP042` (la si scrive da tastiera; nel database finisce solo l'hash BCrypt calcolato da pgcrypto, compatibile con quello di Spring).
+  - Per la demo: `bash scripts/crea-account-prova.sh` dopo `carica-dati.sh` crea un account per ogni espositore 2024–2025 con la password `ARCADE_DEMO_PASSWORD`.
+  - Un account con `attivo = false` non entra. L'API non può cambiare password né cancellare account (`R__91_api.sql`).
+  - Come l'espositore riceve la password nella fiera vera è la decisione aperta D-API-9 (`openapi.yaml`).
 - **Chiavi API**: una per servizio, così la chiave dei tornelli non può creare contratti. In Power Platform la chiave va in una variabile d'ambiente della soluzione, mai nel repository.
 - Una richiesta con chiave e token insieme risponde 401: si usa una credenziale sola.
 

@@ -8,8 +8,9 @@
 --                          e inserisce espositori nuovi, contratti e righe. Niente UPDATE ne' DELETE:
 --                          l'API non modifica ne' cancella contratti (D-API-4).
 --                          POST /varchi/letture (STF-05): esegue core.registra_lettura() e legge varchi
---                          e letture gia' registrate. Le altre scritture (pagamenti, scansioni) si
---                          aggiungono qui con le loro task.
+--                          e letture gia' registrate.
+--                          Account espositori (POR-06): li crea con il contratto e li legge al login.
+--                          Le altre scritture (pagamenti, scansioni) si aggiungono qui con le loro task.
 --
 -- Il ruolo esiste a livello di server: il file e' ripetibile e non fallisce se c'e' gia'.
 
@@ -47,3 +48,9 @@ GRANT EXECUTE ON FUNCTION core.registra_lettura(smallint, text, text, timestampt
     TO arcade_api_scrittura;
 -- Validazione dei varchi e riconoscimento delle letture gia' arrivate (D-API-3, stessa chiave della regola A23).
 GRANT SELECT ON core.varco, core.ingresso TO arcade_api_scrittura;
+
+-- Account espositori (POR-06, V10): POST /contratti crea l'account del nuovo espositore senza password;
+-- /auth/login legge l'hash per verificare la password. Niente UPDATE ne' DELETE: le password le imposta
+-- solo lo staff (core.imposta_password_espositore, non eseguibile dall'API).
+GRANT SELECT ON core.account_espositore TO arcade_api_scrittura;
+GRANT INSERT (username, id_espositore, origine) ON core.account_espositore TO arcade_api_scrittura;

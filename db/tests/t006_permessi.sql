@@ -4,10 +4,11 @@ DECLARE
     elenco text;
 BEGIN
     -- 1. Nessuna colonna di mart ha un nome da dato personale (email, referente, persona, telefono, codice fiscale)
+    --    ne' da credenziale (password, POR-06)
     SELECT string_agg(table_name || '.' || column_name, ', ') INTO elenco
     FROM information_schema.columns
     WHERE table_schema = 'mart'
-      AND column_name ~* '(email|referente|persona|telefono|codice_fiscale|cognome)';
+      AND column_name ~* '(email|referente|persona|telefono|codice_fiscale|cognome|password)';
     IF elenco IS NOT NULL THEN
         RAISE EXCEPTION 'Colonne con dati personali nelle viste mart: %', elenco;
     END IF;
@@ -99,5 +100,24 @@ BEGIN
     IF has_table_privilege('arcade_api_scrittura', 'core.ingresso', 'INSERT')
        OR has_table_privilege('arcade_api_scrittura', 'core.biglietto', 'SELECT') THEN
         RAISE EXCEPTION 'arcade_api_scrittura scrive in core.ingresso o legge core.biglietto senza passare dalla funzione';
+    END IF;
+END $$;
+
+-- 8. Account espositori (POR-06): l'API li crea e li legge, ma non cambia password ne' cancella account,
+--    e non puo' eseguire le funzioni dello staff che impostano le password.
+DO $$
+BEGIN
+    IF NOT has_table_privilege('arcade_api_scrittura', 'core.account_espositore', 'SELECT')
+       OR NOT has_column_privilege('arcade_api_scrittura', 'core.account_espositore', 'username', 'INSERT') THEN
+        RAISE EXCEPTION 'arcade_api_scrittura non puo'' creare o leggere gli account espositori';
+    END IF;
+    IF has_table_privilege('arcade_api_scrittura', 'core.account_espositore', 'UPDATE')
+       OR has_table_privilege('arcade_api_scrittura', 'core.account_espositore', 'DELETE')
+       OR has_column_privilege('arcade_api_scrittura', 'core.account_espositore', 'password_hash', 'INSERT') THEN
+        RAISE EXCEPTION 'arcade_api_scrittura puo'' scrivere password o cancellare account';
+    END IF;
+    IF has_function_privilege('arcade_api_scrittura', 'core.imposta_password_espositore(text, text)', 'EXECUTE')
+       OR has_function_privilege('arcade_api_scrittura', 'core.crea_account_prova(text)', 'EXECUTE') THEN
+        RAISE EXCEPTION 'arcade_api_scrittura puo'' eseguire le funzioni dello staff sulle password';
     END IF;
 END $$;

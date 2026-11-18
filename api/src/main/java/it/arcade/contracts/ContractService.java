@@ -13,6 +13,7 @@ import org.springframework.util.StringUtils;
 
 import it.arcade.common.exception.Problems;
 import it.arcade.common.validation.FieldError;
+import it.arcade.security.ExhibitorAccountRepository;
 
 /**
  * Registra un contratto firmato arrivato da Power Automate (COM-06).
@@ -23,7 +24,7 @@ import it.arcade.common.validation.FieldError;
  *   <li>codice già presente: stessi dati → 200 (nuovo tentativo del flusso), dati diversi → 409;</li>
  *   <li>edizione, stand ed espositore nel database → 422;</li>
  *   <li>stand già venduto nell'edizione → 409;</li>
- *   <li>scrittura di espositore nuovo, contratto e righe in una sola transazione → 201.</li>
+ *   <li>scrittura di espositore nuovo, contratto, righe e account del portale in una sola transazione → 201.</li>
  * </ol>
  *
  * <p>Idempotenza: Power Automate ritenta se non riceve risposta, quindi lo stesso contratto può arrivare
@@ -41,10 +42,13 @@ public class ContractService {
     }
 
     private final ContractRepository repository;
+    private final ExhibitorAccountRepository accounts;
     private final TransactionTemplate transaction;
 
-    public ContractService(ContractRepository repository, TransactionTemplate transaction) {
+    public ContractService(ContractRepository repository, ExhibitorAccountRepository accounts,
+                           TransactionTemplate transaction) {
         this.repository = repository;
+        this.accounts = accounts;
         this.transaction = transaction;
     }
 
@@ -100,6 +104,8 @@ public class ContractService {
             repository.insertExhibitor(request.exhibitor());
         }
         repository.insert(request);
+        // POR-06: l'espositore ha il suo account del portale, senza password finché lo staff non la imposta.
+        accounts.createIfMissing(request.exhibitor().code());
         return new Result(Outcome.CREATED, repository.find(request.code()).orElseThrow());
     }
 

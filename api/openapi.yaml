@@ -78,6 +78,9 @@ x-decisioni-aperte:
   - id: D-API-8
     tema: Granularità del cruscotto
     proposta: "La specifica parla di respinti negli ultimi 15 minuti e di varco fermo dopo 5 minuti; le viste sono per ora (mart.tentativi_non_validi) e per quarto d'ora (mart.ingressi_quarto_ora). Il contratto segue le viste: da confermare con Youssef e Samuele se cambiare le parole sullo schermo o le viste."
+  - id: D-API-9
+    tema: Password degli espositori
+    proposta: "Oggi POST /contratti crea l'account dell'espositore senza password e la imposta lo staff (scripts/imposta-password-espositore.sh, POR-06). Per la fiera vera: la risposta di POST /contratti potrebbe portare un codice di attivazione con scadenza, che Power Automate manda all'email del referente (che l'API non conosce); l'espositore sceglie la password con un nuovo POST /auth/attiva. Da decidere con Amine."
 security:
   - bearerAuth: []
 paths:
@@ -109,8 +112,8 @@ paths:
       summary: Login di un utente STAFF o ESPOSITORE
       security: []
       x-stato: proposta
-      x-task: F-14
-      description: "Restituisce un token JWT. Il token dell'espositore contiene il suo codice: le letture del portale filtrano sempre su quel valore lato server. Gli account espositore nascono dai contratti (POR-06)."
+      x-task: F-14, POR-06
+      description: "Restituisce un token JWT. Il token dell'espositore contiene il suo codice: le letture del portale filtrano sempre su quel valore lato server. Gli account espositore nascono dai contratti (POR-06): lo username è il codice espositore (ESP042) e l'account si può usare quando lo staff ha impostato la password (D-API-9). Account senza password, sospeso o sconosciuto: 401, sempre con lo stesso messaggio."
       requestBody:
         required: true
         content:
@@ -165,7 +168,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Utente"
               example:
-                username: lumen.games
+                username: ESP042
                 ruolo: ESPOSITORE
                 espositore:
                   codice: ESP042
