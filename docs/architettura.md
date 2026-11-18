@@ -98,7 +98,7 @@ Il cliente valuta soprattutto due cose che i fogli Excel oggi non garantiscono: 
 - I contatti con fascia `14-17` e quelli senza consenso esplicito non sono mai restituiti agli espositori (A18, A19).
 - Le statistiche sul pubblico sono solo aggregate e le celle con meno di 10 persone sono oscurate (A20).
 - Le email dei visitatori stanno in una tabella separata con permessi ristretti (A21).
-- In aggiunta, *Row Level Security* di PostgreSQL sulle tabelle degli stand come seconda barriera.
+- In aggiunta, una seconda barriera nel database (POR-08): le letture del portale passano dalle funzioni `portale.*`, che restituiscono solo le righe dell'espositore della sessione, con un ruolo (`arcade_portale`) che non legge né `mart` né `core`. Il filtro sta sulle righe in uscita dalle viste `mart` e non sulle tabelle (*Row Level Security* classica), perché le viste calcolano anche valori tra espositori (media del padiglione, celle sotto soglia) che un filtro sulle tabelle falserebbe. Dettagli in [security/permessi-database.md](security/permessi-database.md).
 
 **Perché.** "Gli espositori non devono vedere i dati dei concorrenti" e "i dati dei minori devono essere tutelati" sono requisiti minimi: un filtro dimenticato in un solo endpoint basta per fallirli, quindi li applichiamo in più punti.
 

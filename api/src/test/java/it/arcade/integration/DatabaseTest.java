@@ -41,7 +41,7 @@ public abstract class DatabaseTest {
                 .migrate();
         asOwner("""
                 CREATE ROLE arcade_api LOGIN PASSWORD '%s';
-                GRANT arcade_mart_lettura, arcade_api_scrittura TO arcade_api;
+                GRANT arcade_mart_lettura, arcade_api_scrittura, arcade_portale TO arcade_api;
                 """.formatted(API_PASSWORD));
     }
 
