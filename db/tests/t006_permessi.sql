@@ -51,3 +51,32 @@ EXCEPTION WHEN insufficient_privilege THEN
     NULL;   -- atteso
 END $$;
 RESET ROLE;
+
+-- 6. Ruolo di scrittura dell'API (COM-06, R__91_api.sql): inserisce contratti, non li modifica ne' cancella,
+--    non legge referente ed email del referente, non entra in staging e qualita.
+DO $$
+DECLARE
+    elenco text;
+BEGIN
+    IF NOT has_table_privilege('arcade_api_scrittura', 'core.contratto', 'INSERT')
+       OR NOT has_table_privilege('arcade_api_scrittura', 'core.riga_contratto', 'INSERT') THEN
+        RAISE EXCEPTION 'arcade_api_scrittura non puo'' inserire contratti e righe';
+    END IF;
+    SELECT string_agg(t || ' ' || p, ', ') INTO elenco
+    FROM unnest(ARRAY['core.contratto', 'core.riga_contratto', 'core.espositore', 'core.stand']) AS t,
+         unnest(ARRAY['UPDATE', 'DELETE', 'TRUNCATE']) AS p
+    WHERE has_table_privilege('arcade_api_scrittura', t, p);
+    IF elenco IS NOT NULL THEN
+        RAISE EXCEPTION 'arcade_api_scrittura ha permessi che non deve avere: %', elenco;
+    END IF;
+    IF has_column_privilege('arcade_api_scrittura', 'core.espositore', 'referente', 'SELECT')
+       OR has_column_privilege('arcade_api_scrittura', 'core.espositore', 'email_referente', 'SELECT') THEN
+        RAISE EXCEPTION 'arcade_api_scrittura legge i dati personali del referente';
+    END IF;
+    SELECT string_agg(s, ', ') INTO elenco
+    FROM unnest(ARRAY['staging', 'qualita']) AS s
+    WHERE has_schema_privilege('arcade_api_scrittura', s, 'USAGE');
+    IF elenco IS NOT NULL THEN
+        RAISE EXCEPTION 'arcade_api_scrittura ha accesso agli schemi: %', elenco;
+    END IF;
+END $$;
