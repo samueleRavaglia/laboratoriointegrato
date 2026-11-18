@@ -58,6 +58,15 @@ List<Visita> visite = scope.read(db -> db.sql("SELECT data, ora, visite FROM por
 
 `scope.read` prende l'espositore dal token (`CurrentUser`), passa al ruolo `arcade_portale` e imposta l'espositore della transazione: il database restituisce solo le sue righe. Una query su `mart` dentro lo scope risponde `permission denied for schema mart` invece di mostrare i dati degli altri espositori. Dettagli e motivi in `docs/security/permessi-database.md`.
 
+## GET /portale/contatti/export (POR-09)
+
+L'espositore collegato scarica il CSV dei contatti del suo stand (`?edizione=2026`; senza parametro, l'ultima edizione in cui ha uno stand). È il primo endpoint vero del portale e usa `ExhibitorScope.write`: l'espositore viene dal token, il database restituisce solo le sue righe.
+
+- **Regola unica:** `portale.esporta_contatti()` esporta solo consenso sì e fasce non da minori (14-17, Family…), la stessa regola dei "contatti esportabili" di `mart.contatti_stand`: il numero di righe del file è quello mostrato nel portale (un test lo verifica).
+- **Registro:** ogni esportazione scrive in `core.export_contatti` chi, quando, quale edizione e quante righe, nella stessa transazione (per questo `write` e non `read`).
+- **File:** colonne del contratto `email;fascia_eta;provincia;interesse;raccolto_il`, UTF-8 con BOM (per Excel in italiano), `;` come separatore, virgolette dove servono, `Cache-Control: no-store`. Un valore che inizia con `=`, `+`, `-` o `@` è preceduto da un apostrofo: Excel lo mostra come testo e non lo esegue come formula (`contacts/ContactCsv`).
+- Nome del file: `contatti-<stand>-<edizione>.csv`; con più stand o nessuno, `contatti-<codice espositore>-<edizione>.csv`.
+
 ## POST /pagamenti (COM-12)
 
 Power Automate registra un acconto o un saldo 2026 con la chiave `SERVIZIO_POWER_AUTOMATE`. Chiave: **contratto + tipo** (al massimo un acconto e un saldo per contratto).

@@ -43,7 +43,8 @@ class ExampleControllerTest {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     /** Operazioni che hanno già un controller vero: rispondono con dati veri, non con l'esempio. */
-    private static final Set<String> REAL_CONTROLLERS = Set.of("login", "getCurrentUser", "createContract", "registerGateReadings", "upsertPayment");
+    private static final Set<String> REAL_CONTROLLERS = Set.of("login", "getCurrentUser", "createContract", "registerGateReadings", "upsertPayment",
+            "exportMyContacts");
 
     @Autowired
     private MockMvc mvc;
@@ -92,10 +93,11 @@ class ExampleControllerTest {
     }
 
     @Test
-    void csvExportIsUtf8() throws Exception {
-        mvc.perform(as(Role.ESPOSITORE, call("GET", "/portale/contatti/export")))
+    void textExamplesAreUtf8() throws Exception {
+        // I testi d'esempio (qui gli eventi SSE del cruscotto) escono in UTF-8, così le lettere accentate restano corrette.
+        mvc.perform(as(Role.STAFF, call("GET", "/cruscotto/stream")))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Content-Type", "text/csv;charset=UTF-8"));
+                .andExpect(header().string("Content-Type", "text/event-stream;charset=UTF-8"));
     }
 
     @Test

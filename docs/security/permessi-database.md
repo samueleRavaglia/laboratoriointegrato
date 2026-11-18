@@ -9,7 +9,8 @@ I file del kickoff sono sintetici, ma li trattiamo come reali.
 | Dato | Dove sta | Chi lo vede |
 |---|---|---|
 | Referente ed email del referente dell'espositore | `core.espositore.referente`, `email_referente` | solo il proprietario del database (`arcade`) e il back-office in Dataverse |
-| Email dei visitatori che lasciano il contatto allo stand (A21) | `core.persona_contatto.email`, tabella separata | solo il proprietario; l'export con tutele (POR-09) avrà un ruolo dedicato |
+| Email dei visitatori che lasciano il contatto allo stand (A21) | `core.persona_contatto.email`, tabella separata | solo il proprietario; all'espositore escono solo da `portale.esporta_contatti()` (POR-09): proprio stand, consenso sì, nessun minore. Nessun ruolo dell'API legge la tabella (t006 punto 11) |
+| Registro delle esportazioni (POR-09) | `core.export_contatti`: codice espositore, edizione, righe, quando | solo il proprietario; lo scrive `portale.esporta_contatti()`. Non contiene dati dei visitatori |
 | Fascia d'età, provincia, consenso dei contatti | `core.contatto_stand` | nelle viste `mart` solo in forma aggregata, con le tutele per i minori (A18) e le celle sotto soglia oscurate (A20) |
 | Biglietti e ingressi | `core.biglietto`, `core.ingresso` | nessun dato identificativo: codice biglietto, fascia, provincia |
 | Credenziali del portale espositori (POR-06) | `core.account_espositore.password_hash`, solo hash BCrypt | l'API al login; nessuna vista `mart` (t006 vieta colonne `password`); le password le imposta solo lo staff con `scripts/imposta-password-espositore.sh` |
@@ -35,7 +36,7 @@ Questi ruoli non si possono definire finché non esistono API e contratto OpenAP
 
 - **Utenza dell'API** (COM-06, fatto): `arcade_api` con `arcade_mart_lettura` e `arcade_api_scrittura`. Il ruolo di scrittura copre `POST /contratti`, `POST /varchi/letture`, gli account espositori (POR-06) e `POST /pagamenti` (COM-12); le scansioni (POR-03) aggiungeranno i loro permessi in `R__91_api.sql`.
 - **Funzioni che scrivono per conto dell'API** (STF-05): `core.registra_lettura()` è `SECURITY DEFINER` con `search_path` fisso, e la può eseguire solo `arcade_api_scrittura` (in PostgreSQL una funzione è eseguibile da tutti finché non si toglie `EXECUTE` a PUBLIC). Così l'API registra letture senza permessi su `core.biglietto`, `core.ingresso` in scrittura e `qualita`.
-- **Ruolo di export contatti** (POR-09): `SELECT` su `core.persona_contatto`, usato solo dall'endpoint di export, che applica consenso sì, nessun minore e solo il proprio stand.
+- **Export dei contatti** (POR-09, fatto): invece di un ruolo con `SELECT` su `core.persona_contatto`, una funzione sigillata `portale.esporta_contatti(edizione)` (`R__92_portale.sql`), eseguibile solo da `arcade_portale`: restituisce i contatti dell'espositore della sessione con la stessa regola di `mart.contatti_stand` (consenso sì e fascia non da minori, A18–A19) e registra l'esportazione in `core.export_contatti`. La soglia delle celle (A20) vale per le statistiche aggregate, non per questo elenco di persone che hanno dato il consenso.
 - **Seconda barriera del portale** (POR-08, fatto): vedi la sezione qui sotto.
 
 ## Area espositori: la seconda barriera (POR-08)
