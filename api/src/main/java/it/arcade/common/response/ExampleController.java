@@ -27,7 +27,8 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>L'header {@code Prefer: code=409} chiede l'esempio di un altro codice documentato,
  * per provare nei flussi Power Automate anche i rami di errore.
  *
- * <p>Nessun controllo di chiave API o token: arriverà con F-14.
+ * <p>Chiave API, token e ruoli li controlla Spring Security prima di arrivare qui
+ * (it.arcade.security.SecurityConfig, F-14): questo controller risponde solo a chi ha già passato i controlli.
  */
 @RestController
 public class ExampleController {
