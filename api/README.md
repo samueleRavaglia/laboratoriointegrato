@@ -47,6 +47,17 @@ Power Automate registra un contratto firmato con la chiave `SERVIZIO_POWER_AUTOM
 - `contracts/ContractService` scrive espositore nuovo, contratto e righe in una sola transazione. Se due chiamate arrivano insieme, la chiave primaria e il vincolo `UNIQUE (edizione, codice_stand)` fermano la seconda, che si ripete una volta e risponde 200 o 409.
 - Un espositore già in archivio non viene modificato dal contratto: l'anagrafica la gestisce il back-office.
 
+## POST /varchi/letture (STF-05)
+
+Tornelli e simulatore inviano da 1 a 500 letture per chiamata con la chiave `SERVIZIO_TORNELLI`. Ogni lettura è classificata da **`core.registra_lettura()`**, la stessa funzione SQL del caricamento dai file (V5): valido, doppia lettura entro 10 secondi (A10), codice mai venduto (A11), antipassback (A12) o respinto. Le letture valide entrano subito in `core.ingresso`, quindi le viste del cruscotto (`mart.ingressi_quarto_ora`…) le contano alla lettura successiva.
+
+- **Ogni lettura conta da sola:** una lettura sbagliata (varco sconosciuto, data senza fuso orario, campo mancante) finisce in `scarti` con la sua posizione (`indice`, da 0) e i campi sbagliati; le altre vengono registrate. La risposta è 422 solo se è sbagliato il corpo intero (manca `letture`, lista vuota, più di 500).
+- **Ordine di tempo:** le letture di un blocco si elaborano per `letto_il`, non nell'ordine di invio, perché la regola guarda le letture già registrate.
+- **Nuovi tentativi (D-API-3):** una lettura uguale a una già registrata (edizione, codice, varco, istante, esito: la chiave della regola A23) non si registra di nuovo e si conta in `gia_presenti`.
+- **Chiamate contemporanee:** il blocco intero passa in una transazione che prima blocca i codici biglietto (`pg_advisory_xact_lock`, in ordine, così non ci sono deadlock): due tornelli o due tentativi con lo stesso codice si mettono in fila.
+- **Permessi:** l'utenza `arcade_api` può solo eseguire la funzione, che gira con i diritti del proprietario (`SECURITY DEFINER`, `search_path` fisso; `EXECUTE` tolto a PUBLIC). Non scrive direttamente in `core.ingresso`, non legge `core.biglietto` e non entra in `qualita`.
+- Prima della fiera vanno caricati i biglietti 2026 (`scripts/carica-dati.sh`): senza biglietto ogni lettura risulta codice sconosciuto.
+
 ## Test
 
 `src/test/java/it/arcade/`: gli unit test stanno accanto ai pacchetti che provano; i test d'integrazione estendono `integration/DatabaseTest`, che avvia con Testcontainers un PostgreSQL 16.4 vero (serve Docker acceso), costruisce lo schema con Flyway dalle cartelle di `db/` e collega l'API con l'utenza `arcade_api`; `security/` verifica che un espositore non legga i dati di un altro e che i contatti dei minori non escano.

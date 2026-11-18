@@ -43,7 +43,7 @@ class ExampleControllerTest {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     /** Operazioni che hanno già un controller vero: rispondono con dati veri, non con l'esempio. */
-    private static final Set<String> REAL_CONTROLLERS = Set.of("login", "getCurrentUser", "createContract");
+    private static final Set<String> REAL_CONTROLLERS = Set.of("login", "getCurrentUser", "createContract", "registerGateReadings");
 
     @Autowired
     private MockMvc mvc;

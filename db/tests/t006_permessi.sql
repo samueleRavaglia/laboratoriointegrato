@@ -80,3 +80,24 @@ BEGIN
         RAISE EXCEPTION 'arcade_api_scrittura ha accesso agli schemi: %', elenco;
     END IF;
 END $$;
+
+-- 7. Letture ai varchi dall'API (STF-05): la funzione la esegue solo l'API, gira con i diritti del proprietario,
+--    e l'API continua a non poter scrivere direttamente in core.ingresso ne' leggere core.biglietto.
+DO $$
+DECLARE
+    f constant text := 'core.registra_lettura(smallint, text, text, timestamptz, boolean, text, integer)';
+BEGIN
+    IF NOT has_function_privilege('arcade_api_scrittura', f, 'EXECUTE') THEN
+        RAISE EXCEPTION 'arcade_api_scrittura non puo'' eseguire core.registra_lettura';
+    END IF;
+    IF has_function_privilege('arcade_mart_lettura', f, 'EXECUTE') THEN
+        RAISE EXCEPTION 'core.registra_lettura e'' eseguibile da chi non deve (PUBLIC o arcade_mart_lettura)';
+    END IF;
+    IF NOT (SELECT prosecdef FROM pg_proc WHERE oid = f::regprocedure) THEN
+        RAISE EXCEPTION 'core.registra_lettura deve essere SECURITY DEFINER';
+    END IF;
+    IF has_table_privilege('arcade_api_scrittura', 'core.ingresso', 'INSERT')
+       OR has_table_privilege('arcade_api_scrittura', 'core.biglietto', 'SELECT') THEN
+        RAISE EXCEPTION 'arcade_api_scrittura scrive in core.ingresso o legge core.biglietto senza passare dalla funzione';
+    END IF;
+END $$;

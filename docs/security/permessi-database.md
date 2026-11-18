@@ -22,7 +22,7 @@ La ragione sociale e il codice dell'espositore non sono dati personali: compaion
 | `arcade` | proprietario | tutto: migrazioni, caricamento, viste | — | `docker-compose.yml`, `.env` |
 | `arcade_mart_lettura` | gruppo, senza login | leggere tutte le viste `mart`, anche quelle create in seguito | entrare in `core`, `staging`, `qualita`; creare o modificare oggetti | `db/permissions/R__90_ruoli.sql` |
 | `powerbi` | utenza con login | quello che può `arcade_mart_lettura`; transazioni solo in lettura, massimo 5 connessioni | tutto il resto | `scripts/sql/crea-utenti.sql`, password in `.env` |
-| `arcade_api_scrittura` | gruppo, senza login | `SELECT` su `core.edizione`, `core.stand`, `core.contratto`, `core.riga_contratto` e sulle colonne aziendali di `core.espositore`; `INSERT` su espositore (stesse colonne), contratto e righe | leggere referente ed email del referente; `UPDATE`, `DELETE`; entrare in `staging` e `qualita` | `db/permissions/R__91_api.sql` |
+| `arcade_api_scrittura` | gruppo, senza login | `SELECT` su `core.edizione`, `core.stand`, `core.contratto`, `core.riga_contratto`, `core.varco`, `core.ingresso` e sulle colonne aziendali di `core.espositore`; `INSERT` su espositore (stesse colonne), contratto e righe; `EXECUTE` su `core.registra_lettura()` (STF-05) | leggere referente ed email del referente e `core.biglietto`; scrivere direttamente in `core.ingresso`; `UPDATE`, `DELETE`; entrare in `staging` e `qualita` | `db/permissions/R__91_api.sql` |
 | `arcade_api` | utenza con login | quello che possono `arcade_mart_lettura` e `arcade_api_scrittura`; massimo 20 connessioni | tutto il resto | `scripts/sql/crea-utenti.sql`, password `API_DB_PASSWORD` in `.env` |
 
 Le viste `mart` girano con i diritti del loro proprietario: chi ha `arcade_mart_lettura` legge una vista che usa `core.contratto` senza poter leggere `core.contratto` direttamente. Per questo la protezione dei dati personali sta tutta nella scelta delle colonne delle viste.
@@ -31,7 +31,8 @@ Le viste `mart` girano con i diritti del loro proprietario: chi ha `arcade_mart_
 
 Questi ruoli non si possono definire finché non esistono API e contratto OpenAPI:
 
-- **Utenza dell'API** (COM-06, fatto): `arcade_api` con `arcade_mart_lettura` e `arcade_api_scrittura`. Oggi il ruolo di scrittura copre solo `POST /contratti`; pagamenti (COM-12), letture varchi (STF-05) e scansioni (POR-03) aggiungono i loro permessi in `R__91_api.sql`.
+- **Utenza dell'API** (COM-06, fatto): `arcade_api` con `arcade_mart_lettura` e `arcade_api_scrittura`. Il ruolo di scrittura copre `POST /contratti` e `POST /varchi/letture`; pagamenti (COM-12) e scansioni (POR-03) aggiungono i loro permessi in `R__91_api.sql`.
+- **Funzioni che scrivono per conto dell'API** (STF-05): `core.registra_lettura()` è `SECURITY DEFINER` con `search_path` fisso, e la può eseguire solo `arcade_api_scrittura` (in PostgreSQL una funzione è eseguibile da tutti finché non si toglie `EXECUTE` a PUBLIC). Così l'API registra letture senza permessi su `core.biglietto`, `core.ingresso` in scrittura e `qualita`.
 - **Ruolo di export contatti** (POR-09): `SELECT` su `core.persona_contatto`, usato solo dall'endpoint di export, che applica consenso sì, nessun minore e solo il proprio stand.
 - **Row Level Security** (POR-08): seconda barriera sulle tabelle lette dal portale, con l'espositore preso dal token.
 

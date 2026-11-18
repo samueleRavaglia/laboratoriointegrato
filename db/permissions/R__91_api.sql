@@ -7,8 +7,9 @@
 --                          Oggi POST /contratti (COM-06): legge quello che serve a validare il contratto
 --                          e inserisce espositori nuovi, contratti e righe. Niente UPDATE ne' DELETE:
 --                          l'API non modifica ne' cancella contratti (D-API-4).
---                          Le altre scritture (pagamenti, letture varchi, scansioni) si aggiungono qui
---                          con le loro task.
+--                          POST /varchi/letture (STF-05): esegue core.registra_lettura() e legge varchi
+--                          e letture gia' registrate. Le altre scritture (pagamenti, scansioni) si
+--                          aggiungono qui con le loro task.
 --
 -- Il ruolo esiste a livello di server: il file e' ripetibile e non fallisce se c'e' gia'.
 
@@ -30,3 +31,19 @@ GRANT SELECT (id, ragione_sociale, partita_iva, settore, citta) ON core.esposito
 GRANT SELECT ON core.contratto, core.riga_contratto TO arcade_api_scrittura;
 GRANT INSERT (id, ragione_sociale, partita_iva, settore, citta) ON core.espositore TO arcade_api_scrittura;
 GRANT INSERT ON core.contratto, core.riga_contratto TO arcade_api_scrittura;
+
+-- POST /varchi/letture (STF-05): la regola che classifica le letture e' core.registra_lettura() (V5), la stessa
+-- del caricamento dai file. La funzione legge core.biglietto e scrive in core.ingresso e qualita.anomalia:
+-- invece di dare all'API questi permessi, la funzione gira con i diritti del suo proprietario (SECURITY DEFINER),
+-- come un'operazione "sigillata": l'API puo' solo chiamarla, non toccare quelle tabelle in altri modi.
+-- search_path fisso: con SECURITY DEFINER evita che chi chiama faccia trovare alla funzione tabelle sue.
+-- Il caricamento dai file non cambia: gira gia' come proprietario.
+ALTER FUNCTION core.registra_lettura(smallint, text, text, timestamptz, boolean, text, integer)
+    SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+-- Una funzione in PostgreSQL e' eseguibile da tutti (PUBLIC) se non lo si toglie: con SECURITY DEFINER
+-- vorrebbe dire scrivere in core per chiunque si colleghi. La puo' eseguire solo l'API.
+REVOKE EXECUTE ON FUNCTION core.registra_lettura(smallint, text, text, timestamptz, boolean, text, integer) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION core.registra_lettura(smallint, text, text, timestamptz, boolean, text, integer)
+    TO arcade_api_scrittura;
+-- Validazione dei varchi e riconoscimento delle letture gia' arrivate (D-API-3, stessa chiave della regola A23).
+GRANT SELECT ON core.varco, core.ingresso TO arcade_api_scrittura;
