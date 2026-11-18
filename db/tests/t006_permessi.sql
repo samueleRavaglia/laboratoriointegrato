@@ -121,3 +121,18 @@ BEGIN
         RAISE EXCEPTION 'arcade_api_scrittura puo'' eseguire le funzioni dello staff sulle password';
     END IF;
 END $$;
+
+-- 9. Pagamenti (COM-12): l'API inserisce e aggiorna scadenza, data di pagamento e importo, ma non cambia
+--    contratto o tipo di un pagamento e non lo cancella.
+DO $$
+BEGIN
+    IF NOT has_table_privilege('arcade_api_scrittura', 'core.pagamento', 'INSERT')
+       OR NOT has_column_privilege('arcade_api_scrittura', 'core.pagamento', 'pagato_il', 'UPDATE') THEN
+        RAISE EXCEPTION 'arcade_api_scrittura non puo'' registrare o aggiornare i pagamenti';
+    END IF;
+    IF has_column_privilege('arcade_api_scrittura', 'core.pagamento', 'id_contratto', 'UPDATE')
+       OR has_column_privilege('arcade_api_scrittura', 'core.pagamento', 'tipo', 'UPDATE')
+       OR has_table_privilege('arcade_api_scrittura', 'core.pagamento', 'DELETE') THEN
+        RAISE EXCEPTION 'arcade_api_scrittura puo'' spostare o cancellare pagamenti';
+    END IF;
+END $$;
