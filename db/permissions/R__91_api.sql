@@ -10,7 +10,8 @@
 --                          POST /varchi/letture (STF-05): esegue core.registra_lettura() e legge varchi
 --                          e letture gia' registrate.
 --                          Account espositori (POR-06): li crea con il contratto e li legge al login.
---                          Le altre scritture (pagamenti, scansioni) si aggiungono qui con le loro task.
+--                          POST /pagamenti (COM-12): inserisce e aggiorna acconti e saldi.
+--                          Le scansioni agli stand (POR-03) si aggiungono qui con la loro task.
 --
 -- Il ruolo esiste a livello di server: il file e' ripetibile e non fallisce se c'e' gia'.
 
@@ -54,3 +55,10 @@ GRANT SELECT ON core.varco, core.ingresso TO arcade_api_scrittura;
 -- solo lo staff (core.imposta_password_espositore, non eseguibile dall'API).
 GRANT SELECT ON core.account_espositore TO arcade_api_scrittura;
 GRANT INSERT (username, id_espositore, origine) ON core.account_espositore TO arcade_api_scrittura;
+
+-- POST /pagamenti (COM-12): un acconto o un saldo 2026 arrivato da Power Automate. Chiave (id_contratto, tipo):
+-- il primo invio inserisce, i successivi aggiornano scadenza, data di pagamento e importo. L'UPDATE e' limitato
+-- a queste colonne (un pagamento non cambia contratto ne' tipo) e non c'e' DELETE. Lo stato non si salva:
+-- lo calcola mart.pagamenti_stato.
+GRANT SELECT, INSERT ON core.pagamento TO arcade_api_scrittura;
+GRANT UPDATE (scadenza, pagato_il, importo_eur) ON core.pagamento TO arcade_api_scrittura;

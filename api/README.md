@@ -47,6 +47,22 @@ Power Automate registra un contratto firmato con la chiave `SERVIZIO_POWER_AUTOM
 - `contracts/ContractService` scrive espositore nuovo, contratto e righe in una sola transazione. Se due chiamate arrivano insieme, la chiave primaria e il vincolo `UNIQUE (edizione, codice_stand)` fermano la seconda, che si ripete una volta e risponde 200 o 409.
 - Un espositore già in archivio non viene modificato dal contratto: l'anagrafica la gestisce il back-office.
 
+## POST /pagamenti (COM-12)
+
+Power Automate registra un acconto o un saldo 2026 con la chiave `SERVIZIO_POWER_AUTOMATE`. Chiave: **contratto + tipo** (al massimo un acconto e un saldo per contratto).
+
+| Caso | Risposta |
+|---|---|
+| Pagamento nuovo | **201** con il pagamento riletto da `core` |
+| Già presente: arriva la data di pagamento, cambia l'importo o la scadenza | **200**, aggiornato |
+| Già presente e identico (il flusso ritenta) | **200**, nessuna scrittura |
+| Campi non validi, contratto sconosciuto, contratto **storico**, data di pagamento nel futuro | **422** con l'elenco `errori` |
+
+- **Lo stato non si invia e non si salva:** pagato, da pagare, in ritardo e insoluto li calcola `mart.pagamenti_stato`, che Power BI legge. Un pagamento annullato si rimanda con `pagato_il: null`.
+- **Solo contratti arrivati dall'API** (`origine = power_apps`): i contratti 2024–2025 e i loro pagamenti si ricaricano da zero dai file (`etl/sql/03_transform/55_contratti.sql`), quindi un pagamento scritto dall'API su un contratto storico sparirebbe.
+- Gli invii dello stesso pagamento si mettono in fila (`pg_advisory_xact_lock`), come in `POST /contratti`.
+- L'API può aggiornare solo scadenza, data di pagamento e importo, e non può cancellare pagamenti (`R__91_api.sql`).
+
 ## POST /varchi/letture (STF-05)
 
 Tornelli e simulatore inviano da 1 a 500 letture per chiamata con la chiave `SERVIZIO_TORNELLI`. Ogni lettura è classificata da **`core.registra_lettura()`**, la stessa funzione SQL del caricamento dai file (V5): valido, doppia lettura entro 10 secondi (A10), codice mai venduto (A11), antipassback (A12) o respinto. Le letture valide entrano subito in `core.ingresso`, quindi le viste del cruscotto (`mart.ingressi_quarto_ora`…) le contano alla lettura successiva.
