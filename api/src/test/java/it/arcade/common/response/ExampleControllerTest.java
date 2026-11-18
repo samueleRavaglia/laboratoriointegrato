@@ -43,7 +43,7 @@ class ExampleControllerTest {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     /** Operazioni che hanno già un controller vero: rispondono con dati veri, non con l'esempio. */
-    private static final Set<String> REAL_CONTROLLERS = Set.of("login", "getCurrentUser");
+    private static final Set<String> REAL_CONTROLLERS = Set.of("login", "getCurrentUser", "createContract");
 
     @Autowired
     private MockMvc mvc;
@@ -83,12 +83,11 @@ class ExampleControllerTest {
     }
 
     @Test
-    void newContractIsCreatedNotARetry() throws Exception {
-        // 201 = contratto creato; 200 = reinvio dello stesso contratto, solo se richiesto con Prefer.
-        mvc.perform(as(Role.SERVIZIO_POWER_AUTOMATE, call("POST", "/contratti")))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.codice").value("C2026-0075"));
-        mvc.perform(as(Role.SERVIZIO_POWER_AUTOMATE, call("POST", "/contratti").header("Prefer", "code=200")))
+    void newPaymentIsCreatedNotARetry() throws Exception {
+        // Nel contratto il 200 (reinvio) è scritto prima del 201 (creato): la risposta normale è comunque 201.
+        mvc.perform(as(Role.SERVIZIO_POWER_AUTOMATE, call("POST", "/pagamenti")))
+                .andExpect(status().isCreated());
+        mvc.perform(as(Role.SERVIZIO_POWER_AUTOMATE, call("POST", "/pagamenti").header("Prefer", "code=200")))
                 .andExpect(status().isOk());
     }
 
@@ -101,10 +100,10 @@ class ExampleControllerTest {
 
     @Test
     void preferHeaderReturnsADocumentedErrorExample() throws Exception {
-        mvc.perform(as(Role.SERVIZIO_POWER_AUTOMATE, call("POST", "/contratti").header("Prefer", "code=409")))
-                .andExpect(status().isConflict())
+        mvc.perform(as(Role.SERVIZIO_POWER_AUTOMATE, call("POST", "/pagamenti").header("Prefer", "code=422")))
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.title").value("Stand già venduto"));
+                .andExpect(jsonPath("$.title").value("Dati non validi"));
     }
 
     @Test
@@ -123,7 +122,7 @@ class ExampleControllerTest {
 
     @Test
     void wrongMethodIsNotAllowedAndListsTheRightOne() throws Exception {
-        mvc.perform(as(Role.STAFF, call("GET", "/contratti")))
+        mvc.perform(as(Role.STAFF, call("GET", "/pagamenti")))
                 .andExpect(status().isMethodNotAllowed())
                 .andExpect(header().string("Allow", "POST"));
     }

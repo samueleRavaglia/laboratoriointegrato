@@ -19,11 +19,37 @@ Ogni pacchetto separa controller, service, repository e DTO.
 
 ## Database
 
-L'API non possiede lo schema: Flyway punta a `../db/migrations`, `../db/views` e `../db/permissions`, le stesse cartelle usate da Docker Compose. Non creare migrazioni dentro `api/`.
+L'API non possiede lo schema: lo costruisce Flyway con Docker Compose da `../db/migrations`, `../db/views` e `../db/permissions`. L'API non lancia migrazioni e non vanno create migrazioni dentro `api/`.
+
+L'API si collega con l'utenza **`arcade_api`** (`spring.datasource.*` in `application.properties`): legge le viste `mart` e scrive solo quello che serve agli endpoint di scrittura (`db/permissions/R__91_api.sql`). Per crearla, dalla radice della repo:
+
+```bash
+docker compose up -d
+bash scripts/crea-utenti-db.sh     # usa API_DB_PASSWORD di .env
+```
+
+Le query sono SQL scritto a mano con `JdbcClient` e parametri con nome, nei repository dei pacchetti (per esempio `contracts/ContractRepository`). La connessione si apre alla prima richiesta che usa il database: gli endpoint che rispondono con gli esempi funzionano anche a database spento.
+
+## POST /contratti (COM-06)
+
+Power Automate registra un contratto firmato con la chiave `SERVIZIO_POWER_AUTOMATE`. Le regole sono quelle del contratto OpenAPI:
+
+| Caso | Risposta |
+|---|---|
+| Contratto nuovo e valido | **201** con `Location: /api/contratti/{codice}` e il contratto riletto da `core` (`origine: power_apps`) |
+| Stesso codice e stessi dati (il flusso ritenta) | **200**, nulla di duplicato |
+| Stesso codice, dati diversi | **409** `contratto-diverso`, con i campi diversi nel `detail` |
+| Stand già venduto nell'edizione | **409** `stand-venduto`, con il contratto che lo occupa |
+| Campi mancanti o non validi, A22, somma delle righe, edizione o stand sconosciuti, espositore nuovo senza ragione sociale | **422** con l'elenco `errori` |
+| Database spento o irraggiungibile | **503** con `Retry-After: 30`: il flusso può ritentare (non ancora scritto nel contratto OpenAPI) |
+
+- Le regole senza database sono in `contracts/ContractValidator` (importi in `BigDecimal`, tolleranza A22 di 0,01 €, al massimo 2 decimali per gli euro e 4 per lo sconto, così un nuovo tentativo non risulta "diverso" per un arrotondamento).
+- `contracts/ContractService` scrive espositore nuovo, contratto e righe in una sola transazione. Se due chiamate arrivano insieme, la chiave primaria e il vincolo `UNIQUE (edizione, codice_stand)` fermano la seconda, che si ripete una volta e risponde 200 o 409.
+- Un espositore già in archivio non viene modificato dal contratto: l'anagrafica la gestisce il back-office.
 
 ## Test
 
-`src/test/java/it/arcade/`: gli unit test stanno accanto ai pacchetti che provano; `integration/` usa Testcontainers con un PostgreSQL vero; `security/` verifica che un espositore non legga i dati di un altro e che i contatti dei minori non escano.
+`src/test/java/it/arcade/`: gli unit test stanno accanto ai pacchetti che provano; i test d'integrazione estendono `integration/DatabaseTest`, che avvia con Testcontainers un PostgreSQL 16.4 vero (serve Docker acceso), costruisce lo schema con Flyway dalle cartelle di `db/` e collega l'API con l'utenza `arcade_api`; `security/` verifica che un espositore non legga i dati di un altro e che i contatti dei minori non escano.
 
 Gli endpoint si concordano con il BAD e si documentano prima di congelare il contratto.
 
