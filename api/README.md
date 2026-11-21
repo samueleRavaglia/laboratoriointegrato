@@ -58,6 +58,39 @@ List<Visita> visite = scope.read(db -> db.sql("SELECT data, ora, visite FROM por
 
 `scope.read` prende l'espositore dal token (`CurrentUser`), passa al ruolo `arcade_portale` e imposta l'espositore della transazione: il database restituisce solo le sue righe. Una query su `mart` dentro lo scope risponde `permission denied for schema mart` invece di mostrare i dati degli altri espositori. Dettagli e motivi in `docs/security/permessi-database.md`.
 
+## GET /cruscotto/stream (STF-08)
+
+Lo schermo dello staff resta collegato e riceve eventi Server-Sent Events (`realtime/DashboardStream`), solo con il ruolo STAFF:
+
+| Evento | Quando | Contenuto |
+|---|---|---|
+| `riepilogo` | subito alla connessione, poi dopo nuove letture ai varchi (al massimo uno ogni 2 secondi) | come `GET /cruscotto/riepilogo` |
+| `stand` | subito alla connessione | come `GET /cruscotto/stand` |
+| `battito` | ogni 15 secondi | `{"ora": "2026-12-19T11:42:15+01:00"}`: serve allo schermo per "In diretta" / "Dati in ritardo" / "Collegamento perso" |
+
+- `POST /varchi/letture` pubblica l'evento interno `GateReadingsRegistered` **dopo** il commit: lo schermo non mostra mai letture annullate.
+- Il contenuto arriva da `DashboardSnapshots`: oggi `ExampleDashboardSnapshots` (gli esempi del contratto, come i GET dello scheletro); con F-18 basterà un'implementazione che legge le viste `mart`.
+- La connessione dura 30 minuti, poi il cruscotto si ricollega. I cruscotti collegati sono in memoria: va bene con una sola istanza dell'API.
+- **Autenticazione (D-API-1, proposta):** `EventSource` non manda l'header `Authorization`, quindi il frontend usa `fetch` in streaming con il token, come per gli altri endpoint:
+
+```js
+const response = await fetch("/api/cruscotto/stream", { headers: { Authorization: `Bearer ${token}` } });
+const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+let buffer = "";
+for (;;) {
+  const { value, done } = await reader.read();
+  if (done) break;                                  // chiusa dopo 30 minuti o rete caduta: ricollegarsi
+  buffer += value;
+  let end;
+  while ((end = buffer.indexOf("\n\n")) >= 0) {     // ogni evento finisce con una riga vuota
+    const block = buffer.slice(0, end);
+    buffer = buffer.slice(end + 2);
+    const event = block.match(/^event:(.*)$/m)?.[1];                  // "riepilogo" | "stand" | "battito"
+    const data = JSON.parse(block.match(/^data:(.*)$/m)?.[1] ?? "null");
+  }
+}
+```
+
 ## GET /portale/contatti/export (POR-09)
 
 L'espositore collegato scarica il CSV dei contatti del suo stand (`?edizione=2026`; senza parametro, l'ultima edizione in cui ha uno stand). È il primo endpoint vero del portale e usa `ExhibitorScope.write`: l'espositore viene dal token, il database restituisce solo le sue righe.

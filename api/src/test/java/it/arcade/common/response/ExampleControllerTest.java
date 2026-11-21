@@ -44,7 +44,7 @@ class ExampleControllerTest {
 
     /** Operazioni che hanno già un controller vero: rispondono con dati veri, non con l'esempio. */
     private static final Set<String> REAL_CONTROLLERS = Set.of("login", "getCurrentUser", "createContract", "registerGateReadings", "upsertPayment",
-            "exportMyContacts");
+            "exportMyContacts", "streamDashboard");
 
     @Autowired
     private MockMvc mvc;
@@ -90,14 +90,6 @@ class ExampleControllerTest {
                 .andExpect(status().isCreated());
         mvc.perform(as(Role.SERVIZIO_APP_SCANNER, call("POST", "/stand/P1-A02/scansioni").header("Prefer", "code=200")))
                 .andExpect(status().isOk());
-    }
-
-    @Test
-    void textExamplesAreUtf8() throws Exception {
-        // I testi d'esempio (qui gli eventi SSE del cruscotto) escono in UTF-8, così le lettere accentate restano corrette.
-        mvc.perform(as(Role.STAFF, call("GET", "/cruscotto/stream")))
-                .andExpect(status().isOk())
-                .andExpect(header().string("Content-Type", "text/event-stream;charset=UTF-8"));
     }
 
     @Test
