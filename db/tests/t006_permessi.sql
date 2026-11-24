@@ -136,3 +136,25 @@ BEGIN
         RAISE EXCEPTION 'arcade_api_scrittura puo'' spostare o cancellare pagamenti';
     END IF;
 END $$;
+
+-- 10. Ruolo del portale (POR-08): solo le funzioni portale.*, nessun accesso diretto agli schemi dei dati,
+--     e le funzioni portale non sono eseguibili da chi non deve (PUBLIC, Power BI).
+DO $$
+DECLARE
+    elenco text;
+BEGIN
+    SELECT string_agg(s, ', ') INTO elenco
+    FROM unnest(ARRAY['staging', 'core', 'mart', 'qualita']) AS s
+    WHERE has_schema_privilege('arcade_portale', s, 'USAGE');
+    IF elenco IS NOT NULL THEN
+        RAISE EXCEPTION 'arcade_portale ha accesso agli schemi: %', elenco;
+    END IF;
+    SELECT string_agg(p.oid::regprocedure::text, ', ') INTO elenco
+    FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'portale'
+      AND (NOT has_function_privilege('arcade_portale', p.oid, 'EXECUTE')
+           OR has_function_privilege('arcade_mart_lettura', p.oid, 'EXECUTE'));
+    IF elenco IS NOT NULL THEN
+        RAISE EXCEPTION 'permessi sbagliati sulle funzioni portale: %', elenco;
+    END IF;
+END $$;

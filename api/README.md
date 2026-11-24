@@ -47,6 +47,17 @@ Power Automate registra un contratto firmato con la chiave `SERVIZIO_POWER_AUTOM
 - `contracts/ContractService` scrive espositore nuovo, contratto e righe in una sola transazione. Se due chiamate arrivano insieme, la chiave primaria e il vincolo `UNIQUE (edizione, codice_stand)` fermano la seconda, che si ripete una volta e risponde 200 o 409.
 - Un espositore già in archivio non viene modificato dal contratto: l'anagrafica la gestisce il back-office.
 
+## Area espositori: letture solo dall'`ExhibitorScope` (POR-08)
+
+Gli endpoint `/portale` (POR-07) devono leggere i dati **solo** dentro `access/ExhibitorScope` e solo dalle funzioni `portale.*`, mai dalle viste `mart`:
+
+```java
+List<Visita> visite = scope.read(db -> db.sql("SELECT data, ora, visite FROM portale.visite_stand_oraria() WHERE edizione = :e")
+        .param("e", 2026).query(Visita.class).list());
+```
+
+`scope.read` prende l'espositore dal token (`CurrentUser`), passa al ruolo `arcade_portale` e imposta l'espositore della transazione: il database restituisce solo le sue righe. Una query su `mart` dentro lo scope risponde `permission denied for schema mart` invece di mostrare i dati degli altri espositori. Dettagli e motivi in `docs/security/permessi-database.md`.
+
 ## POST /pagamenti (COM-12)
 
 Power Automate registra un acconto o un saldo 2026 con la chiave `SERVIZIO_POWER_AUTOMATE`. Chiave: **contratto + tipo** (al massimo un acconto e un saldo per contratto).
