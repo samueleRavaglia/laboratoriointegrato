@@ -38,6 +38,19 @@ services:
     volumes:
       - ./db:/flyway/db:ro
 
+  # Pagine web (cruscotto staff, portale espositori) su http://localhost:8081.
+  # nginx serve web/ cosi' com'e' (niente compilazione) e inoltra /api all'API Spring Boot
+  # avviata sul PC (porta 8080): stesso indirizzo per pagine e API, quindi niente CORS.
+  web:
+    image: nginx:1.27.3-alpine
+    ports:
+      - "${WEB_PORT:-8081}:80"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+      - ./web/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # su Linux; Windows e Mac lo hanno gia'
+
   # Converte l'Excel del commerciale in CSV (un foglio = un file) in data/export/.
   # Non parte con "up": lo lancia scripts/carica-dati.sh (profilo etl).
   extract:

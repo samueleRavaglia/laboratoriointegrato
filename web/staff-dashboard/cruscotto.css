@@ -1,0 +1,95 @@
+/* Cruscotto staff (STF-03). Misure dal wireframe docs/ui/cruscotto-staff-wireframe.html:
+   schermo 1920x1080 disegnato a misura reale e scalato per riempire la finestra (televisore in fiera).
+   Leggibile a 3-6 metri: numeri principali >= 120 px, testo >= 24 px, fondo scuro, contrasto alto.
+   Il colore dice lo stato ma mai da solo: c'e' sempre anche la parola. */
+:root {
+  --sfondo: #0d0e10;
+  --schermo: #16171a;
+  --pannello: #22242a;
+  --linea: #3a3d45;
+  --testo: #f2f2f0;
+  --tenue: #a9acb5;
+  --prima: #6b6f7a;
+  --ok: #4cc38a;
+  --attenzione: #f0b429;
+  --allarme: #ef5350;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--sfondo); color: var(--testo); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+[hidden] { display: none !important; }
+
+/* --- accesso ------------------------------------------------------------------------------- */
+.accesso { height: 100%; display: grid; place-items: center; padding: 16px; overflow: auto; }
+.modulo { width: min(100%, 420px); display: grid; gap: 10px; background: var(--pannello); border: 1px solid var(--linea); border-radius: 12px; padding: 28px; }
+.modulo h1 { margin: 0; font-size: 28px; }
+.modulo p { margin: 0 0 8px; color: var(--tenue); line-height: 1.4; }
+.modulo label { font-size: 15px; color: var(--tenue); }
+.modulo input { font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--linea); background: var(--schermo); color: var(--testo); }
+.modulo button { font: inherit; font-size: 18px; font-weight: 600; margin-top: 8px; padding: 12px; border: 0; border-radius: 8px; background: var(--testo); color: var(--schermo); cursor: pointer; }
+.modulo input:focus-visible, .modulo button:focus-visible { outline: 3px solid var(--attenzione); outline-offset: 2px; }
+.errore { color: var(--allarme) !important; min-height: 1.4em; }
+
+/* --- schermo 1920x1080 scalato ----------------------------------------------------------------- */
+.cornice { position: fixed; inset: 0; overflow: hidden; }
+.schermo { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; transform-origin: 0 0;
+           background: var(--schermo); padding: 28px 48px; display: grid; gap: 16px;
+           grid-template-rows: auto 264px 264px 1fr; font-variant-numeric: tabular-nums; }
+
+.testa { display: flex; justify-content: space-between; align-items: center; gap: 24px; font-size: 32px; }
+.testa b { font-size: 40px; }
+.testa > div:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.stato { display: flex; align-items: center; gap: 28px; white-space: nowrap; flex: none; }
+.ora { font-size: 48px; font-weight: 700; }
+.pillola { display: inline-flex; align-items: center; gap: 12px; font-size: 30px; }
+.pillola i { width: 22px; height: 22px; border-radius: 50%; background: var(--tenue); display: inline-block; }
+.pillola.ok i { background: var(--ok); }
+.pillola.ritardo i { background: var(--attenzione); }
+.pillola.ritardo { color: var(--attenzione); }
+.pillola.perso i { background: var(--allarme); }
+.pillola.perso { color: var(--allarme); }
+
+/* Avviso nell'intestazione: collegamento perso (rosso) o dati di esempio (a righe).
+   Sta nella riga del titolo e non in una fascia a parte: lo schermo non ha altezza da perdere. */
+.avviso { border-radius: 10px; padding: 8px 20px; font-size: 26px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
+.avviso.perso { background: var(--allarme); color: #fff; }
+.avviso.esempio { background: repeating-linear-gradient(-45deg, #3a3418 0 14px, #2d2914 14px 28px); color: var(--attenzione); border: 2px solid var(--attenzione); }
+
+.pannello { background: var(--pannello); border: 2px solid var(--linea); border-radius: 14px; padding: 20px 30px; display: grid; align-content: start; gap: 6px; min-width: 0; }
+.etichetta { font-size: 28px; color: var(--tenue); text-transform: uppercase; letter-spacing: .06em; }
+.etichetta .come { text-transform: none; letter-spacing: 0; font-size: 26px; margin-left: 12px; }
+.principali { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.grande { font-size: 128px; font-weight: 700; line-height: 1; }
+.grande small { font-size: 56px; font-weight: 500; color: var(--tenue); margin-right: 12px; }
+.confronto { font-size: 34px; color: var(--tenue); }
+.confronto b { color: var(--testo); }
+.confronto b.su { color: var(--ok); }
+.confronto b.giu { color: var(--attenzione); }
+
+.padiglioni { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.padiglioni h2 { margin: 0 0 4px; font-size: 32px; font-weight: 600; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.padiglioni h2 em { font-style: normal; font-weight: 400; font-size: 26px; color: var(--ok); white-space: nowrap; }
+.padiglioni h2 em.fermo { color: var(--allarme); font-weight: 700; }
+.riga { display: flex; justify-content: space-between; align-items: baseline; font-size: 28px; color: var(--tenue); line-height: 1.1; }
+.riga b { font-size: 64px; color: var(--testo); font-weight: 700; }
+.riga.piccola b { font-size: 44px; }
+.varchi-pad { font-size: 28px; color: var(--tenue); line-height: 1.2; }
+.varchi-pad b { color: var(--testo); font-size: 32px; }
+.varchi-pad .fermo { color: var(--allarme); }
+
+.basso { display: grid; grid-template-columns: 1fr 600px; gap: 24px; min-height: 0; }
+.grafico { grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+.grafico svg { display: block; width: 100%; height: 100%; min-height: 0; }
+.legenda { display: flex; gap: 36px; font-size: 26px; color: var(--tenue); }
+.legenda span { display: inline-flex; align-items: center; gap: 12px; }
+.legenda i { width: 26px; height: 26px; border-radius: 4px; display: inline-block; }
+.legenda i.oggi { background: var(--testo); }
+.legenda i.prima { background: var(--prima); }
+.legenda i.in-corso { border: 3px dashed var(--testo); }
+
+.destra { gap: 4px; overflow: hidden; }
+.voce { display: flex; justify-content: space-between; align-items: baseline; font-size: 28px; color: var(--tenue); border-bottom: 2px solid var(--linea); padding-bottom: 2px; line-height: 1.2; }
+.voce b { font-size: 36px; color: var(--testo); }
+.destra .etichetta.dopo { margin-top: 4px; }
+.vuoto { font-size: 26px; color: var(--tenue); }
