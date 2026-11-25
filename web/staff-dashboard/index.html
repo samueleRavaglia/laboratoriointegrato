@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cruscotto staff · ARCADE Milano</title>
+<link rel="stylesheet" href="cruscotto.css">
+<script src="../shared/api.js" defer></script>
+<script src="../shared/formato.js" defer></script>
+<script src="cruscotto.js" defer></script>
+</head>
+<body>
+<!--
+  Cruscotto staff (STF-03): lo schermo grande in fiera. Specifica e wireframe: docs/ui/cruscotto-staff.md.
+  Ogni numero arriva da GET /api/cruscotto/* (viste mart): qui si formatta e basta, nessun calcolo.
+  Testi fissi in questo file, valori riempiti da cruscotto.js negli elementi con id.
+-->
+
+<section id="accesso" class="accesso" hidden>
+  <form id="modulo-accesso" class="modulo" autocomplete="on">
+    <h1>Cruscotto staff</h1>
+    <p>Accedi con l'account dello staff. Lo schermo resta collegato per 8 ore.</p>
+    <label for="utente">Utente</label>
+    <input id="utente" name="username" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button type="submit">Entra</button>
+    <p id="messaggio-accesso" class="errore" role="alert"></p>
+  </form>
+</section>
+
+<div id="cornice" class="cornice" hidden>
+  <main id="schermo" class="schermo" aria-live="off">
+    <header class="testa">
+      <div><b id="titolo-edizione">ARCADE Milano</b> <span id="titolo-giorno"></span></div>
+      <span id="avviso" class="avviso" hidden></span>
+      <div class="stato">
+        <span id="orologio" class="ora">—</span>
+        <span id="stato-collegamento" class="pillola"><i></i><span>Collegamento…</span></span>
+      </div>
+    </header>
+
+    <section class="principali">
+      <div class="pannello">
+        <span class="etichetta">Presenza stimata<span class="come" id="presenza-spiega">chi è entrato nelle ultime ore</span></span>
+        <span class="grande"><small>circa</small><span id="presenza-valore">—</span></span>
+        <span class="confronto" id="presenza-confronto">—</span>
+      </div>
+      <div class="pannello">
+        <span class="etichetta">Ingressi oggi<span class="come">passaggi validi ai varchi dall'apertura</span></span>
+        <span class="grande" id="ingressi-valore">—</span>
+        <span class="confronto" id="ingressi-confronto">—</span>
+      </div>
+    </section>
+
+    <section class="padiglioni" id="padiglioni"></section>
+
+    <section class="basso">
+      <div class="pannello grafico">
+        <span class="etichetta">Ingressi per ora<span class="come" id="orari-spiega">oggi e stesso giorno dell'anno prima</span></span>
+        <svg id="barre" viewBox="0 0 1300 220" preserveAspectRatio="none" role="img" aria-label="Ingressi per ora, oggi e anno prima"></svg>
+        <div class="legenda">
+          <span><i class="oggi"></i>oggi</span>
+          <span><i class="prima"></i><span id="legenda-prima">anno prima</span></span>
+          <span><i class="in-corso"></i>ora in corso, incompleta</span>
+        </div>
+      </div>
+      <div class="pannello destra">
+        <span class="etichetta">Sicurezza<span class="come" id="sicurezza-ora"></span></span>
+        <div class="voce">respinti dopo un ingresso <b id="antipassback">—</b></div>
+        <div class="voce">codici mai venduti <b id="codici-sconosciuti">—</b></div>
+        <span class="etichetta dopo">Stand più visitati<span class="come">visite, ultima ora</span></span>
+        <div id="stand"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<template id="modello-padiglione">
+  <div class="pannello padiglione">
+    <h2><span class="nome"></span><em class="varchi-stato"></em></h2>
+    <div class="riga">presenza stimata <b class="presenza"></b></div>
+    <div class="riga piccola"><span class="ingressi-etichetta">ingressi oggi</span> <b class="ingressi"></b></div>
+    <div class="varchi-pad"></div>
+  </div>
+</template>
+</body>
+</html>
