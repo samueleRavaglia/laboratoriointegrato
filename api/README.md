@@ -85,6 +85,30 @@ Tornelli e simulatore inviano da 1 a 500 letture per chiamata con la chiave `SER
 - **Permessi:** l'utenza `arcade_api` può solo eseguire la funzione, che gira con i diritti del proprietario (`SECURITY DEFINER`, `search_path` fisso; `EXECUTE` tolto a PUBLIC). Non scrive direttamente in `core.ingresso`, non legge `core.biglietto` e non entra in `qualita`.
 - Prima della fiera vanno caricati i biglietti 2026 (`scripts/carica-dati.sh`): senza biglietto ogni lettura risulta codice sconosciuto.
 
+## GET /cruscotto/riepilogo, /ingressi-orari, /stand (F-18)
+
+Le letture del cruscotto staff (ruolo STAFF) vengono dalle viste `mart`, non più dagli esempi dello scheletro: `analytics/DashboardController`, `DashboardService`, `DashboardRepository`.
+
+| Parametro | Se manca |
+|---|---|
+| `data` | oggi (Europe/Rome) |
+| `edizione` | l'anno della data |
+
+**Istante di riferimento.** Per il giorno di oggi è adesso: il cruscotto è in diretta. Per un altro giorno è la chiusura (le 19:00 delle viste), così `?data=2025-12-20` mostra i numeri finali di quel giorno. L'orologio è un bean (`config/ClockConfig`): i test lo fermano.
+
+| Numero | Vista | Regola |
+|---|---|---|
+| Presenza stimata | `mart.presenza_stimata` | ultimo istante (ogni 15 minuti) non successivo al riferimento |
+| Ingressi di oggi | `mart.ingressi_quarto_ora` | tutti i quarti d'ora iniziati, quello in corso compreso: il numero sale in diretta |
+| Ultima ora di un varco | `mart.ingressi_quarto_ora` | gli ultimi quattro quarti d'ora chiusi |
+| Confronto con l'anno prima | le stesse viste | stesso giorno di fiera, stessa ora, all'ultimo quarto d'ora chiuso; `null` se l'anno prima non c'è |
+| Varco fermo | `mart.ingressi_quarto_ora` | ultimo quarto d'ora chiuso a 0 **mentre nel resto della fiera qualcuno entra**: dopo le 17:30, quando gli ingressi chiudono, nessun varco risulta fermo |
+| Tentativi non validi | `mart.tentativi_non_validi` | l'ora del riferimento (granularità oraria, D-API-8) |
+| Stand più visitati | `mart.visite_stand_oraria` | l'ora del riferimento; vuoto finché non arrivano le scansioni (POR-03, F-12) |
+| Nomi, calendario, ultimo passaggio | `mart.padiglione`, `mart.giorno_fiera`, `mart.ultimo_passaggio_varco` | `db/views/R__15_cruscotto_supporto.sql` |
+
+**Prestazioni.** Le query passano gli istanti come costanti: con un join sull'istante, `mart.presenza_stimata` calcolerebbe la stima per tutti i quarti d'ora del giorno (secondi invece di millisecondi). Le connessioni dell'API girano con `jit = off` (`application.properties`). Riepilogo di un giorno di fiera a caldo: circa 0,2 s.
+
 ## Test
 
 `src/test/java/it/arcade/`: gli unit test stanno accanto ai pacchetti che provano; i test d'integrazione estendono `integration/DatabaseTest`, che avvia con Testcontainers un PostgreSQL 16.4 vero (serve Docker acceso), costruisce lo schema con Flyway dalle cartelle di `db/` e collega l'API con l'utenza `arcade_api`; `security/` verifica che un espositore non legga i dati di un altro e che i contatti dei minori non escano.

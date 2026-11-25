@@ -43,7 +43,8 @@ class ExampleControllerTest {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     /** Operazioni che hanno già un controller vero: rispondono con dati veri, non con l'esempio. */
-    private static final Set<String> REAL_CONTROLLERS = Set.of("login", "getCurrentUser", "createContract", "registerGateReadings", "upsertPayment");
+    private static final Set<String> REAL_CONTROLLERS = Set.of("login", "getCurrentUser", "createContract", "registerGateReadings", "upsertPayment",
+            "getDashboardSummary", "getHourlyEntries", "getTopStands");
 
     @Autowired
     private MockMvc mvc;
@@ -129,7 +130,9 @@ class ExampleControllerTest {
 
     @Test
     void frontendInDevelopmentCanCallTheApi() throws Exception {
-        mvc.perform(as(Role.STAFF, call("GET", "/cruscotto/riepilogo").header("Origin", "http://localhost:5173")))
+        // Un endpoint STAFF ancora servito dallo scheletro: questi test girano senza database
+        // (/cruscotto/riepilogo ora legge le viste mart, F-18).
+        mvc.perform(as(Role.STAFF, call("GET", "/qualita/anomalie").header("Origin", "http://localhost:5173")))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
     }
