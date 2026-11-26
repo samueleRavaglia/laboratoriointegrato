@@ -18,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
@@ -33,6 +35,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 @SpringBootTest
 @AutoConfigureMockMvc
+@RecordApplicationEvents
 class GateReadingApiIntegrationTest extends DatabaseTest {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
@@ -40,6 +43,9 @@ class GateReadingApiIntegrationTest extends DatabaseTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @Autowired
+    private ApplicationEvents events;
 
     /** Biglietti 2026 venduti T269001…T269009 (dati sintetici, come in db/tests/t003). */
     @BeforeAll
@@ -168,6 +174,19 @@ class GateReadingApiIntegrationTest extends DatabaseTest {
             pool.shutdown();
         }
         assertThat(scalar("SELECT count(*) FROM core.ingresso WHERE codice_biglietto = 'T269009'")).isEqualTo("1");
+    }
+
+    @Test
+    void newReadingsTellTheLiveDashboardAndRetriesDoNot() throws Exception {
+        // STF-08: dopo il commit di letture nuove parte l'evento per il cruscotto in diretta; un nuovo tentativo no.
+        MockHttpServletRequestBuilder twice = send(reading("T269001", "P2-Ovest", "2026-12-20T10:00:00+01:00", true));
+        mvc.perform(twice).andExpect(jsonPath("$.registrate").value(1));
+        assertThat(events.stream(GateReadingsRegistered.class)).extracting(GateReadingsRegistered::registered).containsExactly(1);
+
+        events.clear();
+        mvc.perform(send(reading("T269001", "P2-Ovest", "2026-12-20T10:00:00+01:00", true)))
+                .andExpect(jsonPath("$.gia_presenti").value(1));
+        assertThat(events.stream(GateReadingsRegistered.class)).isEmpty();
     }
 
     @Test

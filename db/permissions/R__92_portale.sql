@@ -83,6 +83,37 @@ AS $$
     WHERE v.id_espositore = portale.espositore_sessione()
 $$;
 
+-- Export dei contatti (POR-09): l'elenco dei visitatori che hanno lasciato il contatto allo stand dell'espositore
+-- della sessione, solo con consenso esplicito e mai minori (A18, A19: la stessa regola di "esportabili" in
+-- mart.contatti_stand). Unisce l'email (core.persona_contatto, A21: l'unico dato identificativo) e registra
+-- l'esportazione in core.export_contatti nella stessa transazione. Senza espositore in sessione: nessuna riga e
+-- nessuna registrazione. L'API non ha permessi su core.persona_contatto: le email escono solo da qui.
+CREATE OR REPLACE FUNCTION portale.esporta_contatti(p_edizione smallint)
+RETURNS TABLE (codice_stand text, email text, fascia_eta text, provincia text, interesse text, raccolto_il timestamptz)
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = pg_catalog, pg_temp
+AS $$
+#variable_conflict use_column
+DECLARE
+    v_espositore text := portale.espositore_sessione();
+    v_righe      integer;
+BEGIN
+    IF v_espositore IS NULL THEN
+        RETURN;
+    END IF;
+    RETURN QUERY
+        SELECT k.codice_stand, p.email, k.fascia_eta, k.provincia, k.interesse, k.raccolto_il
+        FROM core.contatto_stand k
+        JOIN core.fascia_eta f       ON f.codice = k.fascia_eta
+        JOIN core.persona_contatto p ON p.id = k.id_persona
+        WHERE k.id_espositore = v_espositore
+          AND k.edizione = p_edizione
+          AND k.consenso_marketing
+          AND NOT f.minore
+        ORDER BY k.raccolto_il, k.id;
+    GET DIAGNOSTICS v_righe = ROW_COUNT;
+    INSERT INTO core.export_contatti (id_espositore, edizione, righe) VALUES (v_espositore, p_edizione, v_righe);
+END $$;
+
 -- Le funzioni le esegue solo arcade_portale (e il proprietario). In PostgreSQL una funzione e' eseguibile da tutti
 -- finche' non si toglie EXECUTE a PUBLIC: con SECURITY DEFINER sarebbe una porta su mart per chiunque.
 DO $$
@@ -91,7 +122,7 @@ DECLARE
 BEGIN
     FOREACH f IN ARRAY ARRAY['portale.espositore_sessione()', 'portale.visite_stand_oraria()',
                              'portale.confronto_padiglione_stand()', 'portale.contatti_stand()',
-                             'portale.contatti_stand_profilo()'] LOOP
+                             'portale.contatti_stand_profilo()', 'portale.esporta_contatti(smallint)'] LOOP
         EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC', f);
         EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO arcade_portale', f);
     END LOOP;

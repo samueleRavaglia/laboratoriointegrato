@@ -78,7 +78,49 @@ L'area espositori (ruolo ESPOSITORE) in `portal/`: `PortalController`, `PortalSe
 - **Senza `edizione` si mostra l'ultima in cui l'espositore ha uno stand**, non l'edizione in corso: un espositore 2025 che non ha ancora rinnovato vede il suo ultimo anno invece di un 404. Deciso il 26/11, nel contratto è il parametro `EdizionePortale`.
 - **Nessuna formula:** totale e visite per giorno sono somme delle righe orarie (D-API-7); un'ora senza dati resta `null` (A15). La media del padiglione è `null` se il campione è sotto `min_stand_confronto`.
 - **Errori:** 404 se l'espositore non ha uno stand in quell'edizione, 422 per un'edizione prima del 2024.
-- `/portale/contatti/export` (POR-09) e `/portale/riepilogo` (POR-10) rispondono ancora con gli esempi.
+- `/portale/riepilogo` (POR-10) risponde ancora con l'esempio; l'export dei contatti (POR-09) è descritto più sotto.
+
+## GET /cruscotto/stream (STF-08)
+
+Lo schermo dello staff resta collegato e riceve eventi Server-Sent Events (`realtime/DashboardStream`), solo con il ruolo STAFF:
+
+| Evento | Quando | Contenuto |
+|---|---|---|
+| `riepilogo` | subito alla connessione, poi dopo nuove letture ai varchi (al massimo uno ogni 2 secondi) | come `GET /cruscotto/riepilogo` |
+| `stand` | subito alla connessione | come `GET /cruscotto/stand` |
+| `battito` | ogni 15 secondi | `{"ora": "2026-12-19T11:42:15+01:00"}`: serve allo schermo per "In diretta" / "Dati in ritardo" / "Collegamento perso" |
+
+- `POST /varchi/letture` pubblica l'evento interno `GateReadingsRegistered` **dopo** il commit: lo schermo non mostra mai letture annullate.
+- Il contenuto arriva da `DashboardSnapshots`: oggi `ExampleDashboardSnapshots` (gli esempi del contratto, come i GET dello scheletro); con F-18 basterà un'implementazione che legge le viste `mart`.
+- La connessione dura 30 minuti, poi il cruscotto si ricollega. I cruscotti collegati sono in memoria: va bene con una sola istanza dell'API.
+- **Autenticazione (D-API-1, proposta):** `EventSource` non manda l'header `Authorization`, quindi il frontend usa `fetch` in streaming con il token, come per gli altri endpoint:
+
+```js
+const response = await fetch("/api/cruscotto/stream", { headers: { Authorization: `Bearer ${token}` } });
+const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+let buffer = "";
+for (;;) {
+  const { value, done } = await reader.read();
+  if (done) break;                                  // chiusa dopo 30 minuti o rete caduta: ricollegarsi
+  buffer += value;
+  let end;
+  while ((end = buffer.indexOf("\n\n")) >= 0) {     // ogni evento finisce con una riga vuota
+    const block = buffer.slice(0, end);
+    buffer = buffer.slice(end + 2);
+    const event = block.match(/^event:(.*)$/m)?.[1];                  // "riepilogo" | "stand" | "battito"
+    const data = JSON.parse(block.match(/^data:(.*)$/m)?.[1] ?? "null");
+  }
+}
+```
+
+## GET /portale/contatti/export (POR-09)
+
+L'espositore collegato scarica il CSV dei contatti del suo stand (`?edizione=2026`; senza parametro, l'ultima edizione in cui ha uno stand). È il primo endpoint vero del portale e usa `ExhibitorScope.write`: l'espositore viene dal token, il database restituisce solo le sue righe.
+
+- **Regola unica:** `portale.esporta_contatti()` esporta solo consenso sì e fasce non da minori (14-17, Family…), la stessa regola dei "contatti esportabili" di `mart.contatti_stand`: il numero di righe del file è quello mostrato nel portale (un test lo verifica).
+- **Registro:** ogni esportazione scrive in `core.export_contatti` chi, quando, quale edizione e quante righe, nella stessa transazione (per questo `write` e non `read`).
+- **File:** colonne del contratto `email;fascia_eta;provincia;interesse;raccolto_il`, UTF-8 con BOM (per Excel in italiano), `;` come separatore, virgolette dove servono, `Cache-Control: no-store`. Un valore che inizia con `=`, `+`, `-` o `@` è preceduto da un apostrofo: Excel lo mostra come testo e non lo esegue come formula (`contacts/ContactCsv`).
+- Nome del file: `contatti-<stand>-<edizione>.csv`; con più stand o nessuno, `contatti-<codice espositore>-<edizione>.csv`.
 
 ## POST /pagamenti (COM-12)
 
@@ -134,6 +176,9 @@ Le letture del cruscotto staff (ruolo STAFF) vengono dalle viste `mart`, non pi�
 ## Test
 
 `src/test/java/it/arcade/`: gli unit test stanno accanto ai pacchetti che provano; i test d'integrazione estendono `integration/DatabaseTest`, che avvia con Testcontainers un PostgreSQL 16.4 vero (serve Docker acceso), costruisce lo schema con Flyway dalle cartelle di `db/` e collega l'API con l'utenza `arcade_api`; `security/` verifica che un espositore non legga i dati di un altro e che i contatti dei minori non escano.
+
+- **Scenario della demo** (`integration/DemoScenarioIntegrationTest`, CON-03): il percorso completo solo attraverso gli endpoint HTTP, in un unico database — contratto da Power Automate, account senza password, password dallo staff, login, pagamento che in `mart.pagamenti_stato` passa da "da pagare" a "pagato", letture ai varchi contate dal cruscotto, export dei contatti senza minori, un secondo espositore che non vede nulla del primo. Se fallisce questo, la demo del SAL non funziona.
+- **CI** (`.github/workflows/api-check.yml`): su ogni PR e push su `main` che tocca `api/**` o `db/**`, GitHub esegue `./mvnw -B -ntp test` con Java 21 (circa un minuto e mezzo, di cui una parte per scaricare l'immagine di PostgreSQL). Se un test fallisce, i report sono nella pagina della run, alla voce *Artifacts* (`report-test-api`). I test SQL del database restano in `db-check.yml`.
 
 Gli endpoint si concordano con il BAD e si documentano prima di congelare il contratto.
 

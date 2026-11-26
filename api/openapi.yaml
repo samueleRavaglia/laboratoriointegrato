@@ -56,7 +56,7 @@ tags:
 x-decisioni-aperte:
   - id: D-API-1
     tema: SSE e autenticazione
-    proposta: "EventSource del browser non invia l'header Authorization: per /cruscotto/stream usare un cookie di sessione HttpOnly oppure fetch in streaming. Da decidere con Youssef (STF-08)."
+    proposta: "EventSource del browser non invia l'header Authorization. Proposta (STF-08): il cruscotto apre /cruscotto/stream con fetch() in streaming e Authorization: Bearer, come per gli altri endpoint; niente cookie di sessione (servirebbero sessioni e CSRF) e niente token nell'indirizzo (finirebbe nei log). Esempio in api/README.md. Da confermare con Youssef (STF-03, STF-06)."
   - id: D-API-2
     tema: Scansioni allo stand
     proposta: "Payload proposto in POST /stand/{codice}/scansioni. In core non esiste una tabella per la singola scansione: serve una nuova migrazione (Samuele) e la conferma del contenuto del QR e dei campi dell'app (Amine, POR-02)."
@@ -833,7 +833,8 @@ paths:
         - stand: stesso contenuto di GET /cruscotto/stand;
         - battito: ogni 15 secondi, per mostrare lo stato del collegamento.
 
-        Da decidere (D-API-1): il browser con EventSource non può inviare l'header Authorization, quindi serve un cookie di sessione oppure fetch in streaming.
+        riepilogo e stand arrivano subito alla connessione; dopo nuove letture ai varchi arriva un nuovo riepilogo (al massimo uno ogni 2 secondi). Finché i GET del cruscotto rispondono con gli esempi (F-18), anche gli eventi riportano gli esempi.
+        Autenticazione (D-API-1, proposta): fetch() in streaming con Authorization: Bearer, perché EventSource non invia l'header. La connessione si chiude dopo 30 minuti: il cruscotto si ricollega.
       parameters:
         - $ref: "#/components/parameters/Edizione"
       responses:

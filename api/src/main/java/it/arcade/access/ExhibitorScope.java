@@ -35,12 +35,14 @@ public class ExhibitorScope {
 
     private final JdbcClient jdbc;
     private final TransactionTemplate readOnly;
+    private final TransactionTemplate readWrite;
     private final CurrentUser currentUser;
 
     public ExhibitorScope(JdbcClient jdbc, PlatformTransactionManager transactions, CurrentUser currentUser) {
         this.jdbc = jdbc;
         this.readOnly = new TransactionTemplate(transactions);
         this.readOnly.setReadOnly(true);
+        this.readWrite = new TransactionTemplate(transactions);
         this.currentUser = currentUser;
     }
 
@@ -54,10 +56,28 @@ public class ExhibitorScope {
      * token (o nei test): mai con un valore arrivato dal browser.
      */
     public <T> T readFor(String exhibitorCode, Function<JdbcClient, T> work) {
+        return inScope(readOnly, exhibitorCode, work);
+    }
+
+    /**
+     * Come {@link #read}, ma la transazione può scrivere. Serve solo alle funzioni portale.* che registrano
+     * qualcosa, come portale.esporta_contatti() con il registro delle esportazioni (POR-09). Il ruolo resta
+     * arcade_portale: non può scrivere da nessun'altra parte.
+     */
+    public <T> T write(Function<JdbcClient, T> work) {
+        return writeFor(currentUser.exhibitorCode(), work);
+    }
+
+    /** Come {@link #write}, con il codice espositore passato esplicitamente (solo dal token, o nei test). */
+    public <T> T writeFor(String exhibitorCode, Function<JdbcClient, T> work) {
+        return inScope(readWrite, exhibitorCode, work);
+    }
+
+    private <T> T inScope(TransactionTemplate transaction, String exhibitorCode, Function<JdbcClient, T> work) {
         if (!StringUtils.hasText(exhibitorCode)) {
             throw new IllegalArgumentException("Serve il codice dell'espositore");
         }
-        return readOnly.execute(status -> {
+        return transaction.execute(status -> {
             jdbc.sql("SET LOCAL ROLE arcade_portale").update();
             jdbc.sql("SELECT set_config('arcade.espositore', :codice, true)")
                     .param("codice", exhibitorCode)

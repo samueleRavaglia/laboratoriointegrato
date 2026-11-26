@@ -74,8 +74,9 @@ public class SecurityConfig {
                         .accessDeniedHandler(problems))
                 .exceptionHandling(e -> e.authenticationEntryPoint(problems).accessDeniedHandler(problems))
                 .authorizeHttpRequests(rules -> rules
-                        // Le pagine di errore interne di Spring non devono chiedere di nuovo le credenziali.
-                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        // Passaggi interni di Spring dopo che la richiesta ha già superato i controlli: le pagine di errore
+                        // e il secondo giro delle risposte asincrone (lo stream SSE del cruscotto, STF-08).
+                        .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC).permitAll()
 
                         // Aperti a tutti
                         .requestMatchers(HttpMethod.GET, "/health").permitAll()
