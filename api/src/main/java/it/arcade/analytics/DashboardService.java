@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 import it.arcade.common.exception.Problems;
+import it.arcade.config.FairClock;
 import it.arcade.common.validation.FieldError;
 
 /**
@@ -39,6 +40,11 @@ public class DashboardService {
     public DashboardService(DashboardRepository repository, Clock clock) {
         this.repository = repository;
         this.clock = clock;
+    }
+
+    /** true se "adesso" è l'ora del simulatore di giornata (STF-07): il cruscotto lo deve dire a chi guarda. */
+    public boolean simulated() {
+        return clock instanceof FairClock fair && fair.simulated();
     }
 
     /** Edizione, giorno e istante a cui si riferiscono i numeri. */

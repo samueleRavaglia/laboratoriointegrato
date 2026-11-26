@@ -58,6 +58,18 @@ List<Visita> visite = scope.read(db -> db.sql("SELECT data, ora, visite FROM por
 
 `scope.read` prende l'espositore dal token (`CurrentUser`), passa al ruolo `arcade_portale` e imposta l'espositore della transazione: il database restituisce solo le sue righe. Una query su `mart` dentro lo scope risponde `permission denied for schema mart` invece di mostrare i dati degli altri espositori. Dettagli e motivi in `docs/security/permessi-database.md`.
 
+## Orologio della fiera e simulatore di giornata (STF-07)
+
+"Adesso", per il cruscotto, lo dà il bean `Clock` (`config/ClockConfig`): è un `config/FairClock`, che usa l'ora vera oppure, se nel database c'è una simulazione in corso (`mart.simulazione`, `db/views/R__16_simulazione.sql`), l'ora simulata:
+
+```
+ora simulata = inizio_simulato + (adesso - inizio_reale) x velocita     (ferma a fine_simulata, la chiusura)
+```
+
+Lo stato si rilegge al massimo ogni 2 secondi; se il database non risponde vale l'ora vera. Durante una simulazione le risposte di `/cruscotto/*` portano l'header `X-Arcade-Simulazione: true` e il cruscotto mostra la fascia **SIMULAZIONE**.
+
+Lo stato lo scrive `scripts/simula-giornata.sh` in `core.parametro` (righe `simulazione_*`), poi `scripts/simulatore/Simulatore.java` rimanda all'API le letture vere del giorno 2025 scelto, al ritmo dello stesso orologio: un solo file Java senza dipendenze, che si esegue con `java Simulatore.java` senza compilare. Uso e limiti in `web/README.md`.
+
 ## GET /portale/stand, /visite, /confronto-padiglione, /contatti (POR-07)
 
 L'area espositori (ruolo ESPOSITORE) in `portal/`: `PortalController`, `PortalService`, `PortalRepository`. Ogni risposta si costruisce in **una** transazione di `ExhibitorScope.read`, quindi con il ruolo `arcade_portale` e solo dalle funzioni `portale.*`; lo stand stesso arriva da `portale.stand_espositore()` (`db/permissions/R__93_portale_stand.sql`).
