@@ -37,6 +37,8 @@ Le pagine le serve nginx (servizio `web` di `docker-compose.yml`) su **http://lo
 
 3. Apri http://localhost:8081/staff-dashboard/ e accedi con `staff.regia` e la password `ARCADE_DEMO_PASSWORD` di `.env`.
 
+   Area espositori: http://localhost:8081/exhibitor-portal/ con il codice espositore (per esempio `ESP010`) e la stessa password, dopo `bash scripts/crea-account-prova.sh`.
+
 Finché un endpoint non ha il suo controller vero, l'API risponde con l'esempio del contratto (scheletro F-09) e il cruscotto lo dice con l'avviso **DATI DI ESEMPIO** nell'intestazione.
 
 Per rivedere un giorno passato si aggiungono i parametri all'indirizzo, che il cruscotto passa all'API: `http://localhost:8081/staff-dashboard/?edizione=2025&data=2025-12-20`.

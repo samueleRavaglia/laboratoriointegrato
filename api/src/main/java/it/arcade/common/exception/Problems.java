@@ -35,6 +35,12 @@ public final class Problems {
         return new ErrorResponseException(HttpStatus.CONFLICT, problem(HttpStatus.CONFLICT, type, title, detail), null);
     }
 
+    /** 404 (risposta NonTrovato del contratto). */
+    public static ErrorResponseException notFound(String detail) {
+        return new ErrorResponseException(HttpStatus.NOT_FOUND,
+                problem(HttpStatus.NOT_FOUND, "non-trovato", "Non trovato", detail), null);
+    }
+
     private static ProblemDetail problem(HttpStatus status, String type, String title, String detail) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
         problem.setType(URI.create(BASE + type));

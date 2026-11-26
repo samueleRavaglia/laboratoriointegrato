@@ -58,6 +58,16 @@ List<Visita> visite = scope.read(db -> db.sql("SELECT data, ora, visite FROM por
 
 `scope.read` prende l'espositore dal token (`CurrentUser`), passa al ruolo `arcade_portale` e imposta l'espositore della transazione: il database restituisce solo le sue righe. Una query su `mart` dentro lo scope risponde `permission denied for schema mart` invece di mostrare i dati degli altri espositori. Dettagli e motivi in `docs/security/permessi-database.md`.
 
+## GET /portale/stand, /visite, /confronto-padiglione, /contatti (POR-07)
+
+L'area espositori (ruolo ESPOSITORE) in `portal/`: `PortalController`, `PortalService`, `PortalRepository`. Ogni risposta si costruisce in **una** transazione di `ExhibitorScope.read`, quindi con il ruolo `arcade_portale` e solo dalle funzioni `portale.*`; lo stand stesso arriva da `portale.stand_espositore()` (`db/permissions/R__93_portale_stand.sql`).
+
+- **L'espositore viene dal token**, mai dalla richiesta: l'unico parametro è `edizione`.
+- **Senza `edizione` si mostra l'ultima in cui l'espositore ha uno stand**, non l'edizione in corso: un espositore 2025 che non ha ancora rinnovato vede il suo ultimo anno invece di un 404. Da confermare nel contratto (il parametro comune dice "l'edizione in corso").
+- **Nessuna formula:** totale e visite per giorno sono somme delle righe orarie (D-API-7); un'ora senza dati resta `null` (A15). La media del padiglione è `null` se il campione è sotto `min_stand_confronto`.
+- **Errori:** 404 se l'espositore non ha uno stand in quell'edizione, 422 per un'edizione prima del 2024.
+- `/portale/contatti/export` (POR-09) e `/portale/riepilogo` (POR-10) rispondono ancora con gli esempi.
+
 ## POST /pagamenti (COM-12)
 
 Power Automate registra un acconto o un saldo 2026 con la chiave `SERVIZIO_POWER_AUTOMATE`. Chiave: **contratto + tipo** (al massimo un acconto e un saldo per contratto).

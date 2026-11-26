@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Area espositori · ARCADE Milano</title>
+<link rel="stylesheet" href="portale.css">
+<script src="../shared/api.js" defer></script>
+<script src="../shared/formato.js" defer></script>
+<script src="portale.js" defer></script>
+</head>
+<body>
+<!--
+  Area espositori (POR-04, POR-07): le visite e i contatti del proprio stand, mai quelli degli altri.
+  L'espositore e' quello del token: la pagina non sceglie nulla per conto di chi guarda (D8).
+  Testi fissi qui, valori riempiti da portale.js negli elementi con id. Nessun calcolo nel browser (D4).
+-->
+
+<section id="accesso" class="accesso" hidden>
+  <form id="modulo-accesso" class="modulo">
+    <p class="marchio">ARCADE Milano</p>
+    <h1>Area espositori</h1>
+    <p>Le visite e i contatti raccolti al tuo stand. Accedi con il codice espositore che trovi nel contratto (per esempio ESP042).</p>
+    <label for="utente">Codice espositore</label>
+    <input id="utente" name="username" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button type="submit">Entra</button>
+    <p id="messaggio-accesso" class="errore" role="alert"></p>
+  </form>
+</section>
+
+<div id="pagina" class="pagina" hidden>
+  <header class="testa">
+    <div>
+      <p class="marchio">ARCADE Milano · Area espositori</p>
+      <h1 id="ragione-sociale">—</h1>
+      <p class="sotto" id="descrizione-stand">—</p>
+    </div>
+    <div class="comandi">
+      <label for="edizione">Edizione</label>
+      <select id="edizione">
+        <option value="">la più recente</option>
+        <option value="2026">2026</option>
+        <option value="2025">2025</option>
+        <option value="2024">2024</option>
+      </select>
+      <button type="button" id="esci" class="secondario">Esci</button>
+    </div>
+  </header>
+
+  <p id="avviso" class="avviso" hidden></p>
+
+  <main id="contenuto">
+    <section class="numeri" aria-label="Numeri principali">
+      <div class="numero">
+        <span class="etichetta">Visite al tuo stand</span>
+        <span class="valore" id="visite-totale">—</span>
+        <span class="nota">scansioni registrate dallo scanner: una persona può passare più volte</span>
+      </div>
+      <div class="numero">
+        <span class="etichetta">Contatti raccolti</span>
+        <span class="valore" id="contatti-raccolti">—</span>
+        <span class="nota">persone che hanno lasciato il contatto allo stand</span>
+      </div>
+      <div class="numero">
+        <span class="etichetta">Contatti che puoi usare</span>
+        <span class="valore" id="contatti-esportabili">—</span>
+        <span class="nota">con consenso esplicito e maggiorenni: <span id="contatti-esclusi">—</span></span>
+      </div>
+    </section>
+
+    <section class="riquadro" id="riquadro-visite">
+      <div class="titolo-riquadro">
+        <h2>Visite per ora</h2>
+        <div class="giorni" role="group" aria-label="Giorno di fiera" id="giorni"></div>
+      </div>
+      <p class="nota">Le barre sono le tue visite; il segno orizzontale è la media per stand del padiglione <span id="padiglione-nome"></span> nella stessa ora. Un trattino indica un'ora senza dati dello scanner: non vuol dire zero visite.</p>
+      <div class="grafico" id="grafico-visite"></div>
+      <div class="legenda">
+        <span><i class="tuo"></i>il tuo stand</span>
+        <span><i class="media"></i>media del padiglione</span>
+      </div>
+      <p class="nota" id="nota-media" hidden>In alcune ore la media del padiglione non compare: gli stand con dati erano troppo pochi per non rivelare i numeri dei singoli espositori.</p>
+    </section>
+
+    <section class="riquadro" id="riquadro-contatti">
+      <h2>Da dove vengono i tuoi contatti</h2>
+      <p class="nota">Numeri aggregati, mai le singole persone. I gruppi con meno di 10 persone sono riuniti in "altre" o nascosti, per proteggere chi ha lasciato il contatto.</p>
+      <div class="profili">
+        <div>
+          <h3>Fascia d'età</h3>
+          <table><tbody id="profilo-fascia_eta"></tbody></table>
+        </div>
+        <div>
+          <h3>Provincia</h3>
+          <table><tbody id="profilo-provincia"></tbody></table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
