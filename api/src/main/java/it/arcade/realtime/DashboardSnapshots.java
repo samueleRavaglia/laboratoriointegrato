@@ -3,8 +3,7 @@ package it.arcade.realtime;
 /**
  * Il contenuto degli eventi del cruscotto: lo stesso di GET /cruscotto/riepilogo e GET /cruscotto/stand.
  *
- * <p>Oggi la implementa {@link ExampleDashboardSnapshots}, con gli esempi del contratto, come i GET dello scheletro.
- * Quando i GET leggeranno le viste mart (F-18), basterà un'altra implementazione: lo stream non cambia.
+ * <p>La implementa {@link MartDashboardSnapshots}, con lo stesso servizio dei GET (viste mart, F-18).
  */
 public interface DashboardSnapshots {
 

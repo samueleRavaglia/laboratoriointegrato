@@ -27,16 +27,16 @@ import it.arcade.security.UserDirectory;
  * GET /portale/* su un PostgreSQL vero (POR-07): ogni espositore vede solo il proprio stand, con le tutele di POR-08.
  *
  * <p>Dati sintetici, padiglione P1:
- * - ESP971 (A): stand P1-K01 nel 2024 (senza scanner) e nel 2025; visite il 19/12/2025 alle 10 (10) e alle 11 (20),
+ * - ESP991 (A): stand P1-K01 nel 2024 (senza scanner) e nel 2025; visite il 19/12/2025 alle 10 (10) e alle 11 (20),
  *   il 20/12/2025 alle 10 (5); tre contatti 2025: uno esportabile, uno di un minore con consenso, uno senza consenso.
- * - ESP972 (B): stand P1-K02 nel 2025; 100 visite il 19/12/2025 alle 10.
+ * - ESP992 (B): stand P1-K02 nel 2025; 100 visite il 19/12/2025 alle 10.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
 class PortalApiIntegrationTest extends DatabaseTest {
 
-    private static final UserDirectory.RegisteredUser A = exhibitor("ESP971", "Alfa Giochi S.r.l.");
-    private static final UserDirectory.RegisteredUser B = exhibitor("ESP972", "Beta Retro S.r.l.");
+    private static final UserDirectory.RegisteredUser A = exhibitor("ESP991", "Alfa Giochi S.r.l.");
+    private static final UserDirectory.RegisteredUser B = exhibitor("ESP992", "Beta Retro S.r.l.");
 
     @Autowired
     private MockMvc mvc;
@@ -51,26 +51,26 @@ class PortalApiIntegrationTest extends DatabaseTest {
     static void seed() {
         asOwner("""
                 INSERT INTO core.provincia VALUES ('ND', 'Non dichiarata'), ('MI', 'Milano') ON CONFLICT DO NOTHING;
-                INSERT INTO core.espositore (id, ragione_sociale) VALUES ('ESP971', 'Alfa Giochi S.r.l.'), ('ESP972', 'Beta Retro S.r.l.');
+                INSERT INTO core.espositore (id, ragione_sociale) VALUES ('ESP991', 'Alfa Giochi S.r.l.'), ('ESP992', 'Beta Retro S.r.l.');
                 INSERT INTO core.stand (codice, padiglione, mq, posizione, attivo_dal)
                 VALUES ('P1-K01', 'P1', 24, 'angolo', 2024), ('P1-K02', 'P1', 16, 'linea', 2024);
                 INSERT INTO core.contratto (id, edizione, id_espositore, codice_stand, data_firma, imponibile_listino_eur,
                                             sconto_pct, imponibile_eur, rinnovo, origine)
-                VALUES ('C2024-9701', 2024, 'ESP971', 'P1-K01', '2024-06-01', 4000, 0, 4000, false, 'storico'),
-                       ('C2025-9701', 2025, 'ESP971', 'P1-K01', '2025-06-01', 4000, 0, 4000, true, 'storico'),
-                       ('C2025-9702', 2025, 'ESP972', 'P1-K02', '2025-06-01', 3000, 0, 3000, false, 'storico');
+                VALUES ('C2024-9801', 2024, 'ESP991', 'P1-K01', '2024-06-01', 4000, 0, 4000, false, 'storico'),
+                       ('C2025-9801', 2025, 'ESP991', 'P1-K01', '2025-06-01', 4000, 0, 4000, true, 'storico'),
+                       ('C2025-9802', 2025, 'ESP992', 'P1-K02', '2025-06-01', 3000, 0, 3000, false, 'storico');
                 INSERT INTO core.visita_stand_oraria (codice_stand, edizione, ora_inizio, scansioni, sorgente)
                 VALUES ('P1-K01', 2025, '2025-12-19 10:00+01', 10, 'test'),
                        ('P1-K01', 2025, '2025-12-19 11:00+01', 20, 'test'),
                        ('P1-K01', 2025, '2025-12-20 10:00+01', 5, 'test'),
                        ('P1-K02', 2025, '2025-12-19 10:00+01', 100, 'test');
                 INSERT INTO core.persona_contatto (email)
-                VALUES ('k1@test.invalid'), ('k2@test.invalid'), ('k3@test.invalid');
+                VALUES ('pk1@test.invalid'), ('pk2@test.invalid'), ('pk3@test.invalid');
                 INSERT INTO core.contatto_stand (id, codice_stand, edizione, id_espositore, id_persona, raccolto_il, fascia_eta,
                                                  provincia, consenso_marketing, interesse, sorgente)
-                SELECT 'LK' || n, 'P1-K01', 2025, 'ESP971', p.id, '2025-12-19 12:00+01', f, 'MI', c, 'evento', 'test'
+                SELECT 'LK' || n, 'P1-K01', 2025, 'ESP991', p.id, '2025-12-19 12:00+01', f, 'MI', c, 'evento', 'test'
                 FROM (VALUES (1, '25-34', true), (2, '14-17', true), (3, '18-24', false)) AS v(n, f, c)
-                JOIN core.persona_contatto p ON p.email = 'k' || n || '@test.invalid';
+                JOIN core.persona_contatto p ON p.email = 'pk' || n || '@test.invalid';
                 """);
     }
 
@@ -87,7 +87,7 @@ class PortalApiIntegrationTest extends DatabaseTest {
         mvc.perform(as(A, get("/portale/stand")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.edizione").value(2025))
-                .andExpect(jsonPath("$.espositore.codice").value("ESP971"))
+                .andExpect(jsonPath("$.espositore.codice").value("ESP991"))
                 .andExpect(jsonPath("$.espositore.ragione_sociale").value("Alfa Giochi S.r.l."))
                 .andExpect(jsonPath("$.stand.codice").value("P1-K01"))
                 .andExpect(jsonPath("$.stand.padiglione").value("P1"))

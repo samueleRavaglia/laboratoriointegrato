@@ -833,7 +833,7 @@ paths:
         - stand: stesso contenuto di GET /cruscotto/stand;
         - battito: ogni 15 secondi, per mostrare lo stato del collegamento.
 
-        riepilogo e stand arrivano subito alla connessione; dopo nuove letture ai varchi arriva un nuovo riepilogo (al massimo uno ogni 2 secondi). Finché i GET del cruscotto rispondono con gli esempi (F-18), anche gli eventi riportano gli esempi.
+        riepilogo e stand arrivano subito alla connessione; dopo nuove letture ai varchi arriva un nuovo riepilogo (al massimo uno ogni 2 secondi). Gli eventi hanno gli stessi dati dei GET del cruscotto (viste mart, F-18). Durante il simulatore di giornata (STF-07) il battito porta l'ora simulata e "simulazione": true.
         Autenticazione (D-API-1, proposta): fetch() in streaming con Authorization: Bearer, perché EventSource non invia l'header. La connessione si chiude dopo 30 minuti: il cruscotto si ricollega.
       parameters:
         - $ref: "#/components/parameters/Edizione"

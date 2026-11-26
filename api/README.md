@@ -88,10 +88,10 @@ Lo schermo dello staff resta collegato e riceve eventi Server-Sent Events (`real
 |---|---|---|
 | `riepilogo` | subito alla connessione, poi dopo nuove letture ai varchi (al massimo uno ogni 2 secondi) | come `GET /cruscotto/riepilogo` |
 | `stand` | subito alla connessione | come `GET /cruscotto/stand` |
-| `battito` | ogni 15 secondi | `{"ora": "2026-12-19T11:42:15+01:00"}`: serve allo schermo per "In diretta" / "Dati in ritardo" / "Collegamento perso" |
+| `battito` | ogni 15 secondi | `{"ora": "2026-12-19T11:42:15+01:00"}`: serve allo schermo per "In diretta" / "Dati in ritardo" / "Collegamento perso"; durante il simulatore di giornata (STF-07) è l'ora simulata e c'è anche `"simulazione": true` |
 
 - `POST /varchi/letture` pubblica l'evento interno `GateReadingsRegistered` **dopo** il commit: lo schermo non mostra mai letture annullate.
-- Il contenuto arriva da `DashboardSnapshots`: oggi `ExampleDashboardSnapshots` (gli esempi del contratto, come i GET dello scheletro); con F-18 basterà un'implementazione che legge le viste `mart`.
+- Il contenuto arriva da `DashboardSnapshots`, implementata da `MartDashboardSnapshots` con lo stesso `DashboardService` dei GET (F-18): stesse viste `mart`, stesso orologio della fiera, stessi numeri.
 - La connessione dura 30 minuti, poi il cruscotto si ricollega. I cruscotti collegati sono in memoria: va bene con una sola istanza dell'API.
 - **Autenticazione (D-API-1, proposta):** `EventSource` non manda l'header `Authorization`, quindi il frontend usa `fetch` in streaming con il token, come per gli altri endpoint:
 

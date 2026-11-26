@@ -1,10 +1,12 @@
 package it.arcade.realtime;
 
 import java.io.IOException;
+import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -18,6 +20,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import it.arcade.config.FairClock;
 import it.arcade.gates.GateReadingsRegistered;
 
 /**
@@ -49,9 +52,11 @@ public class DashboardStream {
     private final List<Client> clients = new CopyOnWriteArrayList<>();
     private final AtomicBoolean newReadings = new AtomicBoolean(false);
     private final DashboardSnapshots snapshots;
+    private final Clock clock;
 
-    public DashboardStream(DashboardSnapshots snapshots) {
+    public DashboardStream(DashboardSnapshots snapshots, Clock clock) {
         this.snapshots = snapshots;
+        this.clock = clock;
     }
 
     /** Un cruscotto si collega: riceve subito riepilogo e stand, poi gli aggiornamenti. */
@@ -84,12 +89,20 @@ public class DashboardStream {
         }
     }
 
-    /** Ogni 15 secondi: il battito, con l'ora della fiera al secondo. */
+    /**
+     * Ogni 15 secondi: il battito, con l'ora della fiera al secondo. Durante il simulatore di giornata (STF-07) e'
+     * l'ora simulata e il battito porta anche "simulazione": true, cosi' lo schermo mostra la fascia SIMULAZIONE.
+     */
     @Scheduled(fixedRate = 15000)
     public void heartbeat() {
         // ISO_OFFSET_DATE_TIME scrive sempre i secondi (toString() li toglie quando valgono 0)
-        String now = OffsetDateTime.now(FAIR_ZONE).truncatedTo(ChronoUnit.SECONDS).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
-        Map<String, String> beat = Map.of("ora", now);
+        String now = OffsetDateTime.now(clock.withZone(FAIR_ZONE)).truncatedTo(ChronoUnit.SECONDS)
+                .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+        Map<String, Object> beat = new LinkedHashMap<>();
+        beat.put("ora", now);
+        if (clock instanceof FairClock fair && fair.simulated()) {
+            beat.put("simulazione", true);
+        }
         clients.forEach(client -> send(client, "battito", beat));
     }
 

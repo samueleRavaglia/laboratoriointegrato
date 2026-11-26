@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -16,22 +17,24 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import it.arcade.gates.GateReadingsRegistered;
+import it.arcade.integration.DatabaseTest;
 import it.arcade.security.Role;
 import it.arcade.security.TestCredentials;
 import it.arcade.security.TokenService;
 import it.arcade.security.UserDirectory;
 
-/** GET /cruscotto/stream: cosa riceve un cruscotto collegato (STF-08). */
+/**
+ * GET /cruscotto/stream: cosa riceve un cruscotto collegato (STF-08). Gli eventi leggono le viste mart come i GET
+ * del cruscotto (F-18), quindi il test gira su un PostgreSQL vero.
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("test")
-class DashboardStreamTest {
+class DashboardStreamTest extends DatabaseTest {
 
     @Autowired
     private MockMvc mvc;
@@ -100,7 +103,7 @@ class DashboardStreamTest {
             public Object topStands(Integer edition) {
                 return "stand";
             }
-        });
+        }, Clock.systemUTC());
         SseEmitter emitter = alone.connect(2026);
         assertThat(alone.connected()).isEqualTo(1);
 
