@@ -75,7 +75,11 @@ const ArcadeApi = (() => {
     });
     if (risposta.status === 401) logout();
     if (!risposta.ok) throw new ErroreApi(risposta.status, await leggiProblema(risposta));
-    return { dati: await risposta.json(), esempio: risposta.headers.get("X-Arcade-Esempio") === "true" };
+    return {
+      dati: await risposta.json(),
+      esempio: risposta.headers.get("X-Arcade-Esempio") === "true",
+      simulazione: risposta.headers.get("X-Arcade-Simulazione") === "true",   // simulatore di giornata (STF-07)
+    };
   }
 
   return {

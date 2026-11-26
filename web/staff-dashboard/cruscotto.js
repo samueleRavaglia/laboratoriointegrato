@@ -19,6 +19,7 @@
 
   let ultimoDato = null;          // Date.now() dell'ultima lettura riuscita
   let esempio = false;            // true se ha risposto lo scheletro F-09 con gli esempi del contratto
+  let simulazione = null;         // durante il simulatore (STF-07): l'ora simulata dei dati, altrimenti null
   let timer = null;
 
   // --- accesso -------------------------------------------------------------------------------
@@ -83,13 +84,15 @@
     if (riepilogo && orari && stand) {
       ultimoDato = Date.now();
       esempio = riepilogo.esempio || orari.esempio || stand.esempio;
+      simulazione = riepilogo.simulazione ? riepilogo.dati.aggiornato_il : null;
     }
     disegnaStato();
   }
 
   // --- intestazione e stato del collegamento -------------------------------------------------
   function disegnaStato() {
-    $("orologio").textContent = Formato.ora(new Date().toISOString());
+    // In simulazione l'orologio mostra l'ora della giornata riprodotta, non quella vera
+    $("orologio").textContent = Formato.ora(simulazione || new Date().toISOString());
     const pillola = $("stato-collegamento");
     const testo = pillola.querySelector("span");
     const avviso = $("avviso");
@@ -111,6 +114,11 @@
       avviso.textContent = ultimoDato
         ? `Collegamento perso alle ${Formato.ora(new Date(ultimoDato).toISOString())}: i numeri sono fermi a quell'ora`
         : "L'API non risponde: nessun dato da mostrare";
+      avviso.hidden = false;
+    } else if (simulazione) {
+      avviso.className = "avviso esempio";
+      avviso.textContent = "SIMULAZIONE";
+      avviso.title = "Giornata 2025 riprodotta in modo accelerato dal simulatore (STF-07): non è la fiera vera";
       avviso.hidden = false;
     } else if (esempio) {
       avviso.className = "avviso esempio";
