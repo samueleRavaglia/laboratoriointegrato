@@ -158,3 +158,19 @@ BEGIN
         RAISE EXCEPTION 'permessi sbagliati sulle funzioni portale: %', elenco;
     END IF;
 END $$;
+
+-- 11. Export dei contatti (POR-09): le email escono solo da portale.esporta_contatti(); nessun ruolo dell'API
+--     legge core.persona_contatto o scrive il registro delle esportazioni direttamente.
+DO $$
+DECLARE
+    elenco text;
+BEGIN
+    SELECT string_agg(r || ' ' || t || ' ' || p, ', ') INTO elenco
+    FROM unnest(ARRAY['arcade_api_scrittura', 'arcade_mart_lettura', 'arcade_portale']) AS r,
+         unnest(ARRAY['core.persona_contatto', 'core.export_contatti']) AS t,
+         unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) AS p
+    WHERE has_table_privilege(r, t, p);
+    IF elenco IS NOT NULL THEN
+        RAISE EXCEPTION 'permessi diretti su email o registro export: %', elenco;
+    END IF;
+END $$;

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -34,10 +35,13 @@ public class GateReadingService {
 
     private final GateReadingRepository repository;
     private final TransactionTemplate transaction;
+    private final ApplicationEventPublisher events;
 
-    public GateReadingService(GateReadingRepository repository, TransactionTemplate transaction) {
+    public GateReadingService(GateReadingRepository repository, TransactionTemplate transaction,
+                              ApplicationEventPublisher events) {
         this.repository = repository;
         this.transaction = transaction;
+        this.events = events;
     }
 
     public GateReadingsResult register(JsonNode body) {
@@ -80,6 +84,10 @@ public class GateReadingService {
         }
 
         int registered = valid.size() - alreadyPresent[0];
+        if (registered > 0) {
+            // Dopo il commit: il cruscotto in diretta (STF-08) manda un riepilogo aggiornato, mai letture annullate.
+            events.publishEvent(new GateReadingsRegistered(registered));
+        }
         return new GateReadingsResult(items.size(), registered, alreadyPresent[0], byStatus, rejected);
     }
 }
