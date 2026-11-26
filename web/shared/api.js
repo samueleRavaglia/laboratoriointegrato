@@ -82,10 +82,43 @@ const ArcadeApi = (() => {
     };
   }
 
+  /**
+   * Resta in ascolto di un flusso Server-Sent Events (GET /cruscotto/stream, STF-08) e chiama suEvento(nome, dati)
+   * per ogni evento. Usa fetch e non EventSource, perche' EventSource non sa mandare il token (D-API-1).
+   * Finisce quando il server chiude (dopo 30 minuti) o quando si annulla il segnale; un errore HTTP lancia ErroreApi.
+   */
+  async function ascolta(percorso, parametri, suEvento, segnale) {
+    const query = new URLSearchParams(
+      Object.entries(parametri).filter(([, v]) => v !== undefined && v !== null && v !== "")).toString();
+    const risposta = await fetch(`${BASE}${percorso}${query ? `?${query}` : ""}`, {
+      headers: sessione ? { Authorization: `Bearer ${sessione.token}`, Accept: "text/event-stream" } : {},
+      cache: "no-store",
+      signal: segnale,
+    });
+    if (risposta.status === 401) logout();
+    if (!risposta.ok) throw new ErroreApi(risposta.status, await leggiProblema(risposta));
+    const lettore = risposta.body.pipeThrough(new TextDecoderStream()).getReader();
+    let resto = "";
+    for (;;) {
+      const { value, done } = await lettore.read();
+      if (done) return;
+      resto += value.replace(/\r\n/g, "\n");
+      let fine;
+      while ((fine = resto.indexOf("\n\n")) >= 0) {          // ogni evento finisce con una riga vuota
+        const blocco = resto.slice(0, fine);
+        resto = resto.slice(fine + 2);
+        const nome = (blocco.match(/^event:(.*)$/m) || [])[1];
+        const dati = (blocco.match(/^data:(.*)$/m) || [])[1];
+        if (nome && dati) suEvento(nome.trim(), JSON.parse(dati));
+      }
+    }
+  }
+
   return {
     login,
     logout,
     get,
+    ascolta,
     ErroreApi,
     get utente() { return sessione ? sessione.utente : null; },
   };

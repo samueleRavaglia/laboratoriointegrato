@@ -1,12 +1,15 @@
-// Cruscotto staff (STF-03). Legge GET /api/cruscotto/riepilogo, /ingressi-orari e /stand ogni 15 secondi
-// e li mostra senza ricalcolare nulla: i numeri sono quelli delle viste mart (D4), qui si formatta soltanto.
-// STF-08 sostituira' la lettura periodica con /cruscotto/stream; la resa a schermo resta questa.
+// Cruscotto staff (STF-03, STF-08). Resta collegato a GET /api/cruscotto/stream e ridisegna a ogni evento:
+// riepilogo e stand appena arrivano nuove letture ai varchi, battito ogni 15 secondi. Gli ingressi per ora non sono
+// nello stream e si rileggono ogni 30 secondi. I numeri sono quelli delle viste mart (D4): qui si formatta soltanto.
+// Se lo stream non e' disponibile il cruscotto torna alla lettura ogni 15 secondi e riprova dopo 30 secondi.
 //
 // Parametri facoltativi nell'indirizzo, passati all'API cosi' come sono:
-//   ?edizione=2025&data=2025-12-20   per rivedere un giorno passato (confronto, prove, simulatore STF-07)
+//   ?edizione=2025&data=2025-12-20   per rivedere un giorno passato: lettura periodica, lo stream e' solo per oggi
 
 (() => {
-  const OGNI_MS = 15000;          // frequenza delle letture
+  const LETTURA_MS = 15000;       // lettura periodica, se non c'e' lo stream
+  const ORARI_MS = 30000;         // ingressi per ora (non sono nello stream)
+  const RIPROVA_STREAM_MS = 30000;
   const RITARDO_S = 60;           // oltre: "Ultimo dato X min fa" (docs/ui/cruscotto-staff.md, Stati)
   const PERSO_S = 300;            // oltre: "Collegamento perso"
   const APERTURA = 9;             // core.parametro ora_apertura: prima, il confronto lascia il posto all'orario
@@ -17,14 +20,16 @@
   const parametri = Object.fromEntries(
     ["edizione", "data"].map((k) => [k, new URLSearchParams(location.search).get(k)]));
 
-  let ultimoDato = null;          // Date.now() dell'ultima lettura riuscita
+  let ultimoDato = null;          // Date.now() dell'ultimo evento o dell'ultima lettura riuscita
   let esempio = false;            // true se ha risposto lo scheletro F-09 con gli esempi del contratto
   let simulazione = null;         // durante il simulatore (STF-07): l'ora simulata dei dati, altrimenti null
-  let timer = null;
+  let aggiornatoIl = null;        // aggiornato_il dell'ultimo riepilogo
+  let timerLettura = null, timerOrari = null, timerRiprova = null;
+  let stream = null;              // AbortController dello stream aperto
 
   // --- accesso -------------------------------------------------------------------------------
   function mostraAccesso(messaggio = "") {
-    clearInterval(timer);
+    fermaTutto();
     $("cornice").hidden = true;
     $("accesso").hidden = false;
     $("messaggio-accesso").textContent = messaggio;
@@ -62,31 +67,95 @@
     $("accesso").hidden = true;
     $("cornice").hidden = false;
     adatta();
-    aggiorna();
-    clearInterval(timer);
-    timer = setInterval(aggiorna, OGNI_MS);
+    fermaTutto();
+    aggiornaOrari();
+    timerOrari = setInterval(aggiornaOrari, ORARI_MS);
+    if (parametri.data) avviaLettura();       // un giorno passato non cambia: basta leggerlo
+    else apriStream();
   }
 
-  async function aggiorna() {
+  function fermaTutto() {
+    clearInterval(timerLettura);
+    clearInterval(timerOrari);
+    clearTimeout(timerRiprova);
+    if (stream) stream.abort();
+    stream = null;
+  }
+
+  // Un errore di autorizzazione chiude lo schermo; qualsiasi altro errore si gestisce riprovando.
+  function errorePermessi(errore) {
+    if (errore && errore.stato === 401) { mostraAccesso("Sessione scaduta: accedi di nuovo."); return true; }
+    if (errore && errore.stato === 403) { mostraAccesso("Questo account non è dello staff."); return true; }
+    return false;
+  }
+
+  // --- stream (STF-08) -----------------------------------------------------------------------
+  function apriStream() {
+    const controllo = new AbortController();
+    stream = controllo;
+    ArcadeApi.ascolta("/cruscotto/stream", { edizione: parametri.edizione }, suEvento, controllo.signal)
+      .then(() => { if (stream === controllo) apriStream(); })      // chiuso dal server dopo 30 minuti: ci si ricollega
+      .catch((errore) => {
+        if (controllo.signal.aborted || errorePermessi(errore)) return;
+        // Stream non disponibile (rete, API senza STF-08): lettura periodica e nuovo tentativo tra poco
+        stream = null;
+        avviaLettura();
+        timerRiprova = setTimeout(() => { clearInterval(timerLettura); apriStream(); }, RIPROVA_STREAM_MS);
+      });
+  }
+
+  function suEvento(nome, dati) {
+    if (nome === "riepilogo") {
+      disegnaRiepilogo(dati);
+      aggiornatoIl = dati.aggiornato_il;
+      if (simulazione) simulazione = aggiornatoIl;
+    } else if (nome === "stand") {
+      disegnaStand(dati);
+    } else if (nome === "battito") {
+      simulazione = dati.simulazione ? dati.ora : null;
+    }
+    ultimoDato = Date.now();
+    disegnaStato();
+  }
+
+  // --- lettura periodica ---------------------------------------------------------------------
+  function avviaLettura() {
+    clearInterval(timerLettura);
+    leggiRiepilogoEStand();
+    timerLettura = setInterval(leggiRiepilogoEStand, LETTURA_MS);
+  }
+
+  async function leggiRiepilogoEStand() {
     const letture = await Promise.allSettled([
       ArcadeApi.get("/cruscotto/riepilogo", parametri),
-      ArcadeApi.get("/cruscotto/ingressi-orari", parametri),
       ArcadeApi.get("/cruscotto/stand", { edizione: parametri.edizione, limite: 3 }),
     ]);
     const rifiuto = letture.find((l) => l.status === "rejected");
-    if (rifiuto && rifiuto.reason.stato === 401) return mostraAccesso("Sessione scaduta: accedi di nuovo.");
-    if (rifiuto && rifiuto.reason.stato === 403) return mostraAccesso("Questo account non è dello staff.");
-
-    const [riepilogo, orari, stand] = letture.map((l) => (l.status === "fulfilled" ? l.value : null));
-    if (riepilogo) disegnaRiepilogo(riepilogo.dati);
-    if (orari) disegnaOrari(orari.dati);
-    if (stand) disegnaStand(stand.dati);
-    if (riepilogo && orari && stand) {
-      ultimoDato = Date.now();
-      esempio = riepilogo.esempio || orari.esempio || stand.esempio;
-      simulazione = riepilogo.simulazione ? riepilogo.dati.aggiornato_il : null;
+    if (rifiuto && errorePermessi(rifiuto.reason)) return;
+    const [riepilogo, stand] = letture.map((l) => (l.status === "fulfilled" ? l.value : null));
+    if (riepilogo) {
+      disegnaRiepilogo(riepilogo.dati);
+      aggiornatoIl = riepilogo.dati.aggiornato_il;
+      esempio = riepilogo.esempio;
+      simulazione = riepilogo.simulazione ? aggiornatoIl : null;
     }
+    if (stand) disegnaStand(stand.dati);
+    if (riepilogo && stand) ultimoDato = Date.now();
     disegnaStato();
+  }
+
+  async function aggiornaOrari() {
+    try {
+      const orari = await ArcadeApi.get("/cruscotto/ingressi-orari", parametri);
+      disegnaOrari(orari.dati);
+      esempio = orari.esempio;
+      // la fascia SIMULAZIONE compare subito, senza aspettare il primo battito dello stream
+      if (orari.simulazione && !simulazione) simulazione = aggiornatoIl;
+      if (!orari.simulazione) simulazione = null;
+      disegnaStato();
+    } catch (errore) {
+      errorePermessi(errore);
+    }
   }
 
   // --- intestazione e stato del collegamento -------------------------------------------------

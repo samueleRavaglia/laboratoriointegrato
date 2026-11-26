@@ -41,6 +41,8 @@ Le pagine le serve nginx (servizio `web` di `docker-compose.yml`) su **http://lo
 
 Finché un endpoint non ha il suo controller vero, l'API risponde con l'esempio del contratto (scheletro F-09) e il cruscotto lo dice con l'avviso **DATI DI ESEMPIO** nell'intestazione.
 
+Il cruscotto resta collegato a `/api/cruscotto/stream` (STF-08): i numeri cambiano appena arrivano letture ai varchi, senza ricaricare. Gli ingressi per ora si rileggono ogni 30 secondi. Se lo stream non risponde il cruscotto legge ogni 15 secondi e riprova lo stream dopo 30. Con `?data=` (un giorno passato) usa solo la lettura periodica.
+
 Per rivedere un giorno passato si aggiungono i parametri all'indirizzo, che il cruscotto passa all'API: `http://localhost:8081/staff-dashboard/?edizione=2025&data=2025-12-20`.
 
 ## Demo dal vivo: il simulatore di giornata (STF-07)
