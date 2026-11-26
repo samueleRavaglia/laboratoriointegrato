@@ -860,7 +860,7 @@ paths:
         - ESPOSITORE
       description: Espositore e stand dell'edizione richiesta, ricavati dal token.
       parameters:
-        - $ref: "#/components/parameters/Edizione"
+        - $ref: "#/components/parameters/EdizionePortale"
       responses:
         '200':
           description: Stand dell'espositore
@@ -897,7 +897,7 @@ paths:
         - ESPOSITORE
       description: "Fonte: mart.visite_stand_oraria, filtrata sull'espositore del token. Visite = scansioni, non persone uniche (A17). Un'ora senza dati ha visite = null ed è un dato mancante, non zero (A15). Se lo stand non ha scanner, con_scanner = false (A16). Totale e per_giorno sono somme delle righe della vista (D-API-7)."
       parameters:
-        - $ref: "#/components/parameters/Edizione"
+        - $ref: "#/components/parameters/EdizionePortale"
       responses:
         '200':
           description: Visite
@@ -945,7 +945,7 @@ paths:
         - ESPOSITORE
       description: "Fonte: mart.confronto_padiglione_stand, filtrata sull'espositore del token. Per ogni ora: le visite del proprio stand e la media per stand del padiglione nella stessa ora. La media è null se il campione ha meno di min_stand_confronto stand (core.parametro, oggi 5). Nessun dato di un altro espositore viene restituito."
       parameters:
-        - $ref: "#/components/parameters/Edizione"
+        - $ref: "#/components/parameters/EdizionePortale"
       responses:
         '200':
           description: Confronto
@@ -986,7 +986,7 @@ paths:
         - ESPOSITORE
       description: "Fonti: mart.contatti_stand e mart.contatti_stand_profilo, filtrate sull'espositore del token. Esportabili = consenso sì e nessun minore (A18, A19). Nel profilo le celle sotto soglia_celle_minima (oggi 10) sono raccolte in \"altre\", che a sua volta è oscurata se resta sotto soglia (A20). Nessuna email in questa risposta."
       parameters:
-        - $ref: "#/components/parameters/Edizione"
+        - $ref: "#/components/parameters/EdizionePortale"
       responses:
         '200':
           description: Riepilogo dei contatti
@@ -1035,7 +1035,7 @@ paths:
         - Fascia 14-17 esclusa sempre, anche con il consenso (A18, proposta prudente da confermare col cliente).
         - Ogni esportazione viene registrata (chi, quando, quante righe).
       parameters:
-        - $ref: "#/components/parameters/Edizione"
+        - $ref: "#/components/parameters/EdizionePortale"
       responses:
         '200':
           description: File CSV
@@ -1065,7 +1065,7 @@ paths:
         - ESPOSITORE
       description: "Il confronto con l'anno prima è possibile solo se lo stand aveva lo scanner (le visite esistono dal 2025); altrimenti i campi sono null. Le informazioni di prelazione arrivano dal back-office."
       parameters:
-        - $ref: "#/components/parameters/Edizione"
+        - $ref: "#/components/parameters/EdizionePortale"
       responses:
         '200':
           description: Riepilogo
@@ -1153,6 +1153,15 @@ components:
         type: integer
         minimum: 2024
         example: 2026
+    EdizionePortale:
+      name: edizione
+      in: query
+      required: false
+      description: "Anno dell'edizione; se assente, l'ultima edizione in cui l'espositore del token ha uno stand (deciso il 26/11: un espositore che non ha ancora rinnovato vede il suo ultimo anno invece di un 404)"
+      schema:
+        type: integer
+        minimum: 2024
+        example: 2025
     Data:
       name: data
       in: query
