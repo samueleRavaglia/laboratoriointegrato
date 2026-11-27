@@ -59,7 +59,7 @@ x-decisioni-aperte:
     proposta: "EventSource del browser non invia l'header Authorization. Proposta (STF-08): il cruscotto apre /cruscotto/stream con fetch() in streaming e Authorization: Bearer, come per gli altri endpoint; niente cookie di sessione (servirebbero sessioni e CSRF) e niente token nell'indirizzo (finirebbe nei log). Esempio in api/README.md. Da confermare con Youssef (STF-03, STF-06)."
   - id: D-API-2
     tema: Scansioni allo stand
-    proposta: "Payload proposto in POST /stand/{codice}/scansioni. In core non esiste una tabella per la singola scansione: serve una nuova migrazione (Samuele) e la conferma del contenuto del QR e dei campi dell'app (Amine, POR-02)."
+    proposta: "POST /stand/{codice}/scansioni è attivo (POR-03): la singola scansione sta in core.scansione_stand (V13) e la registra core.registra_scansione(). Resta da confermare con Amine (POR-02, POR-05) il contenuto del QR letto: oggi codice_biglietto è facoltativo e si salva così com'è."
   - id: D-API-3
     tema: Idempotenza letture varchi
     proposta: "Stessa chiave della regola A23 del caricamento (F-17): edizione, codice_biglietto, varco, letto_il ed esito_varco. Una lettura identica già presente non si registra di nuovo e non genera una falsa doppia lettura."
@@ -589,14 +589,19 @@ paths:
       description: |-
         L'app di scansione del BAD lo chiama a ogni lettura, in tempo reale.
 
-        Idempotenza: id_scansione è generato dall'app (UUID). Se l'app era senza rete e reinvia, la scansione non viene contata due volte (risposta 200).
+        Ogni scansione è una visita (visite, non visitatori unici: A17) e si somma subito all'ora di Milano in cui è avvenuta: portale espositori e cruscotto la vedono alla lettura successiva delle viste mart.
 
-        Tutele:
-        - per le fasce 14-17 la risposta segnala minore = true e l'email non viene mai salvata, anche con il consenso;
+        Idempotenza: id_scansione è generato dall'app (UUID). Se l'app era senza rete e reinvia, la scansione non viene contata due volte: risposta 200 con l'esito salvato al primo invio. Lo stesso id_scansione su un altro stand è un errore dell'app (422).
+
+        Tutele (core.registra_scansione, una sola regola nel database):
+        - per la fascia 14-17 la risposta segnala minore = true e l'email non viene mai salvata, anche con il consenso;
         - senza consenso esplicito (false) l'email non viene salvata;
-        - l'email finisce in una tabella separata ad accesso ristretto (A21).
+        - c'è un contatto (contatto_registrato = true) solo per un adulto con consenso ed email;
+        - l'email finisce in una tabella separata ad accesso ristretto (A21): la scansione non la contiene e l'API non la può rileggere.
 
-        Da confermare (D-API-2): contenuto del QR letto (codice del biglietto o altro), elenco dei campi dell'app e nuova tabella in core per la singola scansione.
+        Errori: 404 se lo stand non esiste; 422 con l'elenco dei campi sbagliati, o se lo stand non ha un espositore nell'edizione (la visita non si potrebbe attribuire).
+
+        Da confermare (D-API-2): contenuto del QR letto (oggi codice_biglietto facoltativo, salvato così com'è).
       parameters:
         - $ref: "#/components/parameters/CodiceStand"
       requestBody:
@@ -781,7 +786,7 @@ paths:
       x-task: POR-03, POR-12
       x-ruoli:
         - STAFF
-      description: "Visite (scansioni), non visitatori unici (A17). Vista ancora da creare: serve la scansione in tempo reale di POR-03 (oggi mart.visite_stand_oraria è per ora intera)."
+      description: "Visite (scansioni), non visitatori unici (A17). Fonte: mart.visite_stand_oraria, per ora intera; dal 2026 le scansioni dell'app (POR-03) ci entrano appena arrivano."
       parameters:
         - $ref: "#/components/parameters/Edizione"
         - name: limite
@@ -1647,7 +1652,7 @@ components:
         - scansionata_il
         - fascia_eta
         - consenso_marketing
-      description: Proposta da confermare (D-API-2).
+      description: "Una scansione dell'app allo stand (POR-03). Campi facoltativi assenti, null o vuoti valgono «non mandato»."
       properties:
         id_scansione:
           type: string
@@ -1658,16 +1663,19 @@ components:
         scansionata_il:
           type: string
           format: date-time
+          description: Con fuso orario; deve cadere nell'anno dell'edizione
         codice_biglietto:
           type: string
           nullable: true
-          description: "Da confermare: contenuto del QR letto"
+          maxLength: 50
+          description: "Da confermare (D-API-2): contenuto del QR letto. Senza spazi"
         fascia_eta:
           $ref: "#/components/schemas/FasciaEtaContatto"
         provincia:
           type: string
           nullable: true
           example: MI
+          description: Sigla di core.provincia (maiuscole o minuscole); vuota = ND, non dichiarata (A05)
         consenso_marketing:
           type: boolean
           description: "Consenso esplicito; non si presume mai"
@@ -1675,10 +1683,12 @@ components:
           type: string
           format: email
           nullable: true
-          description: Salvata solo con consenso e mai per i minori
+          maxLength: 254
+          description: Salvata solo con consenso e mai per i minori. Se è scritta male la scansione è rifiutata (422), così l'app la fa correggere
         interesse:
           type: string
           nullable: true
+          maxLength: 200
     EsitoScansione:
       type: object
       required:
