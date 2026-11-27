@@ -138,6 +138,32 @@ Power Automate registra un acconto o un saldo 2026 con la chiave `SERVIZIO_POWER
 - Gli invii dello stesso pagamento si mettono in fila (`pg_advisory_xact_lock`), come in `POST /contratti`.
 - L'API può aggiornare solo scadenza, data di pagamento e importo, e non può cancellare pagamenti (`R__91_api.sql`).
 
+## POST /stand/{codice}/scansioni (POR-03)
+
+L'app di scansione del BAD (POR-05) manda ogni scansione allo stand, in tempo reale, con la chiave `SERVIZIO_APP_SCANNER` (`ARCADE_API_KEY_APP_SCANNER` in `.env`). Chiave di idempotenza: **`id_scansione`**, un UUID generato dall'app.
+
+| Caso | Risposta |
+|---|---|
+| Scansione nuova | **201** con `minore` e `contatto_registrato` |
+| Stesso `id_scansione` già ricevuto (l'app era senza rete e rimanda) | **200** con l'esito del primo invio, nulla contato due volte |
+| Stand inesistente | **404** |
+| Campi non validi, stand senza espositore nell'edizione, stesso `id_scansione` su un altro stand | **422** con l'elenco `errori` |
+
+- **Una regola sola, nel database.** Decide tutto `core.registra_scansione()` (`db/migrations/V13__scansioni_stand.sql`). Salva la scansione in `core.scansione_stand`, aggiunge 1 alla visita di quell'ora in `core.visita_stand_oraria` e, **solo per un adulto con consenso ed email**, salva l'email in `core.persona_contatto` e il contatto in `core.contatto_stand` (stesso id della scansione). Fascia 14-17: `minore: true` e l'email non si salva mai, anche con il consenso.
+- **L'API non vede le email.** La funzione è `SECURITY DEFINER` come `core.registra_lettura()`: `arcade_api` la può eseguire ma non ha permessi su scansioni, contatti ed email (`db/permissions/R__91_api.sql`, test `db/tests/t013_scansioni_stand.sql`).
+- **Subito nel portale e nel cruscotto.** Le visite finiscono nella stessa tabella delle visite caricate dai file, quindi `mart.visite_stand_oraria`, `mart.contatti_stand` e gli endpoint `/portale/*` e `/cruscotto/stand` le vedono senza altri passaggi. Una scansione fuori dagli orari di apertura resta in `core`, ma non compare nel grafico per ora.
+- **Contatti 2026.** Dal file 2025 arrivavano anche contatti di minori e senza consenso, che il portale conta tra gli esclusi. Dall'app arrivano solo i contatti salvabili, quindi nel 2026 gli esclusi sono 0.
+
+Prova con l'API avviata (stand e contratto 2026 devono esistere, per esempio da `POST /contratti`):
+
+```bash
+curl -s -X POST http://localhost:8080/api/stand/P1-A02/scansioni \
+  -H "X-API-Key: sviluppo-app-scanner" -H "Content-Type: application/json" \
+  -d '{"id_scansione":"3f6c2a9e-1b7d-4c55-9a0e-6d2b8f41c7a3","edizione":2026,"scansionata_il":"2026-12-19T12:14:31+01:00",
+       "codice_biglietto":"T26004217","fascia_eta":"25-34","provincia":"MI","consenso_marketing":true,
+       "email":"visitatore@esempio.invalid","interesse":"Giochi indie"}'
+```
+
 ## POST /varchi/letture (STF-05)
 
 Tornelli e simulatore inviano da 1 a 500 letture per chiamata con la chiave `SERVIZIO_TORNELLI`. Ogni lettura è classificata da **`core.registra_lettura()`**, la stessa funzione SQL del caricamento dai file (V5): valido, doppia lettura entro 10 secondi (A10), codice mai venduto (A11), antipassback (A12) o respinto. Le letture valide entrano subito in `core.ingresso`, quindi le viste del cruscotto (`mart.ingressi_quarto_ora`…) le contano alla lettura successiva.

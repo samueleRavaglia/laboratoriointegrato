@@ -46,7 +46,7 @@ class ExampleControllerTest {
     private static final Set<String> REAL_CONTROLLERS = Set.of("login", "getCurrentUser", "createContract", "registerGateReadings", "upsertPayment",
             "getDashboardSummary", "getHourlyEntries", "getTopStands",
             "getMyStand", "getMyVisits", "getPavilionComparison", "getMyContactsSummary",
-            "exportMyContacts", "streamDashboard");
+            "exportMyContacts", "streamDashboard", "registerStandScan");
 
     @Autowired
     private MockMvc mvc;
@@ -86,20 +86,12 @@ class ExampleControllerTest {
     }
 
     @Test
-    void newScanIsCreatedNotARetry() throws Exception {
-        // Nel contratto il 200 (reinvio) è scritto prima del 201 (creato): la risposta normale è comunque 201.
-        mvc.perform(as(Role.SERVIZIO_APP_SCANNER, call("POST", "/stand/P1-A02/scansioni")))
-                .andExpect(status().isCreated());
-        mvc.perform(as(Role.SERVIZIO_APP_SCANNER, call("POST", "/stand/P1-A02/scansioni").header("Prefer", "code=200")))
-                .andExpect(status().isOk());
-    }
-
-    @Test
     void preferHeaderReturnsADocumentedErrorExample() throws Exception {
-        mvc.perform(as(Role.SERVIZIO_APP_SCANNER, call("POST", "/stand/P1-A02/scansioni").header("Prefer", "code=422")))
-                .andExpect(status().isUnprocessableContent())
+        // Un endpoint ancora servito dallo scheletro (POST /stand/{codice}/scansioni è vero da POR-03)
+        mvc.perform(as(Role.SERVIZIO_POWER_AUTOMATE, call("GET", "/contratti/C2026-0075").header("Prefer", "code=404")))
+                .andExpect(status().isNotFound())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.status").value(422));
+                .andExpect(jsonPath("$.status").value(404));
     }
 
     @Test

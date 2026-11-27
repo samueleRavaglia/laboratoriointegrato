@@ -11,7 +11,8 @@
 --                          e letture gia' registrate.
 --                          Account espositori (POR-06): li crea con il contratto e li legge al login.
 --                          POST /pagamenti (COM-12): inserisce e aggiorna acconti e saldi.
---                          Le scansioni agli stand (POR-03) si aggiungono qui con la loro task.
+--                          POST /stand/{codice}/scansioni (POR-03): esegue core.registra_scansione(), senza
+--                          accesso diretto alle scansioni ne' alle email.
 --
 -- Il ruolo esiste a livello di server: il file e' ripetibile e non fallisce se c'e' gia'.
 
@@ -62,3 +63,17 @@ GRANT INSERT (username, id_espositore, origine) ON core.account_espositore TO ar
 -- lo calcola mart.pagamenti_stato.
 GRANT SELECT, INSERT ON core.pagamento TO arcade_api_scrittura;
 GRANT UPDATE (scadenza, pagato_il, importo_eur) ON core.pagamento TO arcade_api_scrittura;
+
+-- POST /stand/{codice}/scansioni (POR-03): la scansione allo stand la registra core.registra_scansione() (V13), con
+-- i diritti del suo proprietario come core.registra_lettura(). Scrive la scansione, la visita per ora e, solo per
+-- un adulto con consenso, l'email in core.persona_contatto e il contatto: l'API non ha nessun permesso su quelle
+-- tabelle, quindi non puo' leggere le email ne' scrivere un contatto senza le tutele della funzione.
+ALTER FUNCTION core.registra_scansione(uuid, smallint, text, timestamptz, text, text, text, boolean, text, text)
+    SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+REVOKE EXECUTE ON FUNCTION core.registra_scansione(uuid, smallint, text, timestamptz, text, text, text, boolean, text, text)
+    FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION core.registra_scansione(uuid, smallint, text, timestamptz, text, text, text, boolean, text, text)
+    TO arcade_api_scrittura;
+-- Validazione prima della funzione, per rispondere 422 con il campo sbagliato: province ammesse
+-- (stand, edizioni e contratti li legge gia' per POST /contratti).
+GRANT SELECT ON core.provincia TO arcade_api_scrittura;
