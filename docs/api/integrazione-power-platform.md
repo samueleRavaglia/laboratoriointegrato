@@ -28,6 +28,22 @@ Il BAD decide quali azioni servono da app e flussi, quale strada usare, come ges
 
 Si decidono insieme il contratto API da congelare il 30 ottobre, il metodo di autenticazione, i formati di date, ID e importi, le regole sulle anomalie e come garantire che gli espositori vedano solo i propri dati e che i dati dei minori siano tutelati.
 
+## Decisione F-19 (27 novembre)
+
+**Come Power Automate e Power Apps raggiungono l'API.** Si usa un Dev Tunnel di Microsoft dal PC che fa girare API e database, verso un gateway nginx che lascia passare solo gli endpoint dei servizi con la chiave `X-API-Key`. Passi e comandi sono in `powerplatform/connector/README.md`.
+
+| Scelta | Perché |
+|---|---|
+| **Dev Tunnel di Microsoft**, indirizzo fisso `*.devtunnels.ms` | Lo raggiunge anche la rete della scuola. Il nome resta lo stesso a ogni avvio, quindi il connettore si configura una volta. Il login è con l'account Microsoft che il team usa già per Power Platform. |
+| Non il tunnel rapido di Cloudflare né ngrok | La rete della scuola li blocca: errore SSL verso `api.trycloudflare.com` e `ngrok.com`, prova del 27/11. Cloudflare in più cambia indirizzo a ogni avvio. |
+| Non un hosting in cloud | Non c'è tempo prima del 4/12. Servirebbero un account a pagamento e il database online con i dati dei visitatori. |
+| **Gateway** davanti all'API (`api/gateway/nginx.conf`) | Il tunnel è ad accesso anonimo, perché Power Platform non ha un account da presentargli. Da Internet passano solo contratti, pagamenti, espositori, scansioni e `/health`. Login, cruscotto, portale e tornelli rispondono 404. |
+| **Chiavi nuove** quando il tunnel è aperto | Le chiavi di `.env.example` sono nel repository: `scripts/apri-tunnel.sh` non parte finché ci sono quelle. |
+| **Connettore personalizzato** da `powerplatform/connector/arcade-api.swagger.json` | Il file è generato dal contratto (`scripts/genera-connettore.sh`), perché l'import accetta OpenAPI 2.0. La chiave sta nella connessione, non nella soluzione. |
+| **Power BI Desktop** collegato direttamente al PostgreSQL del PC | Legge solo le viste `mart` con l'utenza `powerbi` (DIR-03). Non serve né gateway dati né tunnel. |
+
+Limite noto: API e tunnel girano sul PC di un membro del BID, che deve restare acceso mentre il BAD prova app e flussi e durante la demo.
+
 ## Come impostarlo
 
 L'ordine conta: prima il BID rende l'API raggiungibile e documentata, poi il BAD costruisce il connettore sopra la specifica.

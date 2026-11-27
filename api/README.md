@@ -199,6 +199,17 @@ Le letture del cruscotto staff (ruolo STAFF) vengono dalle viste `mart`, non pi√
 
 **Prestazioni.** Le query passano gli istanti come costanti: con un join sull'istante, `mart.presenza_stimata` calcolerebbe la stima per tutti i quarti d'ora del giorno (secondi invece di millisecondi). Le connessioni dell'API girano con `jit = off` (`application.properties`). Riepilogo di un giorno di fiera a caldo: circa 0,2 s.
 
+## API raggiungibile da Power Platform (F-19)
+
+Power Platform non vede `localhost`. Da questo PC un Dev Tunnel di Microsoft espone un gateway nginx (`api/gateway/nginx.conf`, servizio `gateway` del profilo `tunnel`), che lascia passare solo gli endpoint dei servizi con `X-API-Key`: contratti, pagamenti, espositori, scansioni e `/health`. Tutto il resto da Internet risponde 404.
+
+```bash
+bash scripts/apri-tunnel.sh avvia          # chiavi nuove in .env, poi gateway + tunnel
+bash scripts/genera-connettore.sh          # specifica del connettore da openapi.yaml, dopo ogni modifica del contratto
+```
+
+Le chiavi di sviluppo sono nel repository, quindi lo script non apre il tunnel finch√© `.env` non ne ha di nuove. Passi per il BID e per il BAD: `powerplatform/connector/README.md`. La decisione e le alternative scartate sono in `docs/api/integrazione-power-platform.md`.
+
 ## Test
 
 `src/test/java/it/arcade/`: gli unit test stanno accanto ai pacchetti che provano; i test d'integrazione estendono `integration/DatabaseTest`, che avvia con Testcontainers un PostgreSQL 16.4 vero (serve Docker acceso), costruisce lo schema con Flyway dalle cartelle di `db/` e collega l'API con l'utenza `arcade_api`; `security/` verifica che un espositore non legga i dati di un altro e che i contatti dei minori non escano.
