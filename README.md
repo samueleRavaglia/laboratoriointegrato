@@ -75,7 +75,7 @@ python analisi/profilazione.py
 
 Branch, commit e pull request: [CONTRIBUTING.md](CONTRIBUTING.md). Sicurezza e dati personali: [SECURITY.md](SECURITY.md).
 
-Il piano è nel GitHub Project del team: 6 epic, 67 task, milestone settimanali da S1 (SAL 1, 30 ottobre) a S6 (consegna, 4 dicembre).
+Il piano è nel GitHub Project del team: 6 epic, 67 task, milestone settimanali da S1 (SAL 1, 30 ottobre) a S6 (consegna, 11 dicembre).
 
 ## Stato
 
