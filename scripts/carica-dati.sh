@@ -84,13 +84,15 @@ else
     echo "2/3 Excel -> CSV: non in questo caricamento, contratti e anagrafiche restano come sono"
 fi
 
-echo "3/3 Staging e trasformazioni"
+echo "3/3 Staging, trasformazioni e controllo dei numeri"
 mkdir -p etl/reports
 report="etl/reports/caricamento_$(date +%Y%m%d_%H%M%S).txt"
-{
+# 05_controllo e' l'ultimo passo: se i numeri del brief non tornano (F-15) l'errore annulla l'intera transazione.
+# Gli errori di psql finiscono anche nel report (2>&1), cosi' chi lo legge dopo vede perche' e' fallito.
+if ! {
     echo "SET TIME ZONE 'Europe/Rome';"
     echo "$PREAMBOLO"
-    for dir in etl/staging etl/sql/01_normalize etl/sql/02_validate etl/sql/03_transform etl/sql/04_report; do
+    for dir in etl/staging etl/sql/01_normalize etl/sql/02_validate etl/sql/03_transform etl/sql/04_report etl/sql/05_controllo; do
         for f in $(find "$dir" -maxdepth 1 -type f -name '*.sql' | sort); do
             echo "\\echo '  $f'"
             cat "$f"
@@ -98,7 +100,11 @@ report="etl/reports/caricamento_$(date +%Y%m%d_%H%M%S).txt"
         done
     done
 } | docker compose exec -T db psql -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 "${VARIABILI[@]}" \
-      --single-transaction -q -f - \
-  | tee "$report"
+      --single-transaction -q -f - 2>&1 \
+  | tee "$report"; then
+    echo
+    echo "CARICAMENTO ANNULLATO: il database e' rimasto com'era prima. Motivo qui sopra e in $report"
+    exit 1
+fi
 
 echo "Esito salvato in $report"

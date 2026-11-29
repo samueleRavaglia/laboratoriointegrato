@@ -75,7 +75,7 @@ Copia in `data/raw/` i sette file consegnati al kickoff. I nomi esatti sono in [
 & "C:\Program Files\Git\bin\bash.exe" scripts/carica-dati.sh
 ```
 
-Lo script porta i dati da staging a core, mette le anomalie in `qualita.anomalia` e scrive l'esito a video e in `etl/reports/`. Alla fine confronta i numeri con il brief: 45.660 e 54.599 presenze, 88 e 110 espositori. Si può rilanciare quando si vuole: ricarica da zero i dati dei file, ma non tocca quelli arrivati dall'API.
+Lo script porta i dati da staging a core, mette le anomalie in `qualita.anomalia` e scrive l'esito a video e in `etl/reports/`. Alla fine confronta 36 numeri con il brief, per esempio 45.660 e 54.599 presenze e 88 e 110 espositori. Se anche uno non torna, il caricamento si annulla e il database resta com'era (F-15). Si può rilanciare quando si vuole: ricarica da zero i dati dei file, ma non tocca quelli arrivati dall'API.
 
 Poi gli account di prova degli espositori, tutti con la password `ARCADE_DEMO_PASSWORD` di `.env`:
 
@@ -148,7 +148,7 @@ Il piano è nel GitHub Project del team: 6 epic, una issue per task, milestone s
 ## Stato (29 novembre)
 
 **Funziona ed è nel repository:**
-- modello dati con staging, core e mart, e caricamento ripetibile dei file 2024–2026 con le anomalie A01–A24;
+- modello dati con staging, core e mart, e caricamento ripetibile dei file 2024–2026 con le anomalie A01–A24. Il caricamento si annulla se i numeri del brief non tornano;
 - API con accesso per ruoli, contratti, pagamenti, letture ai varchi, scansioni agli stand, cruscotto, area espositori ed export dei contatti con le tutele;
 - cruscotto staff in diretta e area espositori;
 - simulatore di giornata;
@@ -158,7 +158,6 @@ Il piano è nel GitHub Project del team: 6 epic, una issue per task, milestone s
 - i componenti della soluzione Power Platform: tabelle, app e flussi del BAD non sono ancora esportati qui;
 - il report Power BI;
 - la pagina qualità dati (STF-09);
-- il riepilogo post-fiera (POR-10);
-- il controllo bloccante dei numeri (F-15).
+- il riepilogo post-fiera (POR-10).
 
 Lo stato settimanale per il cliente è in [docs/weekly-status/](docs/weekly-status/).
