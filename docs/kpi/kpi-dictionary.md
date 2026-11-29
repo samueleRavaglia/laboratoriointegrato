@@ -61,7 +61,7 @@ Le formule sono proposte iniziali: approvarle con il cliente prima di implementa
 - Fonte: `db/views/R__10_presenze_edizione.sql`, `db/views/R__11_ingressi_orari.sql`; regola in `core.registra_lettura` (V5).
 - Proprietario: BID-1.
 - Limiti e assunzioni: presenze, non persone uniche: un abbonato che entra tre giorni conta 3. Il padiglione è quello del varco di ingresso ("ingressi da").
-- Test di riconciliazione: `db/tests/t004_viste_affluenza.sql`; a ogni caricamento `etl/sql/04_report/20_pubblico.sql` confronta con 45.660 (2024) e 54.599 (2025).
+- Test di riconciliazione: `db/tests/t004_viste_affluenza.sql`. A ogni caricamento il controllo bloccante (F-15, `db/views/R__40_riconciliazione.sql`) pretende 45.660 (2024) e 54.599 (2025), altrimenti annulla il caricamento.
 - Deciso con il cliente il: ancora aperto (domanda 1 di `docs/analisi-dati.md`).
 
 ### Conversione biglietti → ingressi
