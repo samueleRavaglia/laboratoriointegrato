@@ -23,7 +23,7 @@ services:
       retries: 10
 
   # Applica db/migrations (versionate), poi db/views e db/permissions (ripetibili) a ogni avvio.
-  # E' l'unico posto dove vive lo schema: anche l'API, quando ci sara', puntera' a questa cartella.
+  # E' l'unico posto dove vive lo schema: l'API non lancia migrazioni.
   flyway:
     image: flyway/flyway:10.17.0
     depends_on:
@@ -38,9 +38,45 @@ services:
     volumes:
       - ./db:/flyway/db:ro
 
+  # Utenze con login del database, dopo le migrazioni e con le password di .env: arcade_api per l'API,
+  # powerbi per Power BI Desktop (scripts/sql/crea-utenti.sql). E' scripts/crea-utenti-db.sh fatto a ogni avvio.
+  utenti:
+    image: postgres:16.4
+    depends_on:
+      flyway:
+        condition: service_completed_successfully
+    environment:
+      PGHOST: db
+      PGDATABASE: ${POSTGRES_DB:-arcade}
+      PGUSER: ${POSTGRES_USER:-arcade}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-arcade_dev}
+      POWERBI_DB_PASSWORD: ${POWERBI_DB_PASSWORD:-powerbi_dev}
+      API_DB_PASSWORD: ${API_DB_PASSWORD:-arcade_api_dev}
+    volumes:
+      - ./scripts/sql/crea-utenti.sql:/crea-utenti.sql:ro
+    entrypoint: ["sh", "-c", "psql -v ON_ERROR_STOP=1 -q -v powerbi_password=\"$$POWERBI_DB_PASSWORD\" -v api_password=\"$$API_DB_PASSWORD\" -f /crea-utenti.sql"]
+
+  # API Spring Boot su http://localhost:8080/api (CON-04). La prima volta "up" la compila (qualche minuto).
+  # Dopo una modifica al codice dell'API: docker compose up -d --build api
+  # Chi sviluppa l'API con ./mvnw la ferma prima: docker compose stop api
+  api:
+    build: ./api
+    image: arcade-api:locale
+    depends_on:
+      utenti:
+        condition: service_completed_successfully
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-arcade}
+      TZ: Europe/Rome
+    ports:
+      - "8080:8080"
+
   # Pagine web (cruscotto staff, portale espositori) su http://localhost:8081.
-  # nginx serve web/ cosi' com'e' (niente compilazione) e inoltra /api all'API Spring Boot
-  # avviata sul PC (porta 8080): stesso indirizzo per pagine e API, quindi niente CORS.
+  # nginx serve web/ cosi' com'e' (niente compilazione) e inoltra /api alla porta 8080 del PC: l'API del
+  # servizio "api" qui sopra, oppure quella avviata con ./mvnw. Stesso indirizzo per pagine e API, niente CORS.
   web:
     image: nginx:1.27.3-alpine
     ports:
