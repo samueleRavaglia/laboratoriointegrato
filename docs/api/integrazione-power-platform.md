@@ -34,13 +34,15 @@ Si decidono insieme il contratto API da congelare il 30 ottobre, il metodo di au
 
 | Scelta | Perché |
 |---|---|
-| **Dev Tunnel di Microsoft**, indirizzo fisso `*.devtunnels.ms` | Lo raggiunge anche la rete della scuola. Il nome resta lo stesso a ogni avvio, quindi il connettore si configura una volta. Il login è con l'account Microsoft che il team usa già per Power Platform. |
+| **Dev Tunnel di Microsoft**, indirizzo fisso `*.devtunnels.ms` | Lo raggiunge anche la rete della scuola. Il nome resta lo stesso a ogni avvio, quindi il connettore si configura una volta. L'account della scuola non ha il permesso di usarli, quindi il login è con GitHub. |
 | Non il tunnel rapido di Cloudflare né ngrok | La rete della scuola li blocca: errore SSL verso `api.trycloudflare.com` e `ngrok.com`, prova del 27/11. Cloudflare in più cambia indirizzo a ogni avvio. |
 | Non un hosting in cloud | Non c'è tempo prima del 4/12. Servirebbero un account a pagamento e il database online con i dati dei visitatori. |
 | **Gateway** davanti all'API (`api/gateway/nginx.conf`) | Il tunnel è ad accesso anonimo, perché Power Platform non ha un account da presentargli. Da Internet passano solo contratti, pagamenti, espositori, scansioni e `/health`. Login, cruscotto, portale e tornelli rispondono 404. |
 | **Chiavi nuove** quando il tunnel è aperto | Le chiavi di `.env.example` sono nel repository: `scripts/apri-tunnel.sh` non parte finché ci sono quelle. |
 | **Connettore personalizzato** da `powerplatform/connector/arcade-api.swagger.json` | Il file è generato dal contratto (`scripts/genera-connettore.sh`), perché l'import accetta OpenAPI 2.0. La chiave sta nella connessione, non nella soluzione. |
 | **Power BI Desktop** collegato direttamente al PostgreSQL del PC | Legge solo le viste `mart` con l'utenza `powerbi` (DIR-03). Non serve né gateway dati né tunnel. |
+
+Provato il 27/11 dall'indirizzo pubblico: `/health` risponde, login e cruscotto rispondono 404, la chiave di sviluppo è rifiutata, pagamenti, contratti e scansioni arrivano all'API.
 
 Limite noto: API e tunnel girano sul PC di un membro del BID, che deve restare acceso mentre il BAD prova app e flussi e durante la demo.
 

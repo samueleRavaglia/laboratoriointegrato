@@ -34,7 +34,7 @@ servers:
     description: "Indirizzo pubblico per Power Platform (F-19): Dev Tunnel di Microsoft verso il gateway, che lascia passare solo gli endpoint dei servizi"
     variables:
       host:
-        default: arcade-nome-8082.euw.devtunnels.ms
+        default: abcd1234-8082.euw.devtunnels.ms
         description: "Quello stampato da scripts/apri-tunnel.sh avvia (powerplatform/connector/README.md)"
 tags:
   - name: Sistema

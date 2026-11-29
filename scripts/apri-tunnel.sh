@@ -9,7 +9,7 @@
 #   bash scripts/apri-tunnel.sh ferma    spegne il gateway
 #
 # Serve: docker compose up -d, l'API avviata (legge da sola .env, api/README.md) e la riga di comando devtunnel,
-# con login fatto una volta (powerplatform/connector/README.md). Su Windows da Git Bash.
+# con login fatto una volta: devtunnel user login -g -d (powerplatform/connector/README.md). Su Windows da Git Bash.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
@@ -22,8 +22,14 @@ compose() { docker compose --profile tunnel "$@"; }
 chiave_nuova() { od -An -tx1 -N24 /dev/urandom | tr -d ' \n'; }
 
 serve_devtunnel() {
+    # Un terminale aperto prima di "winget install" non ha ancora la cartella di winget nel PATH
+    if ! command -v devtunnel >/dev/null 2>&1 && [ -n "${LOCALAPPDATA:-}" ]; then
+        local links
+        links="$(cygpath -u "$LOCALAPPDATA" 2>/dev/null || echo "$LOCALAPPDATA")/Microsoft/WinGet/Links"
+        [ -x "$links/devtunnel.exe" ] && PATH="$links:$PATH"
+    fi
     command -v devtunnel >/dev/null 2>&1 \
-        || { echo "Manca la riga di comando devtunnel: winget install Microsoft.devtunnel, poi devtunnel user login"; exit 1; }
+        || { echo "Manca la riga di comando devtunnel: winget install Microsoft.devtunnel, poi devtunnel user login -g -d"; exit 1; }
     [ -n "$TUNNEL" ] \
         || { echo "Manca DEVTUNNEL_ID in .env: un nome tuo, per esempio arcade-cognome (minuscole, numeri e trattini)"; exit 1; }
 }

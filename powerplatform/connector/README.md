@@ -20,7 +20,7 @@ bash scripts/genera-connettore.sh controlla   # errore se non è allineato
 
 ## Come arriva Power Platform all'API
 
-Power Platform gira nel cloud Microsoft e non vede `localhost`. Sul PC dove gira l'API si apre un **Dev Tunnel di Microsoft**: un indirizzo HTTPS pubblico e **fisso** (`https://<nome>-8082.<regione>.devtunnels.ms`). Il tunnel porta a un gateway nginx (`api/gateway/nginx.conf`) che lascia passare **solo** le operazioni della tabella. Login, cruscotto, portale espositori e tornelli da Internet rispondono 404.
+Power Platform gira nel cloud Microsoft e non vede `localhost`. Sul PC dove gira l'API si apre un **Dev Tunnel di Microsoft**: un indirizzo HTTPS pubblico e **fisso** (`https://<codice>-8082.euw.devtunnels.ms`, con un codice assegnato da Microsoft alla creazione). Il tunnel porta a un gateway nginx (`api/gateway/nginx.conf`) che lascia passare **solo** le operazioni della tabella. Login, cruscotto, portale espositori e tornelli da Internet rispondono 404.
 
 ```
 Power Automate / Power Apps ──HTTPS──▶ Dev Tunnel ──▶ gateway :8082 ──▶ API :8080 ──▶ PostgreSQL
@@ -33,12 +33,14 @@ Il tunnel è ad accesso anonimo, perché Power Platform non ha un account da pre
 
 ### Una volta sola, sul PC che fa girare l'API
 
-1. Installa la riga di comando e fai il login con il tuo account Microsoft della scuola. Con `-g` invece si usa GitHub.
+1. Installa la riga di comando e fai il login. L'account della scuola non ha il permesso di usare i Dev Tunnels (prova del 27/11), quindi si usa **GitHub**, con un codice da inserire su https://github.com/login/device:
 
    ```powershell
    winget install Microsoft.devtunnel
-   devtunnel user login
+   devtunnel user login -g -d
    ```
+
+   Se `devtunnel` «non è riconosciuto», il terminale è stato aperto prima dell'installazione: aprine uno nuovo, oppure usa il percorso completo `& "$env:LOCALAPPDATA\Microsoft\WinGet\Links\devtunnel.exe"`. Lo script `apri-tunnel.sh` lo trova anche così.
 
 2. Nel tuo `.env` imposta:
    - `DEVTUNNEL_ID` con un nome tuo, per esempio `arcade-cognome`;
@@ -54,7 +56,7 @@ Il tunnel è ad accesso anonimo, perché Power Platform non ha un account da pre
 
 ### Ogni volta
 
-Con database e API avviati:
+Con database e API avviati (`apri-tunnel.sh avvia` resta in primo piano: lancialo in un terminale a parte):
 
 ```bash
 bash scripts/apri-tunnel.sh avvia    # resta aperto e mostra l'indirizzo ("Connect via browser"); Ctrl+C per chiudere
@@ -66,7 +68,7 @@ L'indirizzo resta lo stesso a ogni avvio, quindi il connettore non va toccato. M
 ## Creare il connettore (una volta, BAD)
 
 1. Nella soluzione del progetto: **Nuovo → Automazione → Connettore personalizzato → Importa un file OpenAPI** e scegli `arcade-api.swagger.json`.
-2. **Generale**: in **Host** metti l'indirizzo del tunnel senza `https://`, per esempio `arcade-cognome-8082.euw.devtunnels.ms`. **URL di base**: `/api`.
+2. **Generale**: in **Host** metti l'indirizzo di «Connect via browser» senza `https://`, per esempio `abcd1234-8082.euw.devtunnels.ms`. **URL di base**: `/api`. L'indirizzo vero si chiede a chi ha creato il tunnel: non va scritto nel repository.
 3. **Sicurezza**: già impostata dal file, *Chiave API*, intestazione `X-API-Key`.
 4. **Crea connettore**. Poi **Test → Nuova connessione**: incolla la chiave del servizio presa dal `.env` del PC con l'API.
    - Per i flussi del commerciale: `ARCADE_API_KEY_POWER_AUTOMATE`.
@@ -77,7 +79,7 @@ L'indirizzo resta lo stesso a ogni avvio, quindi il connettore non va toccato. M
 
 La chiave sta solo nella connessione, mai nel repository né nella soluzione esportata.
 
-Se una risposta arriva come pagina HTML di avviso di devtunnels.ms invece che in JSON, aggiungi un'intestazione fissa al connettore: **Definizione → Criteri → Imposta intestazione HTTP**, con `X-Tunnel-Skip-AntiPhishing-Page: true`.
+Aperto da un browser, l'indirizzo mostra una pagina di avviso di devtunnels.ms: è normale. Le chiamate dei programmi ricevono JSON (provato il 27/11 con `/health`, pagamenti, contratti e scansioni). Se in Power Platform una risposta arrivasse comunque come pagina HTML, aggiungi al connettore un'intestazione fissa: **Definizione → Criteri → Imposta intestazione HTTP**, con `X-Tunnel-Skip-AntiPhishing-Page: true`.
 
 ## Power BI
 
