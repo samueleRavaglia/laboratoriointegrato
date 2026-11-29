@@ -219,7 +219,13 @@ Le chiavi di sviluppo sono nel repository, quindi lo script non apre il tunnel f
 
 Gli endpoint si concordano con il BAD e si documentano prima di congelare il contratto.
 
-## Avviare lo scheletro (F-09)
+## Avviare l'API
+
+**Per provarla basta Docker.** `docker compose up -d`, dalla radice della repo, la compila con `Dockerfile` e la avvia su `http://localhost:8080/api` insieme a database, migrazioni e utenze (CON-04, [README principale](../README.md#avvio-da-zero)). Dopo una modifica al codice si ricompila con `docker compose up -d --build api`. Le variabili arrivano da `.env`, l'indirizzo del database lo imposta il compose.
+
+**Per svilupparla** conviene `./mvnw` sul PC, come sotto. Prima si ferma quella del container: `docker compose stop api`.
+
+### Con Java sul PC (scheletro F-09)
 
 Serve solo **Java 21** (per esempio Eclipse Temurin: `winget install EclipseAdoptium.Temurin.21.JDK`). Maven non va installato: lo scarica il wrapper `mvnw` alla prima esecuzione.
 

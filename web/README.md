@@ -16,23 +16,18 @@ I numeri non si calcolano qui: arrivano già calcolati dalle viste `mart` attrav
 
 Le pagine le serve nginx (servizio `web` di `docker-compose.yml`) su **http://localhost:8081**, e lo stesso indirizzo inoltra `/api` all'API Spring Boot sul PC (`web/nginx.conf`): pagine e API stanno sotto lo stesso indirizzo, quindi niente CORS.
 
-1. Database e pagine:
+1. Database, API e pagine insieme (passi completi e problemi comuni nel [README principale](../README.md#avvio-da-zero)):
 
    ```bash
    docker compose up -d
    ```
 
-2. API (in un altro terminale, con Java 21; le variabili arrivano da `.env`):
+2. Chi sviluppa l'API sul PC con Java 21 ferma quella del container e avvia la sua: le pagine usano la porta 8080 in tutti e due i casi.
 
    ```bash
+   docker compose stop api
    cd api
    ./mvnw spring-boot:run
-   ```
-
-   Senza Java sul PC si può avviare in un container, dalla radice della repo:
-
-   ```bash
-   docker run --rm -p 8080:8080 -v "$PWD:/repo" -v arcade-m2:/root/.m2 -w /repo/api maven:3.9.9-eclipse-temurin-21 mvn -q -DskipTests spring-boot:run
    ```
 
 3. Apri http://localhost:8081/staff-dashboard/ e accedi con `staff.regia` e la password `ARCADE_DEMO_PASSWORD` di `.env`.

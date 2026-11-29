@@ -18,7 +18,7 @@ Le cartelle seguono le responsabilità, non i team ([docs/architettura.md](docs/
 | `analisi/` | Profilazione esplorativa dei dati: riproduce i numeri di `docs/analisi-dati.md` |
 | `data/` | `raw/` (**non in Git**), `reference/` (tabelle di decodifica), `samples/` (solo dati sintetici) |
 | `docs/` | Analisi, architettura, KPI, dizionario dati, API, sicurezza, test, processo, UI, note riunioni, stato settimanale |
-| `scripts/` | Comandi di utilità: `check-db.sh` (database), `pp-export.ps1` e `pp-pack.ps1` (soluzione Power Platform) |
+| `scripts/` | Comandi di utilità: `carica-dati.sh` (caricamento), `crea-account-prova.sh` (account della demo), `simula-giornata.sh` (simulatore), `apri-tunnel.sh` e `genera-connettore.sh` (Power Platform verso l'API), `check-db.sh` (database), `pp-export.ps1` e `pp-pack.ps1` (soluzione Power Platform) |
 
 ## Principi
 
@@ -29,54 +29,136 @@ Le cartelle seguono le responsabilità, non i team ([docs/architettura.md](docs/
 5. Il portale si protegge lato server: l'identità dell'espositore viene dal token, mai dal browser.
 6. Ogni cambio di schema passa da una migrazione versionata e da una review.
 
-## Avvio in locale
+## Avvio da zero
 
-Prerequisiti: Docker Desktop e Git.
+Serve solo:
+- **Docker Desktop**, acceso;
+- **Git for Windows**, che porta anche Git Bash per gli script `.sh`.
 
-```bash
+Java, Maven, PostgreSQL e Python non vanno installati: girano nei container. I comandi sono per **PowerShell** e si lanciano nella cartella del progetto.
+
+### 1. Scaricare il progetto
+
+```powershell
 git clone https://github.com/samueleRavaglia/laboratoriointegrato.git
+```
+
+```powershell
 cd laboratoriointegrato
-cp .env.example .env          # su Windows: copy .env.example .env
+```
+
+```powershell
+copy .env.example .env
+```
+
+`.env` contiene password e chiavi di sviluppo ed è escluso da Git. I valori di `.env.example` vanno bene per lavorare sul proprio PC.
+
+### 2. Avviare tutto
+
+```powershell
 docker compose up -d
 ```
 
-`docker compose up` avvia PostgreSQL 16 e un servizio Flyway che applica le migrazioni. Il database risponde su `localhost:5432`.
+Parte in ordine: PostgreSQL → migrazioni (Flyway) → utenze del database → API → pagine. **La prima volta** si compila anche l'API e servono 2–3 minuti, le volte dopo pochi secondi. Per controllare:
 
-```bash
-docker compose ps                                              # db "healthy", flyway "exited (0)"
-docker compose logs flyway                                     # migrazioni applicate
-docker compose exec db psql -U arcade -d arcade -c "\dn"      # staging, core, mart, qualita
+```powershell
+curl.exe http://localhost:8080/api/health
 ```
 
-Poi copia i sette file consegnati al kickoff in `data/raw/` (nomi esatti in [data/README.md](data/README.md)). La cartella è esclusa da Git. Per caricarli nel database:
+Deve rispondere `{"stato":"ok","database":"ok",...}`. Con `docker compose ps -a`: `db` è *healthy*, `api` e `web` sono *running*, e `flyway` e `utenti` sono *exited (0)* perché hanno finito il loro lavoro.
 
-```bash
-bash scripts/carica-dati.sh    # staging -> core, anomalie in qualita.anomalia, esito in etl/reports/
-```
+### 3. Caricare i dati
 
-Su Windows gli script `.sh` vanno lanciati da **Git Bash**. In PowerShell `bash` apre la bash di WSL, che non vede la configurazione Docker del progetto: da PowerShell si usa il percorso completo.
+Copia in `data/raw/` i sette file consegnati al kickoff. I nomi esatti sono in [data/README.md](data/README.md), e la cartella non entra in Git. Poi:
 
 ```powershell
 & "C:\Program Files\Git\bin\bash.exe" scripts/carica-dati.sh
 ```
 
-Per Power BI Desktop serve l'utenza in sola lettura sulle viste `mart`: `bash scripts/crea-utenti-db.sh` (password in `.env`). Collegamento e regole del modello in [powerplatform/powerbi/README.md](powerplatform/powerbi/README.md), permessi e dati personali in [docs/security/permessi-database.md](docs/security/permessi-database.md).
+Lo script porta i dati da staging a core, mette le anomalie in `qualita.anomalia` e scrive l'esito a video e in `etl/reports/`. Alla fine confronta i numeri con il brief: 45.660 e 54.599 presenze, 88 e 110 espositori. Si può rilanciare quando si vuole: ricarica da zero i dati dei file, ma non tocca quelli arrivati dall'API.
 
-Per chi lavora su Power Platform (BAD): installa la Power Platform CLI, collegati all'ambiente del team e importa la soluzione con `.\scripts\pp-pack.ps1 -Import`. Passi completi in [powerplatform/README.md](powerplatform/README.md).
+Poi gli account di prova degli espositori, tutti con la password `ARCADE_DEMO_PASSWORD` di `.env`:
 
-Per riprodurre i numeri dell'analisi:
-
-```bash
-pip install -r analisi/requirements.txt
-python analisi/profilazione.py
+```powershell
+& "C:\Program Files\Git\bin\bash.exe" scripts/crea-account-prova.sh
 ```
+
+In PowerShell `bash` apre la bash di WSL, non Git Bash: per questo gli script si lanciano con il percorso completo. Da una finestra di Git Bash basta `bash scripts/carica-dati.sh`.
+
+### 4. Aprire le pagine
+
+| Cosa | Indirizzo | Accesso |
+|---|---|---|
+| Cruscotto staff, un giorno di fiera 2025 | http://localhost:8081/staff-dashboard/?data=2025-12-20 | `staff.regia` e la password `ARCADE_DEMO_PASSWORD` (`sviluppo-arcade` in `.env.example`) |
+| Cruscotto staff in diretta | http://localhost:8081/staff-dashboard/ | come sopra. Fuori dai giorni di fiera è tutto a zero: per vederlo muoversi c'è il simulatore |
+| Area espositori | http://localhost:8081/exhibitor-portal/ | un codice espositore, per esempio `ESP010`, con la stessa password |
+| API | http://localhost:8080/api/health | contratto in [api/openapi.yaml](api/openapi.yaml), guida in [api/README.md](api/README.md) |
+| Power BI Desktop | server `localhost:5432`, database `arcade`, utenza `powerbi` | password `POWERBI_DB_PASSWORD`, vedi [powerplatform/powerbi/README.md](powerplatform/powerbi/README.md) |
+
+### 5. Per la demo
+
+- **Giornata simulata**: il cruscotto in diretta con i numeri che salgono. Comandi e regole in [web/README.md](web/README.md).
+
+  ```powershell
+  & "C:\Program Files\Git\bin\bash.exe" scripts/simula-giornata.sh avvia 2025-12-20 60 09:00
+  ```
+
+  ```powershell
+  & "C:\Program Files\Git\bin\bash.exe" scripts/simula-giornata.sh pulisci
+  ```
+
+- **Power Platform verso l'API**: Dev Tunnel, gateway e connettore, in [powerplatform/connector/README.md](powerplatform/connector/README.md).
+
+### Spegnere, aggiornare, ripartire
+
+| Per | Comando |
+|---|---|
+| Spegnere: i dati restano | `docker compose stop` |
+| Ripartire | `docker compose up -d` |
+| Dopo un `git pull`: migrazioni nuove e API ricompilata | `docker compose up -d --build` |
+| Ripartire con il database vuoto: **cancella tutti i dati**, poi si rifà il punto 3 | `docker compose down -v` |
+
+### Se qualcosa non va
+
+| Sintomo | Causa e rimedio |
+|---|---|
+| `docker` risponde «error during connect» | Docker Desktop è spento: avvialo e aspetta che dica *Engine running* |
+| «port is already allocated» (5432, 8080 o 8081) | La porta è già occupata, per esempio da un PostgreSQL installato sul PC o da un'API avviata con `./mvnw`. Ferma quel programma, oppure cambia `POSTGRES_PORT` o `WEB_PORT` in `.env` |
+| `bash scripts/…` apre Ubuntu o non trova il file | In PowerShell `bash` è WSL: usa `& "C:\Program Files\Git\bin\bash.exe" scripts/…` |
+| La pagina dice «Il servizio non risponde» | L'API è spenta o sta ancora compilando: controlla con `docker compose ps` e `docker compose logs api` |
+| «Utente o password non corretti» | La password è `ARCADE_DEMO_PASSWORD` di `.env`. Gli espositori entrano solo dopo `crea-account-prova.sh` |
+| Cruscotto tutto a zero | È normale fuori dai giorni di fiera: usa `?data=2025-12-20` o il simulatore |
+| `flyway` esce con «applied migration not resolved locally» | Il database ha una migrazione arrivata da un branch che non hai. Torna su `main` aggiornato (`git pull`). Se l'avviso resta, prima di `flyway repair` chiedi a chi ha scritto la migrazione |
+| `devtunnel` non riconosciuto | Il terminale è stato aperto prima dell'installazione: aprine uno nuovo |
+| Il tunnel scrive «Connection lost» o «Not authorized» | Di solito il PC è andato in sospensione. Ctrl+C, poi `apri-tunnel.sh avvia`. Se non basta: `devtunnel user login -g -d` |
+
+### Per chi sviluppa
+
+- **API con `./mvnw`**, cioè Java 21 sul PC: prima `docker compose stop api`, poi [api/README.md](api/README.md). Le pagine usano la porta 8080 del PC in tutti e due i casi.
+- **Database**: le migrazioni si provano con `scripts/check-db.sh`, vedi [db/README.md](db/README.md).
+- **Power Platform (BAD)**: Power Platform CLI e `.\scripts\pp-pack.ps1 -Import`, vedi [powerplatform/README.md](powerplatform/README.md).
+- **Numeri dell'analisi**: `pip install -r analisi/requirements.txt`, poi `python analisi/profilazione.py`.
 
 ## Come lavoriamo
 
 Branch, commit e pull request: [CONTRIBUTING.md](CONTRIBUTING.md). Sicurezza e dati personali: [SECURITY.md](SECURITY.md).
 
-Il piano è nel GitHub Project del team: 6 epic, 67 task, milestone settimanali da S1 (SAL 1, 30 ottobre) a S6 (consegna, 11 dicembre).
+Il piano è nel GitHub Project del team: 6 epic, una issue per task, milestone settimanali da S1 (SAL 1, 30 ottobre) a S6 (consegna, 4 dicembre).
 
-## Stato
+## Stato (29 novembre)
 
-Le cartelle con `.gitkeep` sono punti di organizzazione previsti, non funzionalità già implementate. Oggi esistono: lo schema iniziale (`V1__schemi.sql`), l'ambiente Docker, le tabelle di riferimento (province e tipi biglietto), lo script di profilazione, il controllo automatico del database e la soluzione Power Platform `LaboratorioIntegrato` (publisher `kineticteam`, ancora senza componenti).
+**Funziona ed è nel repository:**
+- modello dati con staging, core e mart, e caricamento ripetibile dei file 2024–2026 con le anomalie A01–A24;
+- API con accesso per ruoli, contratti, pagamenti, letture ai varchi, scansioni agli stand, cruscotto, area espositori ed export dei contatti con le tutele;
+- cruscotto staff in diretta e area espositori;
+- simulatore di giornata;
+- tunnel e connettore per Power Platform.
+
+**Manca:**
+- i componenti della soluzione Power Platform: tabelle, app e flussi del BAD non sono ancora esportati qui;
+- il report Power BI;
+- la pagina qualità dati (STF-09);
+- il riepilogo post-fiera (POR-10);
+- il controllo bloccante dei numeri (F-15).
+
+Lo stato settimanale per il cliente è in [docs/weekly-status/](docs/weekly-status/).
