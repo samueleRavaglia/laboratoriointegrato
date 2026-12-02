@@ -92,6 +92,7 @@
       <RootComponent type="66" schemaName="kteam_Kinetik.ArcadeScanner" behavior="0" />
       <RootComponent type="66" schemaName="kteam_Kinetik.ScannerIngressi" behavior="0" />
       <RootComponent type="66" schemaName="kteam_Kinetik.TicketScanner" behavior="0" />
+      <RootComponent type="9" schemaName="kteam_allestimento" behavior="0" />
       <RootComponent type="9" schemaName="kteam_duratabiglietto" behavior="0" />
       <RootComponent type="9" schemaName="kteam_esitoinvio" behavior="0" />
       <RootComponent type="9" schemaName="kteam_fasciadeta" behavior="0" />
