@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{f38914a8-abf4-4387-b22d-686759570a36}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="kteam_ragionesociale" select="1" icon="1" preview="1">
+        <row name="result" id="kteam_espositoreid">
+          <cell name="kteam_ragionesociale" width="300" />
+          <cell name="kteam_partitaiva" width="150" />
+          <cell name="kteam_settore" width="150" />
+          <cell name="kteam_citta" width="150" />
+          <cell name="kteam_referente" width="150" />
+          <cell name="kteam_emailreferente" width="150" />
+          <cell name="utcconversiontimezonecode" width="247" />
+          <cell name="timezoneruleversionnumber" width="255" />
+          <cell name="kteam_codice" width="100" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="kteam_espositore">
+          <attribute name="kteam_espositoreid" />
+          <attribute name="kteam_ragionesociale" />
+          <attribute name="createdon" />
+          <order attribute="kteam_ragionesociale" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <attribute name="kteam_partitaiva" />
+          <attribute name="kteam_settore" />
+          <attribute name="kteam_citta" />
+          <attribute name="kteam_referente" />
+          <attribute name="kteam_emailreferente" />
+          <attribute name="utcconversiontimezonecode" />
+          <attribute name="timezoneruleversionnumber" />
+          <attribute name="kteam_codice" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="espositori attivi/e" languagecode="1040" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

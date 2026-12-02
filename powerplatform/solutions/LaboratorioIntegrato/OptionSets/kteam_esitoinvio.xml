@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<optionset Name="kteam_esitoinvio" localizedName="Esito invio" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <OptionSetType>picklist</OptionSetType>
+  <IsGlobal>1</IsGlobal>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <ExternalTypeName></ExternalTypeName>
+  <displaynames>
+    <displayname description="Esito invio" languagecode="1040" />
+  </displaynames>
+  <Descriptions>
+    <Description description="" languagecode="1040" />
+  </Descriptions>
+  <options>
+    <option value="249200000" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Da inviare" languagecode="1040" />
+      </labels>
+      <Descriptions>
+        <Description description="" languagecode="1040" />
+      </Descriptions>
+    </option>
+    <option value="249200001" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Inviato" languagecode="1040" />
+      </labels>
+      <Descriptions>
+        <Description description="" languagecode="1040" />
+      </Descriptions>
+    </option>
+    <option value="249200002" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Errore" languagecode="1040" />
+      </labels>
+      <Descriptions>
+        <Description description="" languagecode="1040" />
+      </Descriptions>
+    </option>
+  </options>
+</optionset>

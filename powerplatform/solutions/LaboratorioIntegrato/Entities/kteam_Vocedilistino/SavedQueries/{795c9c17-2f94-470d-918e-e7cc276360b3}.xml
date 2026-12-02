@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{795c9c17-2f94-470d-918e-e7cc276360b3}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="kteam_voce" select="1" icon="1" preview="1">
+        <row name="result" id="kteam_vocedilistinoid">
+          <cell name="kteam_voce" width="300" />
+          <cell name="kteam_codice" width="150" />
+          <cell name="kteam_edizione" width="150" />
+          <cell name="kteam_unita" width="150" />
+          <cell name="kteam_prezzounitario" width="150" />
+          <cell name="kteam_disponibilita" width="150" />
+          <cell name="kteam_note" width="150" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="kteam_vocedilistino">
+          <attribute name="kteam_vocedilistinoid" />
+          <attribute name="kteam_voce" />
+          <attribute name="createdon" />
+          <order attribute="kteam_voce" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <attribute name="kteam_codice" />
+          <attribute name="kteam_edizione" />
+          <attribute name="kteam_unita" />
+          <attribute name="kteam_prezzounitario" />
+          <attribute name="kteam_disponibilita" />
+          <attribute name="kteam_note" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Voce di listino attivi/e" languagecode="1040" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

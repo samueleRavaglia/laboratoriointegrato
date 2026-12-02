@@ -1,0 +1,41 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>0</isdefault>
+    <savedqueryid>{14544f26-ce0f-417c-b98f-cbe368785dab}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="kteam_numero" select="1" icon="1" preview="1">
+        <row name="result" id="kteam_preventivoid">
+          <cell name="kteam_numero" width="300" />
+          <cell name="createdon" width="125" />
+          <cell name="kteam_stand" width="100" />
+          <cell name="kteam_stato" width="100" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="kteam_preventivo">
+          <attribute name="kteam_preventivoid" />
+          <attribute name="kteam_numero" />
+          <attribute name="createdon" />
+          <order attribute="kteam_numero" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="1" />
+          </filter>
+          <attribute name="kteam_stand" />
+          <attribute name="kteam_stato" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="preventivo inattivi/e" languagecode="1040" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

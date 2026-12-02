@@ -1,0 +1,71 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{a19a2b1c-f8c9-49da-97bf-40ba9bb133b4}</formid>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{8C49AE9D-1331-40B0-8259-734D323ABD4B}" IsUserDefined="1">
+          <labels>
+            <label description="Generale" languagecode="1040" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{F79DFC44-EA6F-49BD-9112-488435868A3A}">
+                  <labels>
+                    <label description="Generale" languagecode="1040" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{F69A4026-C57E-434D-A463-41F2B0AEC123}">
+                        <labels>
+                          <label description="" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_nomescansione" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="kteam_Nomescansione" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{E4D5D8DA-768C-4BCF-AEAC-442DAFA036AD}">
+                        <labels>
+                          <label description="Proprietario" languagecode="1040" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{3c842da5-4223-4336-8268-b5361bc0d7d3}">
+                        <labels>
+                          <label description="Scansionata il" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_dataeora" classid="{5b773807-9fb2-42db-97c3-7a91eff8adff}" datafieldname="kteam_dataeora" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{71ffafb1-2b52-49b6-acc1-b1ced84d0a0a}">
+                        <labels>
+                          <label description="stand" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_stand" classid="{270bd3db-d9af-4782-9025-509e298dec0a}" datafieldname="kteam_stand" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Informazioni" languagecode="1040" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Modulo per questa entità." languagecode="1040" />
+    </Descriptions>
+  </systemform>
+</forms>

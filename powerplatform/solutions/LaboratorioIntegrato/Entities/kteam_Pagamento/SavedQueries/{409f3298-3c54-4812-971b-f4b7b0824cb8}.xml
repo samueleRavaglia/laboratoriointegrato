@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{409f3298-3c54-4812-971b-f4b7b0824cb8}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="kteam_riferimentopagamento" select="1" icon="1" preview="1">
+        <row name="result" id="kteam_pagamentoid">
+          <cell name="kteam_riferimentopagamento" width="300" />
+          <cell name="kteam_importo" width="150" />
+          <cell name="kteam_datapagamento" width="150" />
+          <cell name="kteam_metododipagamento" width="150" />
+          <cell name="kteam_stato" width="150" />
+          <cell name="kteam_confermato" width="150" />
+          <cell name="kteam_descrizione" width="150" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="kteam_pagamento">
+          <attribute name="kteam_pagamentoid" />
+          <attribute name="kteam_riferimentopagamento" />
+          <attribute name="createdon" />
+          <order attribute="kteam_riferimentopagamento" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <attribute name="kteam_importo" />
+          <attribute name="kteam_datapagamento" />
+          <attribute name="kteam_metododipagamento" />
+          <attribute name="kteam_stato" />
+          <attribute name="kteam_confermato" />
+          <attribute name="kteam_descrizione" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Pagamento attivi/e" languagecode="1040" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

@@ -1,0 +1,126 @@
+.ts-root {
+    --ts-shell: #2F2E2C;
+    --ts-on-shell: #F3F1EC;
+    --ts-frame: #FFBE9C;
+    --ts-ok: #BFE8CF;
+    --ts-dup: #F6D98B;
+    --ts-invalid: #F5A3A3;
+    --ts-text: #1F1E1C;
+
+    position: relative;
+    overflow: hidden;
+    background: var(--ts-shell);
+    color: var(--ts-on-shell);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    box-sizing: border-box;
+}
+
+.ts-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ts-canvas {
+    display: none;
+}
+
+/* Mirino quadrato centrato, con scurimento intorno */
+.ts-frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(70%, 70vh, 320px);
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+    border-radius: 16px;
+    box-shadow: 0 0 0 9999px rgba(15, 15, 16, 0.40);
+    pointer-events: none;
+}
+
+.ts-corner {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    border: 3px solid var(--ts-frame);
+}
+.ts-corner-tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 16px; }
+.ts-corner-tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 16px; }
+.ts-corner-bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 16px; }
+.ts-corner-br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 16px; }
+
+.ts-hint {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 24px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--ts-on-shell);
+    text-shadow: 0 1px 3px rgba(15, 15, 16, 0.6);
+    pointer-events: none;
+}
+
+.ts-error {
+    display: none;
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--ts-invalid);
+    color: var(--ts-text);
+    text-align: center;
+    font-size: 15px;
+}
+.ts-error.is-visible {
+    display: block;
+}
+
+/* Schermata di esito a tutto schermo */
+.ts-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px;
+    text-align: center;
+    color: var(--ts-text);
+    cursor: pointer;
+}
+.ts-overlay.is-visible {
+    display: flex;
+}
+.ts-overlay.is-ok { background: var(--ts-ok); }
+.ts-overlay.is-duplicate { background: var(--ts-dup); }
+.ts-overlay.is-invalid { background: var(--ts-invalid); }
+.ts-overlay.is-pending {
+    background: var(--ts-shell);
+    color: var(--ts-on-shell);
+}
+
+.ts-overlay-icon {
+    font-size: 72px;
+    line-height: 1;
+    font-weight: 600;
+}
+.ts-overlay-title {
+    font-size: 24px;
+    font-weight: 600;
+}
+.ts-overlay-detail {
+    font-size: 15px;
+    line-height: 1.5;
+}
+.ts-overlay-foot {
+    margin-top: 16px;
+    font-size: 12px;
+    opacity: 0.7;
+}

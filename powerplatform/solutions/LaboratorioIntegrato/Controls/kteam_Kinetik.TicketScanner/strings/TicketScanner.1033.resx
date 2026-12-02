@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TicketScanner_Display_Key" xml:space="preserve"><value>TicketScanner</value></data>
+  <data name="TicketScanner_Desc_Key" xml:space="preserve"><value>Scanner QR con esito verde, giallo o rosso</value></data>
+  <data name="ScannedValue_Display_Key" xml:space="preserve"><value>Valore scansionato</value></data>
+  <data name="ScannedValue_Desc_Key" xml:space="preserve"><value>Testo contenuto nell'ultimo QR letto</value></data>
+  <data name="ScanId_Display_Key" xml:space="preserve"><value>Id scansione</value></data>
+  <data name="ScanId_Desc_Key" xml:space="preserve"><value>Contatore che aumenta a ogni lettura: usalo in OnChange</value></data>
+  <data name="ErrorCode_Display_Key" xml:space="preserve"><value>Codice errore</value></data>
+  <data name="ErrorCode_Desc_Key" xml:space="preserve"><value>PERMISSION_DENIED, NO_CAMERA, NO_CAMERA_API, CAMERA_ERROR, NO_RESPONSE</value></data>
+  <data name="Active_Display_Key" xml:space="preserve"><value>Attivo</value></data>
+  <data name="Active_Desc_Key" xml:space="preserve"><value>Accende (true) o spegne (false) la fotocamera</value></data>
+  <data name="ResultState_Display_Key" xml:space="preserve"><value>Esito</value></data>
+  <data name="ResultState_Desc_Key" xml:space="preserve"><value>ok, duplicate o invalid (vuoto = nessun esito)</value></data>
+  <data name="ResultForScan_Display_Key" xml:space="preserve"><value>Esito per la scansione n.</value></data>
+  <data name="ResultForScan_Desc_Key" xml:space="preserve"><value>ScanId a cui si riferisce l'esito</value></data>
+  <data name="ResultTitle_Display_Key" xml:space="preserve"><value>Titolo esito</value></data>
+  <data name="ResultTitle_Desc_Key" xml:space="preserve"><value>Titolo mostrato sulla schermata colorata</value></data>
+  <data name="ResultDetail_Display_Key" xml:space="preserve"><value>Dettaglio esito</value></data>
+  <data name="ResultDetail_Desc_Key" xml:space="preserve"><value>Riga di dettaglio (usa | per andare a capo)</value></data>
+  <data name="ResultDurationMs_Display_Key" xml:space="preserve"><value>Durata esito (ms)</value></data>
+  <data name="ResultDurationMs_Desc_Key" xml:space="preserve"><value>Quanto resta visibile la schermata colorata</value></data>
+  <data name="HintText_Display_Key" xml:space="preserve"><value>Testo guida</value></data>
+  <data name="HintText_Desc_Key" xml:space="preserve"><value>Testo sotto il mirino</value></data>
+  <data name="PendingText_Display_Key" xml:space="preserve"><value>Testo attesa</value></data>
+  <data name="PendingText_Desc_Key" xml:space="preserve"><value>Testo mostrato mentre l'app verifica il QR</value></data>
+  <data name="ShellColor_Display_Key" xml:space="preserve"><value>Colore sfondo</value></data>
+  <data name="ShellColor_Desc_Key" xml:space="preserve"><value>Hex, es. KHex.Shell</value></data>
+  <data name="OnShellColor_Display_Key" xml:space="preserve"><value>Colore testo su sfondo</value></data>
+  <data name="OnShellColor_Desc_Key" xml:space="preserve"><value>Hex, es. KHex.OnShell</value></data>
+  <data name="FrameColor_Display_Key" xml:space="preserve"><value>Colore mirino</value></data>
+  <data name="FrameColor_Desc_Key" xml:space="preserve"><value>Hex, es. KHex.Spark</value></data>
+  <data name="OkColor_Display_Key" xml:space="preserve"><value>Colore ok</value></data>
+  <data name="OkColor_Desc_Key" xml:space="preserve"><value>Hex, es. KHex.Positive</value></data>
+  <data name="DuplicateColor_Display_Key" xml:space="preserve"><value>Colore già scansionato</value></data>
+  <data name="DuplicateColor_Desc_Key" xml:space="preserve"><value>Hex, es. KHex.Warning</value></data>
+  <data name="InvalidColor_Display_Key" xml:space="preserve"><value>Colore non valido</value></data>
+  <data name="InvalidColor_Desc_Key" xml:space="preserve"><value>Hex, es. KHex.Negative</value></data>
+  <data name="TextColor_Display_Key" xml:space="preserve"><value>Colore testo esito</value></data>
+  <data name="TextColor_Desc_Key" xml:space="preserve"><value>Hex, es. KHex.Text</value></data>
+</root>

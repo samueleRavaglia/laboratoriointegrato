@@ -1,0 +1,46 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{2ab08f08-3ba7-4e72-9ce5-375705d575ff}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="kteam_codice" select="1" icon="1" preview="1">
+        <row name="result" id="kteam_standid">
+          <cell name="kteam_codice" width="300" />
+          <cell name="kteam_padiglione" width="150" />
+          <cell name="kteam_m" width="150" />
+          <cell name="kteam_posizione" width="150" />
+          <cell name="kteam_attivodal" width="150" />
+          <cell name="kteam_stato" width="150" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="kteam_stand">
+          <attribute name="kteam_standid" />
+          <attribute name="kteam_codice" />
+          <attribute name="createdon" />
+          <order attribute="kteam_codice" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <attribute name="kteam_padiglione" />
+          <attribute name="kteam_m" />
+          <attribute name="kteam_posizione" />
+          <attribute name="kteam_attivodal" />
+          <attribute name="kteam_stato" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Stand attivi/e" languagecode="1040" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>
