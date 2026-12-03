@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portale espositori · wireframe</title>
+<!--
+  Wireframe del portale espositori (POR-01). Specifica: docs/ui/portale-espositori.md.
+  In grigio di proposito: dice cosa c'è e dove, non i colori. Tutti i nomi e i numeri sono DI ESEMPIO.
+-->
+<style>
+  :root { --pagina: #e9e9e7; --foglio: #ffffff; --blocco: #f1f1ef; --linea: #b9bbc1; --testo: #1d1e22; --tenue: #5a5d66; --pieno: #7d808a; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--pagina); color: var(--testo); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.45; }
+  main { max-width: 1040px; margin: 0 auto; padding: 28px 16px 56px; display: grid; gap: 18px; }
+  h1 { margin: 0; font-size: 26px; }
+  h2 { margin: 0; font-size: 18px; }
+  p { margin: 0; }
+  .nota { color: var(--tenue); font-size: 14px; }
+  .schede { display: flex; flex-wrap: wrap; gap: 8px; }
+  .schede button { font: inherit; padding: 8px 14px; border: 1px solid var(--linea); border-radius: 999px; background: var(--foglio); cursor: pointer; }
+  .schede button[aria-pressed="true"] { background: var(--testo); color: var(--foglio); border-color: var(--testo); }
+  .foglio { background: var(--foglio); border: 2px solid var(--linea); border-radius: 12px; padding: 20px; display: grid; gap: 16px; }
+  .telefono { width: min(100%, 390px); justify-self: center; border-radius: 28px; }
+  .riga { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  .campo, .bottone, .scelta { border: 1px solid var(--linea); border-radius: 8px; padding: 8px 12px; background: var(--foglio); font-size: 14px; }
+  .bottone { background: var(--testo); color: var(--foglio); border-color: var(--testo); text-align: center; }
+  .scelta.attiva { background: var(--pieno); color: var(--foglio); }
+  .blocco { background: var(--blocco); border: 1px solid var(--linea); border-radius: 10px; padding: 14px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+  .numeri { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .grande { font-size: 36px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .grafico { display: grid; grid-template-columns: repeat(10, minmax(26px, 1fr)); align-items: end; gap: 8px; height: 190px; overflow-x: auto; }
+  .ora { display: grid; gap: 4px; justify-items: center; align-content: end; height: 100%; font-size: 11px; color: var(--tenue); }
+  .barra { width: 70%; background: var(--pieno); position: relative; height: var(--h); border-radius: 3px 3px 0 0; }
+  .barra::after { content: ""; position: absolute; left: -20%; right: -20%; bottom: var(--media); border-top: 3px solid var(--testo); }
+  .barra.sola::after { content: none; }
+  .manca { font-size: 18px; }
+  .due { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td { padding: 5px 0; border-bottom: 1px solid var(--linea); }
+  td:last-child { text-align: right; font-weight: 600; }
+  .accesso { width: min(100%, 720px); justify-self: center; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .foto { min-height: 220px; display: grid; place-items: center; color: var(--tenue); }
+  .avviso { border: 2px dashed var(--pieno); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Portale espositori · wireframe</h1>
+  <p class="nota">Nomi e numeri sono di esempio. La barra è il proprio stand, la linea orizzontale la media per stand del padiglione.</p>
+  <nav class="schede" aria-label="Schermate">
+    <button type="button" data-mostra="accesso" aria-pressed="true">1 · Accesso</button>
+    <button type="button" data-mostra="stand" aria-pressed="false">2 · Il mio stand</button>
+    <button type="button" data-mostra="telefono" aria-pressed="false">3 · Telefono</button>
+    <button type="button" data-mostra="stati" aria-pressed="false">4 · Stati</button>
+  </nav>
+
+  <section id="accesso" class="foglio">
+    <div class="accesso">
+      <div class="blocco foto">foto di fiera + «La tua fiera, in numeri»</div>
+      <div class="blocco">
+        <p class="nota">logo · ARCADE Milano</p>
+        <h2>Area espositori</h2>
+        <p class="nota">Accedi con il codice espositore che trovi nel contratto.</p>
+        <div class="campo">Codice espositore</div>
+        <div class="campo">Password</div>
+        <div class="bottone">Entra</div>
+        <p class="nota">qui compare l'errore di accesso</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="stand" class="foglio" hidden>
+    <div class="riga"><b>logo · ARCADE Milano</b><div class="riga"><span class="scelta">Edizione: la più recente ▾</span><span class="scelta">Esci</span></div></div>
+    <div>
+      <p class="nota">AREA ESPOSITORI</p>
+      <h1>Azienda di Esempio S.r.l.</h1>
+      <p class="nota">Stand P0-X00 · padiglione P0 · 36 m² · angolo · edizione 2025</p>
+    </div>
+    <h2>Il riepilogo del tuo stand</h2>
+    <div class="numeri">
+      <div class="blocco"><span class="nota">Visite al tuo stand</span><span class="grande">1.200</span><span class="nota">▲ 10% sull'anno prima</span></div>
+      <div class="blocco"><span class="nota">Il momento migliore</span><span class="grande">11:00</span><span class="nota">sabato, dalle 11 alle 12: 140 visite</span></div>
+      <div class="blocco"><span class="nota">Contatti raccolti</span><span class="grande">80</span><span class="nota">persone che hanno lasciato il contatto</span></div>
+      <div class="blocco"><span class="nota">Contatti che puoi usare</span><span class="grande">76</span><span class="nota">adulti con consenso: esclusi 4</span></div>
+    </div>
+    <div class="blocco">
+      <div class="riga"><h2>Visite per ora</h2><div class="riga"><span class="scelta attiva">Venerdì</span><span class="scelta">Sabato</span><span class="scelta">Domenica</span></div></div>
+      <div class="grafico" aria-label="Grafico di esempio: visite per ora dalle 9 alle 18">
+        <div class="ora"><div class="barra" style="--h: 50px; --media: 25px"></div>9</div>
+        <div class="ora"><div class="barra" style="--h: 90px; --media: 45px"></div>10</div>
+        <div class="ora"><div class="barra" style="--h: 140px; --media: 70px"></div>11</div>
+        <div class="ora"><div class="barra" style="--h: 120px; --media: 75px"></div>12</div>
+        <div class="ora"><div class="barra" style="--h: 130px; --media: 80px"></div>13</div>
+        <div class="ora"><div class="barra" style="--h: 100px; --media: 60px"></div>14</div>
+        <div class="ora"><div class="barra" style="--h: 70px; --media: 40px"></div>15</div>
+        <div class="ora"><span class="manca">—</span>16</div>
+        <div class="ora"><div class="barra sola" style="--h: 25px"></div>17</div>
+        <div class="ora"><div class="barra sola" style="--h: 15px"></div>18</div>
+      </div>
+      <p class="nota">Il trattino è un'ora senza dati dello scanner, non zero visite. Alle 17 e 18 la media non compare: troppo pochi stand.</p>
+    </div>
+    <div class="blocco">
+      <h2>Da dove vengono i tuoi contatti</h2>
+      <p class="nota">Numeri aggregati, mai le singole persone.</p>
+      <div class="due">
+        <table><tbody><tr><td>25-34</td><td>34</td></tr><tr><td>18-24</td><td>30</td></tr><tr><td>35-44</td><td>12</td></tr><tr><td>altre fasce</td><td>meno di 10</td></tr></tbody></table>
+        <table><tbody><tr><td>MI</td><td>44</td></tr><tr><td>MB</td><td>14</td></tr><tr><td>altre province</td><td>22</td></tr></tbody></table>
+      </div>
+    </div>
+    <div class="blocco">
+      <div class="riga">
+        <div><h2>Il tuo stand ti aspetta</h2><p class="nota">Hai la prelazione sullo stand P0-X00. La scadenza te la comunica il referente commerciale.</p></div>
+        <span class="bottone">Parla del rinnovo</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="telefono" class="foglio telefono" hidden>
+    <div class="riga"><b>logo · ARCADE</b><span class="scelta">Esci</span></div>
+    <span class="scelta">Edizione ▾</span>
+    <div><h2>Azienda di Esempio S.r.l.</h2><p class="nota">Stand P0-X00 · edizione 2025</p></div>
+    <div class="blocco"><span class="nota">Visite al tuo stand</span><span class="grande">1.200</span></div>
+    <div class="blocco"><span class="nota">Il momento migliore</span><span class="grande">11:00</span></div>
+    <div class="blocco"><span class="nota">Contatti raccolti</span><span class="grande">80</span></div>
+    <div class="blocco"><span class="nota">Contatti che puoi usare</span><span class="grande">76</span></div>
+    <div class="blocco"><h2>Visite per ora</h2><span class="scelta attiva">Venerdì</span><span class="scelta">Sabato</span><p class="nota">il grafico scorre di lato →</p></div>
+    <div class="blocco"><h2>I tuoi contatti</h2><p class="nota">fascia d'età, poi provincia, in colonna</p></div>
+    <div class="blocco"><h2>Il tuo stand ti aspetta</h2><span class="bottone">Parla del rinnovo</span></div>
+  </section>
+
+  <section id="stati" class="foglio" hidden>
+    <h2>Cosa si vede quando i dati non ci sono</h2>
+    <div class="avviso"><b>Edizione senza scanner.</b> «Nel 2024 il tuo stand non aveva lo scanner: non ci sono visite né contatti da mostrare.» I numeri restano a trattino; grafico e contatti spariscono.</div>
+    <div class="avviso"><b>Edizione da svolgere.</b> «Per il 2026 non ci sono ancora dati: visite e contatti compaiono durante la fiera.» Niente invito al rinnovo.</div>
+    <div class="avviso"><b>Nessuno stand quell'anno.</b> «Nessuno stand a tuo nome nel 2024. Scegli un'altra edizione.»</div>
+    <div class="avviso"><b>Già rinnovato.</b> «Ci rivediamo in fiera. Hai già un contratto per un'edizione successiva.» Senza pulsante.</div>
+    <div class="avviso"><b>Sessione scaduta.</b> Si torna all'accesso: «Sessione scaduta: accedi di nuovo.»</div>
+    <div class="avviso"><b>Account dello staff.</b> «Questo account non è di un espositore. Lo staff usa il cruscotto.»</div>
+  </section>
+</main>
+<script>
+  // le schede mostrano una schermata alla volta
+  document.querySelectorAll(".schede button").forEach((bottone) => bottone.addEventListener("click", () => {
+    document.querySelectorAll(".schede button").forEach((b) => b.setAttribute("aria-pressed", String(b === bottone)));
+    document.querySelectorAll("main > section").forEach((s) => { s.hidden = s.id !== bottone.dataset.mostra; });
+  }));
+</script>
+</body>
+</html>
