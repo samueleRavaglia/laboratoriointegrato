@@ -5,6 +5,8 @@ import Home from "./pagine/Home.jsx";
 import Biglietti from "./pagine/Biglietti.jsx";
 import Eventi from "./pagine/Eventi.jsx";
 import Espositori from "./pagine/Espositori.jsx";
+import Fiera from "./pagine/Fiera.jsx";
+import Contatti from "./pagine/Contatti.jsx";
 
 // Le pagine si scelgono con la parte dopo # dell'indirizzo (#/biglietti): non serve configurare il server
 // e non serve una libreria di navigazione.
@@ -12,7 +14,9 @@ export const PAGINE = [
   { via: "/", nome: "Home", titolo: "ARCADE Milano · 18–20 dicembre 2026", Pagina: Home },
   { via: "/biglietti", nome: "Biglietti", titolo: "Biglietti · ARCADE Milano", Pagina: Biglietti },
   { via: "/eventi", nome: "Eventi", titolo: "Eventi · ARCADE Milano", Pagina: Eventi },
-  { via: "/espositori", nome: "Espositori", titolo: "Espositori · ARCADE Milano", Pagina: Espositori }
+  { via: "/espositori", nome: "Espositori", titolo: "Espositori · ARCADE Milano", Pagina: Espositori },
+  { via: "/fiera", nome: "La fiera", titolo: "La fiera · ARCADE Milano", Pagina: Fiera },
+  { via: "/contatti", nome: "Contatti", titolo: "Contatti · ARCADE Milano", Pagina: Contatti }
 ];
 
 const viaCorrente = () => window.location.hash.replace(/^#/, "").split("?")[0] || "/";

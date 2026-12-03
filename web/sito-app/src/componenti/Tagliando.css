@@ -1,0 +1,63 @@
+/* Biglietto acquistato: tre colonne (disegno, dati, QR). Su schermo stretto si mettono in colonna.
+   Le due tacche sono veri ritagli (maschera): il bordo del biglietto segue la sagoma. */
+.tagliandi { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 680px), 1fr)); }
+.tagliando-posto { display: grid; gap: 10px; align-content: start; min-width: 0; animation: sale .6s ease-out backwards; }
+
+.tagliando {
+  --disegno: 200px;
+  --stacco: 210px; /* larghezza della parte da strappare: lì stanno le tacche */
+  display: grid; grid-template-columns: var(--disegno) minmax(0, 1fr) var(--stacco); min-height: 270px; overflow: hidden;
+  border-radius: 20px; color: #f4f4f5;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--colore) 26%, #131826) 0%, #131826 55%, #0c101a 100%);
+  -webkit-mask: radial-gradient(circle at calc(100% - var(--stacco)) 0, transparent 15px, #000 15.5px) top / 100% 51% no-repeat,
+                radial-gradient(circle at calc(100% - var(--stacco)) 100%, transparent 15px, #000 15.5px) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle at calc(100% - var(--stacco)) 0, transparent 15px, #000 15.5px) top / 100% 51% no-repeat,
+        radial-gradient(circle at calc(100% - var(--stacco)) 100%, transparent 15px, #000 15.5px) bottom / 100% 51% no-repeat;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; /* in stampa tiene sfondi e colori */
+}
+.tagliando-disegno { position: relative; min-height: 150px; }
+.tagliando-disegno img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tagliando-disegno span { position: absolute; left: 14px; bottom: 12px; font-family: var(--titoli); font-weight: 700; font-size: 26px; letter-spacing: .02em; color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, .85); }
+
+.tagliando-corpo { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 22px 24px; }
+.tagliando-marchio { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, .14); font-family: var(--titoli); font-weight: 700; font-size: 24px; }
+.tagliando-marchio .disegno-joypad { width: 56px; flex: none; }
+.tagliando-marchio b { color: var(--colore); }
+.tagliando h3 { font-size: 21px; color: var(--colore); }
+.tagliando-persona { display: grid; }
+.tagliando-persona span, .tagliando dt { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: #b0b6c4; }
+.tagliando-persona strong { font-family: var(--titoli); font-size: 26px; line-height: 1.2; overflow-wrap: anywhere; }
+.tagliando dl { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: auto 0 0; }
+.tagliando dd { margin: 0; font-weight: 700; font-size: 14px; }
+
+.tagliando-stacco { display: grid; align-content: center; justify-items: center; gap: 8px; padding: 18px; border-left: 2px dashed rgba(255, 255, 255, .4); background: rgba(255, 255, 255, .04); }
+.tagliando-stacco .qr { display: block; width: 100%; max-width: 160px; height: auto; border-radius: 10px; }
+.tagliando-codice { font-family: ui-monospace, Consolas, monospace; font-weight: 700; font-size: 15px; }
+.tagliando-nota { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: #c9cdd8; text-align: center; }
+
+.tagliando-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.tagliando-azioni .bottone { padding: 8px 20px; font-size: 14px; }
+.tagliando-azioni .errore { min-height: 0; font-size: 14px; }
+
+/* schermo stretto: tutto in colonna, le tacche passano ai lati sopra la parte da strappare */
+@media (max-width: 700px) {
+  .tagliando {
+    --stacco: 260px; /* qui è l'altezza */
+    grid-template-columns: 1fr;
+    -webkit-mask: radial-gradient(circle at 0 calc(100% - var(--stacco)), transparent 15px, #000 15.5px) left / 51% 100% no-repeat,
+                  radial-gradient(circle at 100% calc(100% - var(--stacco)), transparent 15px, #000 15.5px) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle at 0 calc(100% - var(--stacco)), transparent 15px, #000 15.5px) left / 51% 100% no-repeat,
+          radial-gradient(circle at 100% calc(100% - var(--stacco)), transparent 15px, #000 15.5px) right / 51% 100% no-repeat;
+  }
+  .tagliando-disegno { height: 220px; }
+  .tagliando-stacco { height: var(--stacco); border-left: 0; border-top: 2px dashed rgba(255, 255, 255, .4); }
+}
+
+/* ---------- stampa / salva come PDF: un biglietto per riga, tre per foglio A4 ---------- */
+@page { margin: 0; } /* senza margini il browser non aggiunge data e indirizzo */
+@media print {
+  .contenitore { width: calc(100% - 20mm); }
+  .tagliandi { grid-template-columns: 1fr; gap: 7mm; }
+  .tagliando-posto { break-inside: avoid; animation: none; }
+  .tagliando { --disegno: 48mm; --stacco: 52mm; min-height: 82mm; }
+}

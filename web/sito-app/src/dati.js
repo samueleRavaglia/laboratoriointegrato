@@ -51,8 +51,8 @@ export const ATTIVITA = [
   {
     titolo: "Retro e indie", padiglione: "P3", orario: null,
     testo: "I classici di ieri e, accanto, i giochi degli studi indipendenti di oggi.",
-    foto: "retro", alt: "Una sala buia con cabinati arcade accesi",
-    autore: "Carl Raw", pagina: "gaming-room-with-arcade-machines-m3hn2Kn5Bns"
+    foto: "retro", alt: "Una fila di cabinati arcade illuminati al neon",
+    autore: "George Lakos", pagina: "lighted-arcade-machines-UKZdwm4ngiY"
   },
   {
     titolo: "Cosplay", padiglione: "P3", orario: null,

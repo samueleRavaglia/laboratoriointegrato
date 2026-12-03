@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 import AccordionGallery from "../componenti/AccordionGallery.jsx";
-import Rivela from "../componenti/Rivela.jsx";
-import Snake from "../componenti/Snake.jsx";
 import { ATTIVITA, PADIGLIONI } from "../dati.js";
 
 /** true quando lo schermo è stretto: la galleria passa in verticale. */
@@ -51,7 +49,6 @@ export default function Eventi() {
   }));
 
   return (
-    <>
     <section className="sezione sezione-eventi">
       <div className="contenitore">
         <p className="occhiello">18–20 dicembre 2026</p>
@@ -67,16 +64,5 @@ export default function Eventi() {
         </div>
       </div>
     </section>
-
-    <section className="sezione" aria-labelledby="t-gioco">
-      <div className="contenitore">
-        <Rivela>
-          <p className="occhiello">Pausa arcade</p>
-          <h2 id="t-gioco">Mentre aspetti la fiera, gioca</h2>
-        </Rivela>
-        <Snake />
-      </div>
-    </section>
-    </>
   );
 }
