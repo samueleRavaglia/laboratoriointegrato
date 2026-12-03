@@ -102,6 +102,27 @@ public class PortalRepository {
                 .optional();
     }
 
+    /** Il riepilogo post-fiera dell'edizione: tutti i numeri arrivano già calcolati da mart.riepilogo_espositore. */
+    public Optional<PortalViews.Summary> summary(JdbcClient db, int edition) {
+        return db.sql("""
+                SELECT visite, visite_anno_prima, differenza_pct, momento_data, momento_ora, momento_visite,
+                       contatti_esportabili, prelazione
+                FROM portale.riepilogo_espositore()
+                WHERE edizione = :e
+                """)
+                .param("e", edition)
+                .query((rs, n) -> {
+                    LocalDate day = rs.getObject("momento_data", LocalDate.class);
+                    PortalViews.BestMoment best = day == null ? null
+                            : new PortalViews.BestMoment(day, rs.getInt("momento_ora"), rs.getInt("momento_visite"));
+                    return new PortalViews.Summary(edition, rs.getObject("visite", Integer.class),
+                            rs.getObject("visite_anno_prima", Integer.class), rs.getBigDecimal("differenza_pct"), best,
+                            rs.getObject("contatti_esportabili", Integer.class),
+                            new PortalViews.Renewal(rs.getBoolean("prelazione"), null));
+                })
+                .optional();
+    }
+
     /** Profilo per fascia d'età e provincia; le celle sotto soglia sono già raccolte in "altre" o oscurate dalla vista. */
     public List<PortalViews.ProfileCell> contactProfile(JdbcClient db, int edition, String stand) {
         return db.sql("""

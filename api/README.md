@@ -86,7 +86,7 @@ L'area espositori (ruolo ESPOSITORE) in `portal/`: `PortalController`, `PortalSe
 - **Senza `edizione` si mostra l'ultima in cui l'espositore ha uno stand**, non l'edizione in corso: un espositore 2025 che non ha ancora rinnovato vede il suo ultimo anno invece di un 404. Deciso il 26/11, nel contratto è il parametro `EdizionePortale`.
 - **Nessuna formula:** totale e visite per giorno sono somme delle righe orarie (D-API-7); un'ora senza dati resta `null` (A15). La media del padiglione è `null` se il campione è sotto `min_stand_confronto`.
 - **Errori:** 404 se l'espositore non ha uno stand in quell'edizione, 422 per un'edizione prima del 2024.
-- `/portale/riepilogo` (POR-10) risponde ancora con l'esempio; l'export dei contatti (POR-09) è descritto più sotto.
+- **`/portale/riepilogo` (POR-10)** viene da `portale.riepilogo_espositore()` (vista `mart.riepilogo_espositore`): visite, differenza con l'anno prima, ora migliore, contatti esportabili, prelazione. Senza scanner i numeri sono `null`; la scadenza della prelazione non è nel database ed è `null`. L'export dei contatti (POR-09) è descritto più sotto.
 
 ## GET /cruscotto/stream (STF-08)
 

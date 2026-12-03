@@ -64,6 +64,11 @@ public class PortalService {
         });
     }
 
+    public PortalViews.Summary summary(Integer edition) {
+        return withStand(edition, (db, s) -> repository.summary(db, s.edition()).orElseThrow(
+                () -> Problems.notFound("Nessun riepilogo per l'edizione " + s.edition() + ".")));
+    }
+
     /** Trova lo stand dell'edizione chiesta (o dell'ultima) e costruisce la risposta nella stessa transazione. */
     private <T> T withStand(Integer edition, BiFunction<JdbcClient, PortalRepository.StandRow, T> answer) {
         if (edition != null && edition < FIRST_EDITION) {

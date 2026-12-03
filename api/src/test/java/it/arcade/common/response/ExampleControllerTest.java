@@ -46,7 +46,7 @@ class ExampleControllerTest {
     private static final Set<String> REAL_CONTROLLERS = Set.of("login", "getCurrentUser", "createContract", "registerGateReadings", "upsertPayment",
             "getDashboardSummary", "getHourlyEntries", "getTopStands",
             "getMyStand", "getMyVisits", "getPavilionComparison", "getMyContactsSummary",
-            "exportMyContacts", "streamDashboard", "registerStandScan", "getContract", "getExhibitor");
+            "exportMyContacts", "getMyPostShowSummary", "streamDashboard", "registerStandScan", "getContract", "getExhibitor");
 
     @Autowired
     private MockMvc mvc;
