@@ -1,5 +1,6 @@
 package it.arcade.common.response;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -19,6 +20,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -43,7 +45,7 @@ class ExampleControllerTest {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     /** Operazioni che hanno già un controller vero: rispondono con dati veri, non con l'esempio. */
-    private static final Set<String> REAL_CONTROLLERS = Set.of("login", "getCurrentUser", "createContract", "registerGateReadings", "upsertPayment",
+    private static final Set<String> REAL_CONTROLLERS = Set.of("login", "getCurrentUser", "createContract", "registerGateReadings", "upsertPayment", "getDataQualityIssues",
             "getDashboardSummary", "getHourlyEntries", "getTopStands",
             "getMyStand", "getMyVisits", "getPavilionComparison", "getMyContactsSummary",
             "exportMyContacts", "streamDashboard", "registerStandScan", "getContract", "getExhibitor");
@@ -86,12 +88,12 @@ class ExampleControllerTest {
     }
 
     @Test
-    void preferHeaderReturnsADocumentedErrorExample() throws Exception {
-        // Un endpoint ancora servito dallo scheletro (GET /contratti/{codice} è vero da COM-08)
-        mvc.perform(as(Role.STAFF, call("GET", "/qualita/anomalie").header("Prefer", "code=403")))
-                .andExpect(status().isForbidden())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.status").value(403));
+    void preferHeaderReturnsADocumentedErrorExample() {
+        // Da STF-09 ogni percorso con esempi di errore ha il controller vero: lo scheletro si prova da solo
+        var request = new MockHttpServletRequest("GET", "/qualita/anomalie");
+        var response = new ExampleController(CONTRACT).respond(request, "code=403");
+        assertThat(response.getStatusCode().value()).isEqualTo(403);
+        assertThat(response.getHeaders().getFirst(ExampleController.EXAMPLE_HEADER)).isEqualTo("true");
     }
 
     @Test
@@ -117,9 +119,8 @@ class ExampleControllerTest {
 
     @Test
     void frontendInDevelopmentCanCallTheApi() throws Exception {
-        // Un endpoint STAFF ancora servito dallo scheletro: questi test girano senza database
-        // (/cruscotto/riepilogo ora legge le viste mart, F-18).
-        mvc.perform(as(Role.STAFF, call("GET", "/qualita/anomalie").header("Origin", "http://localhost:5173")))
+        // GET /health è ancora servito dallo scheletro: questi test girano senza database
+        mvc.perform(call("GET", "/health").header("Origin", "http://localhost:5173"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
     }

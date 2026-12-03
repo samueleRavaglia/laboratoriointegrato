@@ -1102,13 +1102,20 @@ paths:
         - Qualita
       operationId: getDataQualityIssues
       summary: Anomalie trovate nei dati, per codice
-      x-stato: proposta
+      x-stato: confermato
       x-task: STF-09
       x-ruoli:
         - STAFF
-      description: "Conteggi aggregati da qualita.anomalia (codici A01–A22). Nessuna riga di dato personale."
+      description: "Conteggi per codice dalla vista mart.qualita_anomalie (codici A01–A24). Nessuna riga di dato personale. Senza edizione conta tutto il registro; con edizione solo i file di quell'anno."
       parameters:
-        - $ref: "#/components/parameters/Edizione"
+        - name: edizione
+          in: query
+          required: false
+          description: "Anno del file di origine; se assente, tutto il registro"
+          schema:
+            type: integer
+            minimum: 2024
+            example: 2025
         - name: sorgente
           in: query
           required: false
