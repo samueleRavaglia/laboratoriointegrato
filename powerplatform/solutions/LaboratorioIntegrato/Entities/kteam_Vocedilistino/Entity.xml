@@ -1061,6 +1061,21 @@
           </Descriptions>
         </attribute>
       </attributes>
+      <EntityKeys>
+        <EntityKey>
+          <Name>kteam_Codicevoceedizione</Name>
+          <LogicalName>kteam_codicevoceedizione</LogicalName>
+          <IntroducedVersion>1.0.0.0</IntroducedVersion>
+          <IsCustomizable>0</IsCustomizable>
+          <EntityKeyAttributes>
+            <AttributeName>kteam_codice</AttributeName>
+            <AttributeName>kteam_edizione</AttributeName>
+          </EntityKeyAttributes>
+          <displaynames>
+            <displayname description="Codice voce edizione" languagecode="1040" />
+          </displaynames>
+        </EntityKey>
+      </EntityKeys>
       <EntitySetName>kteam_vocedilistinos</EntitySetName>
       <IsDuplicateCheckSupported>1</IsDuplicateCheckSupported>
       <IsBusinessProcessEnabled>0</IsBusinessProcessEnabled>

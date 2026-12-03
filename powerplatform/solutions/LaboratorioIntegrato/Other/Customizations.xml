@@ -12,6 +12,28 @@
   <CustomControls />
   <EntityDataProviders />
   <CanvasApps />
+  <Connectors />
+  <connectionreferences>
+    <connectionreference connectionreferencelogicalname="kteam_sharedarcade20api5fd09e67afa17c76d85f974e5ecdec391d05_068a3">
+      <connectionreferencedisplayname>ARCADE API LaboratorioIntegrato-068a3</connectionreferencedisplayname>
+      <connectorid>/providers/Microsoft.PowerApps/apis/shared_arcade-20api-5fd09e67afa17c76d8-5f974e5ecdec391d05</connectorid>
+      <customconnectorid>
+        <connectorid>813c8f52-22fb-45bc-9eab-e401c9d39973</connectorid>
+      </customconnectorid>
+      <iscustomizable>1</iscustomizable>
+      <promptingbehavior>0</promptingbehavior>
+      <statecode>0</statecode>
+      <statuscode>1</statuscode>
+    </connectionreference>
+    <connectionreference connectionreferencelogicalname="kteam_sharedexcelonlinebusiness_399f6">
+      <connectionreferencedisplayname>Excel Online (Business) LaboratorioIntegrato-399f6</connectionreferencedisplayname>
+      <connectorid>/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness</connectorid>
+      <iscustomizable>1</iscustomizable>
+      <promptingbehavior>0</promptingbehavior>
+      <statecode>0</statecode>
+      <statuscode>1</statuscode>
+    </connectionreference>
+  </connectionreferences>
   <Languages>
     <Language>1040</Language>
   </Languages>

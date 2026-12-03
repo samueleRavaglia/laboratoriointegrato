@@ -29,11 +29,11 @@ La prelazione (chi ha esposto l'edizione prima ha diritto allo stesso stand fino
 
 - Uno stand non si vende due volte nella stessa edizione.
 - Un contratto firmato non cambia più.
+- Lo sconto lo decide e lo approva il commerciale quando prepara il preventivo; con la firma del cliente diventa definitivo.
 - Tra i sistemi viaggiano solo i codici (`C2026-0001`, `P1-A01`), mai gli ID di Dataverse.
 - Il codice del contratto è generato da Dataverse (`C2026-{SEQNUM:4}`) ed è la chiave di idempotenza dell'API: se il flusso ritenta, il contratto non si duplica.
 - Se un invio all'API fallisce, il contratto resta Firmato e l'esito "Errore" con il messaggio resta visibile per il nuovo tentativo.
 
 ## Da decidere
 
-- Chi approva uno sconto sul preventivo.
 - Dopo quanti giorni dalla scadenza un pagamento è insoluto. Proposta: 30, in attesa della risposta del cliente (decisione 6 dello stato settimanale del 27/11).

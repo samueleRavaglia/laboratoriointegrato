@@ -1,0 +1,252 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_4e307"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_arcade-20api-5fd09e67afa17c76d8-5f974e5ecdec391d05": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "kteam_sharedarcade20api5fd09e67afa17c76d85f974e5ecdec391d05_068a3"
+        },
+        "api": {
+          "name": "shared_arcade-20api-5fd09e67afa17c76d8-5f974e5ecdec391d05",
+          "logicalName": "kteam_arcade-20api"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Quando_una_riga_viene_aggiunta,_modificata_o_eliminata": {
+          "metadata": {
+            "operationMetadataId": "8769e883-984b-4e52-8779-5503a7a6a434"
+          },
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 3,
+              "subscriptionRequest/entityname": "kteam_preventivo",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "kteam_stato"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Condizione": {
+          "actions": {
+            "Righe_del_contratto": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "be6c7975-94c5-4b89-830e-86ac8652a80b"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "kteam_rigacontrattos",
+                  "$filter": "_kteam_preventivo_value eq @{triggerOutputs()?['body/kteam_preventivoid']}",
+                  "$expand": "kteam_voce($select=kteam_codice)"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Espositore": {
+              "runAfter": {
+                "Righe_del_contratto": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "fbe39571-1d1b-440f-98ba-8c9fe9adec67"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "kteam_espositores",
+                  "recordId": "@triggerOutputs()?['body/_kteam_espositore_value']",
+                  "$select": "kteam_codice,kteam_ragionesociale"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Stand": {
+              "runAfter": {
+                "Espositore": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "37ad49ec-2e23-4261-a991-b86c37cf6a25"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "kteam_stands",
+                  "recordId": "@triggerOutputs()?['body/_kteam_stand_value']",
+                  "$select": "kteam_codice"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Righe_per_API": {
+              "runAfter": {
+                "Stand": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "3af0f4b2-e664-4ab7-bc42-1f1f0876a90c"
+              },
+              "type": "Select",
+              "inputs": {
+                "from": "@outputs('Righe_del_contratto')?['body/value']",
+                "select": {
+                  "riga": "@item()?['kteam_nriga']",
+                  "codice_voce": "@item()?['kteam_voce']?['kteam_codice']",
+                  "descrizione": "@item()?['kteam_descrizione']",
+                  "quantita": "@item()?['kteam_quantita']",
+                  "prezzo_unitario_eur": "@item()?['kteam_prezzounitario']",
+                  "importo_eur": "@item()?['kteam_importo']"
+                }
+              }
+            },
+            "Registra_un_contratto_firmato": {
+              "runAfter": {
+                "Righe_per_API": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "15b7e3ef-45ce-4556-afd8-94697c0b8d6b"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_arcade-20api-5fd09e67afa17c76d8-5f974e5ecdec391d05",
+                  "operationId": "createContract",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_arcade-20api-5fd09e67afa17c76d8-5f974e5ecdec391d05"
+                },
+                "parameters": {
+                  "body/codice": "@triggerOutputs()?['body/kteam_numero']",
+                  "body/edizione": "@triggerOutputs()?['body/kteam_edizione']",
+                  "body/espositore/codice": "@outputs('Espositore')?['body/kteam_codice']",
+                  "body/codice_stand": "@outputs('Stand')?['body/kteam_codice']",
+                  "body/data_firma": "@formatDateTime(triggerOutputs()?['body/kteam_datafirma'],'yyyy-MM-dd')",
+                  "body/imponibile_listino_eur": "@triggerOutputs()?['body/kteam_imponibilelistino']",
+                  "body/sconto_pct": "@triggerOutputs()?['body/kteam_sconto']",
+                  "body/imponibile_eur": "@triggerOutputs()?['body/kteam_imponibile']",
+                  "body/rinnovo": "@triggerOutputs()?['body/kteam_rinnovo']",
+                  "body/righe": "@body('Righe_per_API')",
+                  "body/espositore/ragione_sociale": "@outputs('Espositore')?['body/kteam_ragionesociale']"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Esito_inviato": {
+              "runAfter": {
+                "Esito_errore": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "4ffe824e-c02e-40b1-b9e2-110f049ad9a6"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "kteam_preventivos",
+                  "recordId": "@triggerOutputs()?['body/kteam_preventivoid']",
+                  "item/kteam_esitoinvio": 249200001
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Esito_errore": {
+              "runAfter": {
+                "Registra_un_contratto_firmato": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "27def3ef-aa34-4180-baa7-9646d61aa998"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "kteam_preventivos",
+                  "recordId": "@triggerOutputs()?['body/kteam_preventivoid']",
+                  "item/kteam_erroreinvio": "@string(outputs('Registra_un_contratto_firmato')?['body'])",
+                  "item/kteam_esitoinvio": 249200002
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {},
+          "expression": {
+            "equals": [
+              "@triggerOutputs()?['body/kteam_stato']",
+              249200002
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "2919fe67-c62e-4a1a-a847-c31431397d9c"
+          },
+          "type": "If"
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

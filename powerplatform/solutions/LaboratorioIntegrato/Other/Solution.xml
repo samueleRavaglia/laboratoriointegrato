@@ -86,9 +86,11 @@
       <RootComponent type="1" schemaName="kteam_scansione" behavior="0" />
       <RootComponent type="1" schemaName="kteam_stand" behavior="0" />
       <RootComponent type="1" schemaName="kteam_vocedilistino" behavior="0" />
+      <RootComponent type="29" id="{3f23853f-6bee-f111-84ea-7ced8d491312}" behavior="0" />
       <RootComponent type="300" schemaName="kteam_kinetick_ff031" behavior="0" />
       <RootComponent type="300" schemaName="kteam_scanqr_a5f31" behavior="0" />
       <RootComponent type="300" schemaName="kteam_test1_f8246" behavior="0" />
+      <RootComponent type="372" id="{813c8f52-22fb-45bc-9eab-e401c9d39973}" schemaName="kteam_arcade-20api" behavior="0" />
       <RootComponent type="66" schemaName="kteam_Kinetik.ArcadeScanner" behavior="0" />
       <RootComponent type="66" schemaName="kteam_Kinetik.ScannerIngressi" behavior="0" />
       <RootComponent type="66" schemaName="kteam_Kinetik.TicketScanner" behavior="0" />
@@ -123,6 +125,10 @@
       <MissingDependency>
         <Required type="1" schemaName="kteam_partecipante" displayName="Partecipante" solution="Active" />
         <Dependent type="300" schemaName="kteam_kinetick_ff031" displayName="Kinetick" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="new_sharedcommondataserviceforapps_4e307" solution="Active" id.connectionreferencelogicalname="new_sharedcommondataserviceforapps_4e307" />
+        <Dependent type="29" displayName="Contratto firmato → API" id="{3f23853f-6bee-f111-84ea-7ced8d491312}" />
       </MissingDependency>
     </MissingDependencies>
   </SolutionManifest>
