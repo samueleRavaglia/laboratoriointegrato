@@ -359,7 +359,7 @@ paths:
       security:
         - apiKeyAuth: []
         - bearerAuth: []
-      x-stato: proposta
+      x-stato: confermato
       x-ruoli:
         - SERVIZIO_POWER_AUTOMATE
         - STAFF
@@ -488,7 +488,7 @@ paths:
       security:
         - apiKeyAuth: []
         - bearerAuth: []
-      x-stato: proposta
+      x-stato: confermato
       x-ruoli:
         - SERVIZIO_POWER_AUTOMATE
         - STAFF

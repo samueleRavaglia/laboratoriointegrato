@@ -7,8 +7,8 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * Risposta di POST /contratti (schema Contratto): il contratto come è salvato in core,
- * riletto dal database dopo la scrittura.
+ * Risposta di POST /contratti e GET /contratti/{codice} (schema Contratto): il contratto come è salvato in core,
+ * riletto dal database.
  */
 public record ContractView(
         @JsonProperty("codice") String code,
