@@ -10,6 +10,7 @@ Le tabelle della soluzione `LaboratorioIntegrato` (publisher `kineticteam`, pref
 
 ## Convenzioni
 
+- **Chiavi alternative:** `kteam_codice` su Espositore, Codice su Stand (`kteam_codicestand`), Codice + Edizione su Voce di listino (`kteam_codicevoceedizione`). Dataverse rifiuta due righe con lo stesso codice, come PostgreSQL.
 - **Chiave tra i sistemi = il codice, mai il GUID.** Il codice (`ESP001`, `P1-A01`, `C2026-0001`) è ciò che viaggia verso PostgreSQL. Il GUID di Dataverse non esce da Dataverse.
 - **Numero Contratto automatico** (colonna *Numerazione automatica*): `C2026-{SEQNUM:4}`. L'API accetta solo codici del tipo `C2026-0001`.
 - **Importi in euro** con colonne *Valuta*; percentuali (sconto) in colonne *Decimale*.
@@ -75,7 +76,7 @@ Il lavoro dell'ufficio commerciale, dal preventivo alla firma. Quando lo stato d
 | `kteam_stand` | Ricerca → Stand | sì | uno stand non si vende due volte nella stessa edizione |
 | `kteam_edizione` | Numero intero | sì | |
 | `kteam_stato` | Scelta | sì | Preventivo, Inviato, Firmato, Annullato |
-| `kteam_datainvio` | Data | no | quando il preventivo è stato inviato al cliente |
+| `kteam_datainvio` | Data e ora | no | quando il preventivo è stato inviato al cliente (fuso dell'utente; `kteam_datafirma` invece è solo data) |
 | `kteam_datafirma` | Data | alla firma | |
 | `kteam_imponibilelistino` | Valuta | no | somma delle righe |
 | `kteam_sconto` | Decimale | no | 0–1, come in PostgreSQL |

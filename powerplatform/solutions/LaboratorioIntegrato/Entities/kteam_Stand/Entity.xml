@@ -1285,6 +1285,20 @@
           </Descriptions>
         </attribute>
       </attributes>
+      <EntityKeys>
+        <EntityKey>
+          <Name>kteam_Codicestand</Name>
+          <LogicalName>kteam_codicestand</LogicalName>
+          <IntroducedVersion>1.0.0.0</IntroducedVersion>
+          <IsCustomizable>0</IsCustomizable>
+          <EntityKeyAttributes>
+            <AttributeName>kteam_codice</AttributeName>
+          </EntityKeyAttributes>
+          <displaynames>
+            <displayname description="Codice stand" languagecode="1040" />
+          </displaynames>
+        </EntityKey>
+      </EntityKeys>
       <EntitySetName>kteam_stands</EntitySetName>
       <IsDuplicateCheckSupported>1</IsDuplicateCheckSupported>
       <IsBusinessProcessEnabled>0</IsBusinessProcessEnabled>

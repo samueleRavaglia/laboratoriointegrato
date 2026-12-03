@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Connector xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <connectorid>813c8f52-22fb-45bc-9eab-e401c9d39973</connectorid>
+  <description>Endpoint dei servizi per Power Automate e per l'app di scansione (F-19). Generato da api/openapi.yaml con scripts/genera-connettore.sh: non modificare a mano.</description>
+  <displayname>ARCADE API</displayname>
+  <iconbrandcolor>#007ee5</iconbrandcolor>
+  <name>kteam_arcade-20api</name>
+  <connectortype>1</connectortype>
+  <openapidefinition>/Connector/kteam_arcade-20api_openapidefinition.json</openapidefinition>
+  <connectionparameters>/Connector/kteam_arcade-20api_connectionparameters.json</connectionparameters>
+  <policytemplateinstances>/Connector/kteam_arcade-20api_policytemplateinstances.json</policytemplateinstances>
+  <iconblob>/Connector/kteam_arcade-20api_iconblob.Png</iconblob>
+</Connector>
