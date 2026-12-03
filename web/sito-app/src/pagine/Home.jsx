@@ -68,9 +68,8 @@ export default function Home() {
   return (
     <>
       <section className="eroe">
-        <div className="bagliore b1" aria-hidden="true" />
-        <div className="bagliore b2" aria-hidden="true" />
-        <div className="pavimento" aria-hidden="true"><div /></div>
+        {/* foto da torneo scurita dietro a titolo e joypad: è solo uno sfondo, quindi alt vuoto */}
+        <img className="eroe-foto" src="foto/esports.jpg" alt="" width="1600" height="1067" />
 
         <div className="contenitore eroe-contenuto">
           <div className="eroe-testo">

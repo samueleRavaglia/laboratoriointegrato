@@ -29,7 +29,9 @@
 @media (min-width: 960px) { .passi { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 1400px) { .passi { grid-template-columns: repeat(4, 1fr); } }
 .passi > * { display: grid; min-width: 0; }
-.pass-fuori { font-size: 14px; color: var(--tenue); }
+.pass-foto { width: 100%; height: 186px; object-fit: cover; border-radius: 14px; }
+.pass-riga.pass-riga-centro { justify-content: center; min-height: 52px; }
+.pass-richiedi { padding: 10px 34px; font-size: 16px; }
 .pass { --stacco: 138px; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .55)); transition: filter .3s; }
 .pass:hover, .pass.scelta { filter: drop-shadow(0 18px 26px color-mix(in srgb, var(--colore) 45%, transparent)); }
 /* le due tacche semicircolari, all'altezza della linea tratteggiata (la maschera taglia anche le ombre: per questo l'ombra è sul riquadro esterno) */
@@ -43,14 +45,9 @@
 .pass .riflesso-contenuto { min-height: 540px; gap: 12px; padding: 20px 20px 0; }
 .pass-sfondo { position: absolute; left: -6px; right: -6px; top: 31%; transform: rotate(-12deg); text-align: center; white-space: nowrap; font-family: var(--titoli); font-weight: 700; font-size: 76px; line-height: 1; letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--colore) 55%, transparent); text-shadow: none; opacity: .6; pointer-events: none; }
 .pass-testa { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.pass-distintivo, .pass-stato {
-  display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 10px;
-  background: linear-gradient(180deg, #3a3644, #27242f); border: 1px solid rgba(255, 255, 255, .08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 4px 10px -4px rgba(0, 0, 0, .7);
-  font-size: 12px; font-weight: 700; white-space: nowrap;
-}
-.pass-distintivo .disegno-joypad { width: 28px; }
-.pass-punto { width: 8px; height: 8px; border-radius: 50%; background: var(--colore); box-shadow: 0 0 10px var(--colore); }
+.pass-marchio { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 6px; border-bottom: 3px solid var(--colore); font-family: var(--titoli); font-size: 15px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
+.pass-marchio .disegno-joypad { width: 40px; }
+.pass-durata { font-size: 13px; font-weight: 700; color: var(--colore); white-space: nowrap; }
 .pass-centro { position: relative; flex: 1; display: grid; place-items: center; padding-block: 8px; }
 .pass-centro > .disegno-joypad { width: min(100%, 150px); filter: drop-shadow(0 18px 28px color-mix(in srgb, var(--colore) 45%, transparent)); transition: transform .3s; }
 .pass:hover .pass-centro > .disegno-joypad { transform: scale(1.1) rotate(-6deg); }
@@ -67,14 +64,8 @@
 .pass-barre i:nth-child(3n) { background: var(--colore); }
 .pass-etichetta { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: rgba(244, 244, 245, .6); }
 .pass-valore { display: block; font-family: var(--titoli); font-weight: 700; font-size: 32px; line-height: 1.15; white-space: nowrap; }
-.pass-codice { display: block; font-family: ui-monospace, Consolas, monospace; font-size: 17px; font-weight: 700; }
 .pass.scelta .riflesso-bordo { border: 2px solid var(--colore); }
 .pass.scelta .riflesso-corpo { box-shadow: 0 20px 48px -18px color-mix(in srgb, var(--colore) 75%, #000); }
-
-.pass-qr { background: #fff; border-radius: 16px; padding: 10px; width: min(100%, 220px); text-shadow: none; }
-.pass-qr .qr { display: block; width: 100%; height: auto; }
-.pass-demo { font-family: var(--pixel); font-size: 11px; text-transform: uppercase; color: #ffb4aa; text-align: center; }
-.pass-emesso { animation: gira-biglietto .8s cubic-bezier(.2, 1.1, .35, 1) backwards; }
 
 .pass .quantita { gap: 8px; }
 .pass .quantita button { width: 40px; height: 40px; font-size: 21px; }
@@ -85,13 +76,5 @@
 
 @media print {
   .riflesso-tela, .riflesso-bordo { display: none; }
-  .riflesso-corpo { background: #fff; border: 1px solid #000; box-shadow: none; transform: none; }
-  .pass, .pass * { color: #000 !important; text-shadow: none !important; }
-  .pass { filter: none; }
-  .pass .riflesso-corpo { -webkit-mask: none; mask: none; }
-  .pass-barre, .pass-sfondo { display: none; }
-  .pass-piede { background: none; border-top-color: #000; }
-  .pass-distintivo, .pass-stato { background: none; box-shadow: none; border-color: #000; }
-  .pass .riflesso-contenuto { min-height: 0; }
-  .pass-emesso { animation: none; break-inside: avoid; }
+  .riflesso-corpo { background: #fff; color: #000; border: 1px solid #000; box-shadow: none; transform: none; }
 }

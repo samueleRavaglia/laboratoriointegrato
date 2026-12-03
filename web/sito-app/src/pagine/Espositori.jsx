@@ -1,35 +1,100 @@
-// Modulo di contatto dimostrativo: non invia e non salva nulla, mostra solo un riepilogo.
-// Per farlo arrivare davvero ai commerciali va collegato al back-office (Power Platform, BAD).
-import { useEffect, useRef, useState } from "react";
+// La vetrina per le aziende. Il modulo di richiesta sta nella pagina Contatti;
+// i dati veri del proprio stand stanno nell'area espositori (web/exhibitor-portal), con accesso.
 import Rivela from "../componenti/Rivela.jsx";
 import Scheda from "../componenti/Scheda.jsx";
+import { useContatore, useVisibile } from "../effetti.js";
+
+// 2025: dati del database (docs/weekly-status). 130 stand per il 2026: dal brief della fiera.
+const NUMERI = [
+  { valore: 110, testo: "espositori nel 2025" },
+  { valore: 54599, testo: "presenze nel 2025" },
+  { valore: 130, testo: "stand nel 2026" }
+];
 
 // Quello che l'area espositori fa davvero (web/exhibitor-portal).
 const VANTAGGI = [
   { titolo: "Visite allo stand", testo: "Le vedi ora per ora nell'area espositori.", colore: "var(--ciano)" },
   { titolo: "Confronto anonimo", testo: "Le tue visite accanto alla media del padiglione, senza nomi degli altri.", colore: "var(--arancio)" },
-  { titolo: "Contatti con consenso", testo: "Scarichi solo i contatti di adulti che hanno dato il consenso.", colore: "var(--viola)" }
+  { titolo: "Contatti con consenso", testo: "Si usano solo i contatti di adulti che hanno dato il consenso.", colore: "var(--viola)" }
 ];
 
+// Le posizioni degli stand dei dati del progetto. "chiusi" = lati con la parete (sopra, destra, sotto, sinistra).
+const STAND = [
+  { nome: "Linea", testo: "Un lato aperto sul corridoio.", chiusi: ["sopra", "destra", "sinistra"] },
+  { nome: "Angolo", testo: "Due lati aperti, all'incrocio.", chiusi: ["sopra", "sinistra"] },
+  { nome: "Penisola", testo: "Tre lati aperti.", chiusi: ["sopra"] },
+  { nome: "Isola", testo: "Quattro lati aperti: si entra da ovunque.", chiusi: [] }
+];
+
+const TAPPE = [
+  { titolo: "Richiesta", testo: "Ci dici chi sei e che spazio ti serve." },
+  { titolo: "Preventivo", testo: "L'ufficio commerciale ti propone stand e prezzo." },
+  { titolo: "Contratto", testo: "Firma, acconto e saldo." },
+  { titolo: "In fiera", testo: "Le visite al tuo stand vengono registrate." },
+  { titolo: "Dopo", testo: "Guardi i risultati e valuti il rinnovo." }
+];
+
+const LATI = { sopra: "M10 10H90", destra: "M90 10V90", sotto: "M10 90H90", sinistra: "M10 10V90" };
+
+/** Pianta vista dall'alto: linea piena = parete, tratteggio = lato aperto al pubblico. */
+function Pianta({ chiusi }) {
+  return (
+    <svg className="pianta" viewBox="0 0 100 100" aria-hidden="true">
+      <rect x="10" y="10" width="80" height="80" className="pianta-area" />
+      {Object.entries(LATI).map(([lato, d]) => (
+        <path key={lato} d={d} className={chiusi.includes(lato) ? "pianta-parete" : "pianta-aperto"} />
+      ))}
+    </svg>
+  );
+}
+
+function Numero({ valore, testo }) {
+  const [ref, visibile] = useVisibile(0.5);
+  const mostrato = useContatore(valore, visibile);
+  const scritto = (n) => n.toLocaleString("it-IT", { useGrouping: "always" });
+  return (
+    <div ref={ref}>
+      <span className="numero" aria-label={scritto(valore)}>{scritto(mostrato)}</span>
+      <p>{testo}</p>
+    </div>
+  );
+}
+
+function Azioni() {
+  return (
+    <div className="azioni">
+      <a className="bottone" href="#/contatti?per=stand">Richiedi uno stand</a>
+      <a className="bottone vuoto" href="../exhibitor-portal/">Entra nell'area espositori</a>
+    </div>
+  );
+}
+
 export default function Espositori() {
-  const [richiesta, setRichiesta] = useState(null);
-  const esito = useRef(null);
-
-  useEffect(() => { if (richiesta) esito.current?.focus(); }, [richiesta]);
-
-  function invia(evento) {
-    evento.preventDefault();
-    const dati = new FormData(evento.currentTarget);
-    setRichiesta({ referente: dati.get("referente").trim(), azienda: dati.get("azienda").trim(), padiglione: dati.get("padiglione") });
-  }
-
   return (
     <>
-      <section className="sezione">
-        <div className="contenitore">
+      <section className="esp-eroe">
+        <img src="foto/espositori.jpg" alt="Visitatori a uno stand di videogiochi" width="1600" height="1067" />
+        <div className="contenitore esp-eroe-testo">
           <p className="occhiello">Per le aziende</p>
-          <h1>Porta il tuo stand</h1>
-          <p className="sotto">Nel 2025 hanno partecipato 110 espositori e la fiera ha contato 54.599 presenze.</p>
+          <h1>Porta il tuo stand ad ARCADE Milano</h1>
+          <p className="sotto">Tre giorni, tre padiglioni e un pubblico che viene per provare, giocare e scoprire.</p>
+          <Azioni />
+        </div>
+        <p className="credito contenitore">
+          Foto di repertorio · Aaron Douglas / <a href="https://unsplash.com/photos/people-browsing-merchandise-at-an-indoor-convention-or-market-stall-ppIDJ8D_DRk" target="_blank" rel="noreferrer">Unsplash</a>
+        </p>
+      </section>
+
+      <section className="esp-numeri" aria-label="La fiera in numeri">
+        <div className="contenitore">
+          {NUMERI.map((n) => <Numero key={n.testo} {...n} />)}
+        </div>
+      </section>
+
+      <section className="sezione" aria-labelledby="t-vantaggi">
+        <div className="contenitore">
+          <p className="occhiello">Perché esserci</p>
+          <h2 id="t-vantaggi">Cosa ottieni</h2>
           <div className="griglia">
             {VANTAGGI.map((v, i) => (
               <Rivela key={v.titolo} ritardo={i * 140}>
@@ -37,45 +102,38 @@ export default function Espositori() {
               </Rivela>
             ))}
           </div>
-          <div className="azioni"><a className="bottone vuoto" href="../exhibitor-portal/">Hai già uno stand? Entra nell'area espositori</a></div>
         </div>
       </section>
 
-      <section className="sezione" aria-labelledby="t-contatto">
+      <section className="sezione" aria-labelledby="t-stand">
         <div className="contenitore">
-          <p className="occhiello">Contatto</p>
-          <h2 id="t-contatto">Chiedi informazioni</h2>
-          <p className="avviso">Modulo dimostrativo: la richiesta non viene inviata né salvata.</p>
+          <p className="occhiello">Gli spazi</p>
+          <h2 id="t-stand">Quattro tipi di stand</h2>
+          <p className="sotto">Linea piena: parete. Linea tratteggiata: lato aperto al pubblico.</p>
+          <div className="stand-tipi">
+            {STAND.map((s, i) => (
+              <Rivela key={s.nome} ritardo={i * 100}>
+                <article className="stand-tipo">
+                  <Pianta chiusi={s.chiusi} />
+                  <h3>{s.nome}</h3>
+                  <p>{s.testo}</p>
+                </article>
+              </Rivela>
+            ))}
+          </div>
+        </div>
+      </section>
 
-          {richiesta ? (
-            <div className="mail esito">
-              <p className="etichetta">Richiesta compilata</p>
-              <p ref={esito} tabIndex={-1}>
-                Grazie {richiesta.referente}. La richiesta per {richiesta.azienda} ({richiesta.padiglione}) è compilata.
-                Essendo una dimostrazione non è stata inviata a nessuno.
-              </p>
-            </div>
-          ) : (
-            <form className="pila modulo" onSubmit={invia}>
-              <div className="campi">
-                <div className="campo"><label htmlFor="azienda">Azienda</label><input id="azienda" name="azienda" required maxLength={100} autoComplete="organization" /></div>
-                <div className="campo"><label htmlFor="referente">Nome e cognome</label><input id="referente" name="referente" required maxLength={80} autoComplete="name" /></div>
-                <div className="campo"><label htmlFor="email">Email di lavoro</label><input id="email" name="email" type="email" required maxLength={120} autoComplete="email" /></div>
-                <div className="campo">
-                  <label htmlFor="padiglione">Padiglione che ti interessa</label>
-                  <select id="padiglione" name="padiglione">
-                    <option>Non so ancora</option>
-                    <option>P1 · Console &amp; PC</option>
-                    <option>P2 · Esports &amp; Community</option>
-                    <option>P3 · Indie, Retro &amp; Cosplay</option>
-                  </select>
-                </div>
-                <div className="campo largo"><label htmlFor="messaggio">Messaggio</label><textarea id="messaggio" name="messaggio" rows={4} maxLength={600} /></div>
-              </div>
-              <label className="spunta"><input type="checkbox" required /> Ho capito che è una dimostrazione.</label>
-              <div><button type="submit" className="bottone">Invia richiesta (simulato)</button></div>
-            </form>
-          )}
+      <section className="sezione" aria-labelledby="t-tappe">
+        <div className="contenitore">
+          <p className="occhiello">Come funziona</p>
+          <h2 id="t-tappe">Dalla richiesta al rinnovo</h2>
+          <ol className="tappe">
+            {TAPPE.map((t) => (
+              <li key={t.titolo}><h3>{t.titolo}</h3><p>{t.testo}</p></li>
+            ))}
+          </ol>
+          <Azioni />
         </div>
       </section>
     </>

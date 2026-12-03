@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="214 284 648 400" role="img" aria-label="Joypad ARCADE Milano">
+<svg xmlns="http://www.w3.org/2000/svg" width="648" height="400" viewBox="214 284 648 400" role="img" aria-label="Joypad ARCADE Milano">
   <path d="M352 338 L650 297 C735 285 797 330 822 420 L846 515 C860 574 829 605 788 605 C776 605 766 602 756 597 L671 557 L403 594 L332 655 C318 668 303 674 288 674 C251 674 227 646 226 605 L224 520 C222 420 268 350 352 338 Z"
         fill="#1b1f2c" stroke="#fe7a45" stroke-width="10" stroke-linejoin="round"/>
   <g fill="#4fd0e6" transform="rotate(-8 350 492)">
