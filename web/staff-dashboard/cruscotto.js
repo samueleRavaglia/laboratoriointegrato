@@ -219,12 +219,37 @@
     elemento.append(b, ` ${quando} ${edizione - 1}`);
   }
 
+  // Fuori dai giorni di fiera, senza ingressi, non c'e' niente da misurare: trattini e un messaggio al posto
+  // degli zeri, che sullo schermo sembrerebbero un guasto.
+  function disegnaFuoriFiera() {
+    $("presenza-circa").hidden = true;
+    for (const id of ["presenza-valore", "ingressi-valore", "antipassback", "codici-sconosciuti"]) $(id).textContent = "—";
+    $("presenza-confronto").textContent = "non è un giorno di fiera";
+    $("ingressi-confronto").textContent = "non è un giorno di fiera";
+    $("sicurezza-ora").textContent = "";
+
+    const scheda = document.createElement("div");
+    scheda.className = "pannello fuori";
+    const titolo = document.createElement("strong");
+    titolo.textContent = "I numeri compaiono nei giorni di fiera";
+    const testo = document.createElement("span");
+    testo.textContent = "Il cruscotto è collegato e si aggiorna da solo con il primo ingresso ai varchi.";
+    scheda.append(titolo, testo);
+    $("padiglioni").replaceChildren(scheda);
+  }
+
   function disegnaRiepilogo(r) {
     const oraDati = r.aggiornato_il ? Formato.oraNumero(r.aggiornato_il) : CHIUSURA;
     $("titolo-edizione").textContent = `ARCADE Milano ${r.edizione}`;
     $("titolo-giorno").textContent = r.giorno_fiera
       ? `· ${Formato.maiuscola(Formato.giorno(r.data))} · giorno ${r.giorno_fiera} di ${GIORNI_FIERA}`
       : `· ${Formato.maiuscola(Formato.giorno(r.data))} · fuori dai giorni di fiera`;
+
+    if (!r.giorno_fiera && !(r.ingressi_oggi && r.ingressi_oggi.valore)) {
+      disegnaFuoriFiera();
+      return;
+    }
+    $("presenza-circa").hidden = false;
 
     const p = r.presenza_stimata || {};
     const ore = p.permanenza_minuti ? p.permanenza_minuti / 60 : null;
@@ -250,6 +275,7 @@
     const modello = $("modello-padiglione");
     const schede = padiglioni.map((pad) => {
       const scheda = modello.content.firstElementChild.cloneNode(true);
+      scheda.dataset.pad = pad.codice;
       scheda.querySelector(".nome").textContent = `${pad.codice} · ${pad.nome}`;
       scheda.querySelector(".presenza").textContent = `~${Formato.centinaia(pad.presenza_stimata)}`;
       scheda.querySelector(".ingressi-etichetta").textContent = `ingressi da ${pad.codice} oggi`;
@@ -260,6 +286,7 @@
       const stato = scheda.querySelector(".varchi-stato");
       stato.textContent = fermi.length ? `● ${fermi.map((v) => v.codice).join(", ")} ferm${fermi.length > 1 ? "i" : "o"}` : "● varchi ok";
       stato.classList.toggle("fermo", fermi.length > 0);
+      scheda.classList.toggle("con-fermo", fermi.length > 0);
 
       // "ultima ora · Nord 3.070 · Sud 2.450": il nome del varco senza il padiglione, che e' gia' nel titolo
       const riga = scheda.querySelector(".varchi-pad");
@@ -287,33 +314,52 @@
     const ns = "http://www.w3.org/2000/svg";
     const ore = (o.ore || []).filter((h) => h.oggi !== null || h.anno_prima !== null);
     svg.replaceChildren();
-    if (!ore.length) return;
 
-    const W = 1300, H = 220, basso = 180, alto = 8;
-    const massimo = Math.max(1, ...ore.flatMap((h) => [h.oggi || 0, h.anno_prima || 0]));
-    const y = (v) => basso - (v / massimo) * (basso - alto);
-    const passo = W / ore.length, larga = Math.min(60, passo * 0.34);
-    const el = (nome, attr) => {
+    // il disegno usa le misure vere del riquadro, cosi' testi e angoli non si deformano
+    const W = svg.clientWidth || 1200, H = svg.clientHeight || 220;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const el = (nome, attr, testo) => {
       const e = document.createElementNS(ns, nome);
       for (const k in attr) e.setAttribute(k, attr[k]);
+      if (testo !== undefined) e.textContent = testo;
       svg.appendChild(e);
       return e;
     };
+    const massimo = Math.max(0, ...ore.flatMap((h) => [h.oggi || 0, h.anno_prima || 0]));
+    if (!massimo) {
+      el("text", { x: W / 2, y: H / 2, fill: "#b6bccb", "font-size": 30, "text-anchor": "middle" }, "Nessun ingresso da mostrare");
+      return;
+    }
 
-    for (let i = 1; i <= 3; i += 1) el("line", { x1: 0, x2: W, y1: y((massimo * i) / 3), y2: y((massimo * i) / 3), stroke: "#3a3d45", "stroke-width": 2 });
+    const basso = H - 38, alto = 34;
+    const y = (v) => basso - (v / massimo) * (basso - alto);
+    const passo = W / ore.length, larga = Math.min(52, passo * 0.34);
+    // barra con la cima arrotondata e la base piatta sull'asse
+    const barra = (x, v, attr) => {
+      const cima = y(v), r = Math.min(6, basso - cima);
+      el("path", { d: `M${x},${basso} V${cima + r} Q${x},${cima} ${x + r},${cima} H${x + larga - r} ` +
+                      `Q${x + larga},${cima} ${x + larga},${cima + r} V${basso} Z`, ...attr });
+    };
+
+    for (let i = 1; i <= 3; i += 1) el("line", { x1: 0, x2: W, y1: y((massimo * i) / 3), y2: y((massimo * i) / 3), stroke: "#2c3444", "stroke-width": 2 });
+    el("line", { x1: 0, x2: W, y1: basso, y2: basso, stroke: "#6b758c", "stroke-width": 2 });
+    const piuAlta = Math.max(0, ...ore.map((h) => h.oggi || 0));
     ore.forEach((h, i) => {
       const centro = i * passo + passo / 2;
-      if (h.anno_prima !== null) {
-        el("rect", { x: centro - larga - 3, y: y(h.anno_prima), width: larga, height: basso - y(h.anno_prima), rx: 4, fill: "#6b6f7a" });
-      }
+      if (h.anno_prima !== null) barra(centro - larga - 1, h.anno_prima, { fill: "#6b758c" });
       if (h.oggi !== null) {
         const incompleta = h.completa === false;
-        el("rect", { x: centro + 3, y: y(h.oggi), width: larga, height: Math.max(0, basso - y(h.oggi)), rx: 4,
-                     fill: incompleta ? "transparent" : "#f2f2f0", stroke: incompleta ? "#f2f2f0" : "none",
-                     "stroke-width": incompleta ? 4 : 0, "stroke-dasharray": incompleta ? "12 8" : "" });
+        barra(centro + 1, h.oggi, incompleta
+          ? { fill: "rgba(79,208,230,.14)", stroke: "#4fd0e6", "stroke-width": 3, "stroke-dasharray": "10 6" }
+          : { fill: "#4fd0e6" });
+        // un solo numero scritto: l'ora di oggi con piu' ingressi
+        if (piuAlta && h.oggi === piuAlta) {
+          // sopra la piu' alta delle due barre, per non finire sopra quella dell'anno prima
+          el("text", { x: centro, y: y(Math.max(h.oggi, h.anno_prima || 0)) - 10, fill: "#f2f0ea", "font-size": 28,
+                       "font-weight": 700, "text-anchor": "middle" }, Formato.numero(h.oggi));
+        }
       }
-      const t = el("text", { x: centro, y: 212, fill: "#a9acb5", "font-size": 28, "text-anchor": "middle" });
-      t.textContent = h.ora;
+      el("text", { x: centro, y: H - 6, fill: "#b6bccb", "font-size": 26, "text-anchor": "middle" }, h.ora);
     });
   }
 
