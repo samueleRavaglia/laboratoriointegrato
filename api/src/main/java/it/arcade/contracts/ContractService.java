@@ -65,6 +65,12 @@ public class ContractService {
         }
     }
 
+    /** GET /contratti/{codice}: lo stesso contratto che POST /contratti restituisce dopo la scrittura. */
+    public ContractView find(String contractCode) {
+        return repository.find(contractCode)
+                .orElseThrow(() -> Problems.notFound("Il contratto " + contractCode + " non esiste."));
+    }
+
     private Result registerInTransaction(ContractRequest request) {
         repository.lockContractCode(request.code());
         Optional<ContractView> existing = repository.find(request.code());

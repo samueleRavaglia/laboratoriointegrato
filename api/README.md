@@ -47,6 +47,14 @@ Power Automate registra un contratto firmato con la chiave `SERVIZIO_POWER_AUTOM
 - `contracts/ContractService` scrive espositore nuovo, contratto e righe in una sola transazione. Se due chiamate arrivano insieme, la chiave primaria e il vincolo `UNIQUE (edizione, codice_stand)` fermano la seconda, che si ripete una volta e risponde 200 o 409.
 - Un espositore già in archivio non viene modificato dal contratto: l'anagrafica la gestisce il back-office.
 
+## GET /contratti/{codice} e GET /espositori/{codice} (COM-08)
+
+Letture per il flusso di Power Automate (chiave `SERVIZIO_POWER_AUTOMATE`) e per lo staff: le altre chiavi e gli espositori ricevono 403.
+
+- `GET /contratti/{codice}` restituisce il contratto come lo restituisce `POST /contratti`: testata, righe in ordine di numero e `origine` (`storico` per i contratti caricati dai file, `power_apps` per quelli arrivati dal flusso). Serve al flusso per controllare che un invio sia arrivato.
+- `GET /espositori/{codice}` restituisce solo l'anagrafica dell'azienda: codice, ragione sociale, partita IVA, settore, città. Referente ed email non escono mai: l'utenza dell'API non può nemmeno leggerli.
+- Un codice che non esiste risponde **404** (`Il contratto C2026-9999 non esiste.`), non più con l'esempio del contratto.
+
 ## Area espositori: letture solo dall'`ExhibitorScope` (POR-08)
 
 Gli endpoint `/portale` (POR-07) devono leggere i dati **solo** dentro `access/ExhibitorScope` e solo dalle funzioni `portale.*`, mai dalle viste `mart`:

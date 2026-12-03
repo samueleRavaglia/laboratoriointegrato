@@ -6,6 +6,8 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -14,8 +16,10 @@ import org.springframework.web.bind.annotation.RestController;
  * POST /contratti (COM-06): Power Automate lo chiama quando un contratto diventa Firmato in Dataverse.
  * Può farlo solo chi ha la chiave SERVIZIO_POWER_AUTOMATE (SecurityConfig).
  *
+ * <p>GET /contratti/{codice} (COM-08): il flusso controlla che un invio sia arrivato, lo staff legge un contratto.
+ * Possono farlo la chiave SERVIZIO_POWER_AUTOMATE e lo staff (SecurityConfig).
+ *
  * <p>Il controller traduce soltanto: le regole stanno in ContractValidator e ContractService.
- * GET /contratti/{codice} risponde ancora con l'esempio del contratto (ExampleController).
  */
 @RestController
 public class ContractController {
@@ -34,5 +38,11 @@ public class ContractController {
         }
         URI location = URI.create(http.getContextPath() + "/contratti/" + result.contract().code());
         return ResponseEntity.created(location).body(result.contract());
+    }
+
+    /** Il contratto come è salvato in core, con le righe; 404 se il codice non esiste. */
+    @GetMapping("/contratti/{codice}")
+    public ContractView get(@PathVariable("codice") String code) {
+        return service.find(code);
     }
 }

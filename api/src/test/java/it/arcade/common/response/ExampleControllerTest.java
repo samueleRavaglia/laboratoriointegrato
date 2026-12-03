@@ -46,7 +46,7 @@ class ExampleControllerTest {
     private static final Set<String> REAL_CONTROLLERS = Set.of("login", "getCurrentUser", "createContract", "registerGateReadings", "upsertPayment",
             "getDashboardSummary", "getHourlyEntries", "getTopStands",
             "getMyStand", "getMyVisits", "getPavilionComparison", "getMyContactsSummary",
-            "exportMyContacts", "streamDashboard", "registerStandScan");
+            "exportMyContacts", "streamDashboard", "registerStandScan", "getContract", "getExhibitor");
 
     @Autowired
     private MockMvc mvc;
@@ -87,11 +87,11 @@ class ExampleControllerTest {
 
     @Test
     void preferHeaderReturnsADocumentedErrorExample() throws Exception {
-        // Un endpoint ancora servito dallo scheletro (POST /stand/{codice}/scansioni è vero da POR-03)
-        mvc.perform(as(Role.SERVIZIO_POWER_AUTOMATE, call("GET", "/contratti/C2026-0075").header("Prefer", "code=404")))
-                .andExpect(status().isNotFound())
+        // Un endpoint ancora servito dallo scheletro (GET /contratti/{codice} è vero da COM-08)
+        mvc.perform(as(Role.STAFF, call("GET", "/qualita/anomalie").header("Prefer", "code=403")))
+                .andExpect(status().isForbidden())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.status").value(404));
+                .andExpect(jsonPath("$.status").value(403));
     }
 
     @Test
