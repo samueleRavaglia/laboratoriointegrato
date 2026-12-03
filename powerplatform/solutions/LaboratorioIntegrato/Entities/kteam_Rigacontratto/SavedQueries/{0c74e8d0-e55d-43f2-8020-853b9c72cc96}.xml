@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>0</isdefault>
+    <savedqueryid>{0c74e8d0-e55d-43f2-8020-853b9c72cc96}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="kteam_descrizione" select="1" icon="1" preview="1">
+        <row name="result" id="kteam_rigacontrattoid">
+          <cell name="kteam_descrizione" width="300" />
+          <cell name="createdon" width="125" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="kteam_rigacontratto">
+          <attribute name="kteam_rigacontrattoid" />
+          <attribute name="kteam_descrizione" />
+          <attribute name="createdon" />
+          <order attribute="kteam_descrizione" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="1" />
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Righe contratto inattivi/e" languagecode="1040" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

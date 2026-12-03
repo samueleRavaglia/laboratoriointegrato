@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ScannerIngressi_Display_Key" xml:space="preserve"><value>ScannerIngressi</value></data>
+  <data name="ScannerIngressi_Desc_Key" xml:space="preserve"><value>Scanner QR con inserimento codice ed esito animato</value></data>
+  <data name="ScannedValue_Display_Key" xml:space="preserve"><value>Valore letto</value></data>
+  <data name="ScannedValue_Desc_Key" xml:space="preserve"><value>Testo del QR, oppure il codice digitato</value></data>
+  <data name="ScanId_Display_Key" xml:space="preserve"><value>Id lettura</value></data>
+  <data name="ScanId_Desc_Key" xml:space="preserve"><value>Aumenta a ogni lettura: usalo in OnChange</value></data>
+  <data name="Source_Display_Key" xml:space="preserve"><value>Origine</value></data>
+  <data name="Source_Desc_Key" xml:space="preserve"><value>qr se letto dalla fotocamera, code se digitato</value></data>
+  <data name="ErrorCode_Display_Key" xml:space="preserve"><value>Codice errore</value></data>
+  <data name="ErrorCode_Desc_Key" xml:space="preserve"><value>PERMISSION_DENIED, NO_CAMERA, NO_CAMERA_API, CAMERA_ERROR, NO_RESPONSE</value></data>
+  <data name="Active_Display_Key" xml:space="preserve"><value>Attivo</value></data>
+  <data name="Active_Desc_Key" xml:space="preserve"><value>Accende (true) o spegne (false) la fotocamera</value></data>
+  <data name="ShowModeSwitch_Display_Key" xml:space="preserve"><value>Mostra toggle</value></data>
+  <data name="ShowModeSwitch_Desc_Key" xml:space="preserve"><value>Mostra la barra Scansiona / Inserisci codice</value></data>
+  <data name="ResultState_Display_Key" xml:space="preserve"><value>Esito</value></data>
+  <data name="ResultState_Desc_Key" xml:space="preserve"><value>ok, duplicate o invalid (vuoto = nessun esito)</value></data>
+  <data name="ResultForScan_Display_Key" xml:space="preserve"><value>Esito per la lettura n.</value></data>
+  <data name="ResultForScan_Desc_Key" xml:space="preserve"><value>ScanId a cui si riferisce l'esito</value></data>
+  <data name="ResultTitle_Display_Key" xml:space="preserve"><value>Titolo esito</value></data>
+  <data name="ResultTitle_Desc_Key" xml:space="preserve"><value>Titolo mostrato sulla schermata colorata</value></data>
+  <data name="ResultName_Display_Key" xml:space="preserve"><value>Nome esito</value></data>
+  <data name="ResultName_Desc_Key" xml:space="preserve"><value>Nome del visitatore sotto il titolo</value></data>
+  <data name="ResultRows_Display_Key" xml:space="preserve"><value>Righe scheda</value></data>
+  <data name="ResultRows_Desc_Key" xml:space="preserve"><value>Etichetta=Valore separati da |, es. Biglietto=ARC-0001|Tipo=Vip</value></data>
+  <data name="ResultNote_Display_Key" xml:space="preserve"><value>Nota esito</value></data>
+  <data name="ResultNote_Desc_Key" xml:space="preserve"><value>Frase sotto la scheda</value></data>
+  <data name="ResultDurationMs_Display_Key" xml:space="preserve"><value>Durata esito (ms)</value></data>
+  <data name="ResultDurationMs_Desc_Key" xml:space="preserve"><value>Quanto resta visibile la schermata colorata (minimo 1600)</value></data>
+  <data name="HintText_Display_Key" xml:space="preserve"><value>Testo guida</value></data>
+  <data name="HintText_Desc_Key" xml:space="preserve"><value>Testo sotto il mirino</value></data>
+  <data name="PendingText_Display_Key" xml:space="preserve"><value>Testo attesa</value></data>
+  <data name="PendingText_Desc_Key" xml:space="preserve"><value>Testo mostrato mentre l'app verifica</value></data>
+  <data name="ScanTabText_Display_Key" xml:space="preserve"><value>Testo tab scansione</value></data>
+  <data name="ScanTabText_Desc_Key" xml:space="preserve"><value>Etichetta della prima metà del toggle</value></data>
+  <data name="CodeTabText_Display_Key" xml:space="preserve"><value>Testo tab codice</value></data>
+  <data name="CodeTabText_Desc_Key" xml:space="preserve"><value>Etichetta della seconda metà del toggle</value></data>
+  <data name="CodeLabel_Display_Key" xml:space="preserve"><value>Etichetta campo</value></data>
+  <data name="CodeLabel_Desc_Key" xml:space="preserve"><value>Etichetta sopra il campo del codice</value></data>
+  <data name="CodePlaceholder_Display_Key" xml:space="preserve"><value>Esempio codice</value></data>
+  <data name="CodePlaceholder_Desc_Key" xml:space="preserve"><value>Testo d'esempio nel campo</value></data>
+  <data name="CodeHelpText_Display_Key" xml:space="preserve"><value>Aiuto campo</value></data>
+  <data name="CodeHelpText_Desc_Key" xml:space="preserve"><value>Riga sotto il campo</value></data>
+  <data name="CodePattern_Display_Key" xml:space="preserve"><value>Formato codice</value></data>
+  <data name="CodePattern_Desc_Key" xml:space="preserve"><value>Espressione regolare: il bottone si attiva solo se il codice la rispetta</value></data>
+  <data name="ShellColor_Display_Key" xml:space="preserve"><value>Colore sfondo</value></data>
+  <data name="ShellColor_Desc_Key" xml:space="preserve"><value>Hex, es. KHex.Shell</value></data>
+  <data name="Shell2Color_Display_Key" xml:space="preserve"><value>Colore superfici</value></data>
+  <data name="Shell2Color_Desc_Key" xml:space="preserve"><value>Hex, es. KHex.Shell2</value></data>
+  <data name="OnShellColor_Display_Key" xml:space="preserve"><value>Colore testo</value></data>
+  <data name="OnShellColor_Desc_Key" xml:space="preserve"><value>Hex, es. KHex.OnShell</value></data>
+  <data name="OnShellMutedColor_Display_Key" xml:space="preserve"><value>Colore testo secondario</value></data>
+  <data name="OnShellMutedColor_Desc_Key" xml:space="preserve"><value>Hex, es. KHex.OnShellMuted</value></data>
+  <data name="FrameColor_Display_Key" xml:space="preserve"><value>Colore accento</value></data>
+  <data name="FrameColor_Desc_Key" xml:space="preserve"><value>Mirino, linea, bottone. Hex, es. KHex.Spark</value></data>
+  <data name="OkColor_Display_Key" xml:space="preserve"><value>Colore ok</value></data>
+  <data name="OkColor_Desc_Key" xml:space="preserve"><value>Hex, es. KHex.Positive</value></data>
+  <data name="DuplicateColor_Display_Key" xml:space="preserve"><value>Colore già scansionato</value></data>
+  <data name="DuplicateColor_Desc_Key" xml:space="preserve"><value>Hex, es. KHex.Warning</value></data>
+  <data name="InvalidColor_Display_Key" xml:space="preserve"><value>Colore non valido</value></data>
+  <data name="InvalidColor_Desc_Key" xml:space="preserve"><value>Hex, es. KHex.Negative</value></data>
+  <data name="TextColor_Display_Key" xml:space="preserve"><value>Colore simbolo e testo esito</value></data>
+  <data name="TextColor_Desc_Key" xml:space="preserve"><value>Hex, es. KHex.Text</value></data>
+  <data name="CardColor_Display_Key" xml:space="preserve"><value>Colore scheda</value></data>
+  <data name="CardColor_Desc_Key" xml:space="preserve"><value>Hex, es. KHex.Card</value></data>
+  <data name="MutedTextColor_Display_Key" xml:space="preserve"><value>Colore etichette scheda</value></data>
+  <data name="MutedTextColor_Desc_Key" xml:space="preserve"><value>Hex, es. KHex.TextMuted</value></data>
+</root>

@@ -1,0 +1,103 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{9d9a5898-a51b-45e8-8bc5-327dc5e5d79e}</formid>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{9120eec2-c701-4179-a952-be1b58de7f4a}" IsUserDefined="1">
+          <labels>
+            <label description="Generale" languagecode="1040" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{4ee3e44a-f51d-4a30-99f2-7c0cf3b92aec}">
+                  <labels>
+                    <label description="Generale" languagecode="1040" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{e0c7dffb-1636-48a3-aaf8-6f527201b310}">
+                        <labels>
+                          <label description="Voce" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_voce" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="kteam_voce" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{797f30ad-bafb-420c-bcf6-54a4c8e0bb4d}">
+                        <labels>
+                          <label description="Proprietario" languagecode="1040" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{1ca577b1-feb5-4267-a4e1-282578bc2205}">
+                        <labels>
+                          <label description="Codice" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_codice" classid="{4273edbd-ac1d-40d3-9fb2-095c621b552d}" datafieldname="kteam_codice" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{38aefaec-db22-4ddd-8144-7dfabbbbe4cb}">
+                        <labels>
+                          <label description="Edizione" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_edizione" classid="{c6d124ca-7eda-4a60-aea9-7fb8d318b68f}" datafieldname="kteam_edizione" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{22cc83b0-8abe-42f3-9fb7-774ecb4ceb2c}">
+                        <labels>
+                          <label description="Unità" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_unita" classid="{3ef39988-22bb-4f0b-bbbe-64b5a3748aee}" datafieldname="kteam_unita" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{1afbf708-464d-4649-b5b2-ce72bd1bb12b}">
+                        <labels>
+                          <label description="Prezzo unitario" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_prezzounitario" classid="{c3efe0c3-0ec6-42be-8349-cbd9079dfd8e}" datafieldname="kteam_prezzounitario" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{8db3a6b8-db76-4196-8416-6061b1766d3b}">
+                        <labels>
+                          <label description="Disponibilità" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_disponibilita" classid="{c6d124ca-7eda-4a60-aea9-7fb8d318b68f}" datafieldname="kteam_disponibilita" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{cd7209b9-ad1c-4923-9f70-9c6da0e73618}">
+                        <labels>
+                          <label description="Note" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_note" classid="{e0dece4b-6fc8-4a8f-a065-082708572369}" datafieldname="kteam_note" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Informazioni" languagecode="1040" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Modulo per questa entità." languagecode="1040" />
+    </Descriptions>
+  </systemform>
+</forms>

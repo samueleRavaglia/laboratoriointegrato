@@ -1,0 +1,95 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{802c853c-9756-4cd1-9f01-30757c2bf070}</formid>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{780dfab5-5650-4a9e-b4b2-b8bef352a3f5}" IsUserDefined="1">
+          <labels>
+            <label description="Generale" languagecode="1040" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{d5b748d3-251b-462d-94ca-763ee56131e2}">
+                  <labels>
+                    <label description="Generale" languagecode="1040" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{85e53743-0936-45d9-ba06-03306ed8ece0}">
+                        <labels>
+                          <label description="Codice" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_codice" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="kteam_codice" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{71fbd6fe-3981-44c0-8ff4-762ef4e1e427}">
+                        <labels>
+                          <label description="Proprietario" languagecode="1040" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{db603bb0-fcaf-4aac-8c90-c0060b8aedd1}">
+                        <labels>
+                          <label description="Padiglione" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_padiglione" classid="{3ef39988-22bb-4f0b-bbbe-64b5a3748aee}" datafieldname="kteam_padiglione" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{efbbfaa8-39fa-4dc1-bc19-bb720b03f66b}">
+                        <labels>
+                          <label description="m²" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_m" classid="{0d2c745a-e5a8-4c8f-ba63-c6d3bb604660}" datafieldname="kteam_m" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{346b5ff4-abf7-4fd6-8029-92a89d4d0f57}">
+                        <labels>
+                          <label description="Posizione" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_posizione" classid="{3ef39988-22bb-4f0b-bbbe-64b5a3748aee}" datafieldname="kteam_posizione" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{d41607aa-b11e-4258-b063-00f5561a4628}">
+                        <labels>
+                          <label description="Attivo dal" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_attivodal" classid="{c6d124ca-7eda-4a60-aea9-7fb8d318b68f}" datafieldname="kteam_attivodal" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{c9611a72-2984-4565-922e-59d3954138bb}">
+                        <labels>
+                          <label description="Stato" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_stato" classid="{3ef39988-22bb-4f0b-bbbe-64b5a3748aee}" datafieldname="kteam_stato" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Informazioni" languagecode="1040" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Modulo per questa entità." languagecode="1040" />
+    </Descriptions>
+  </systemform>
+</forms>

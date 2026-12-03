@@ -1,0 +1,323 @@
+.ts-root {
+    --ts-shell: #2F2E2C;
+    --ts-shell2: #3A3936;
+    --ts-on-shell: #F3F1EC;
+    --ts-on-shell-muted: #B3AEA5;
+    --ts-frame: #FFBE9C;
+    --ts-ok: #BFE8CF;
+    --ts-dup: #F6D98B;
+    --ts-invalid: #F5A3A3;
+    --ts-text: #1F1E1C;
+    --ts-card: #F8F7F4;
+    --ts-muted: #5F676B;
+    --ts-hairline: rgba(243, 241, 236, 0.18);
+
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px 16px 24px;
+    background: var(--ts-shell);
+    color: var(--ts-on-shell);
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+.ts-root *, .ts-root *::before, .ts-root *::after { box-sizing: border-box; }
+
+/* ---------- Area centrale ---------- */
+.ts-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    border-radius: 16px;
+    overflow: hidden;
+}
+.ts-scan, .ts-code {
+    position: absolute;
+    inset: 0;
+    transition: opacity 200ms ease-out, transform 260ms cubic-bezier(.2, .8, .2, 1);
+}
+.ts-root.is-code .ts-scan { opacity: 0; transform: translateX(-24px); pointer-events: none; }
+.ts-root:not(.is-code) .ts-code { opacity: 0; transform: translateX(24px); pointer-events: none; }
+
+.ts-scan { background: #262523; }
+.ts-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.ts-canvas { display: none; }
+
+/* Mirino quadrato centrato, con scurimento intorno */
+.ts-frame {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    width: min(72%, 280px);
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+    border-radius: 20px;
+    box-shadow: 0 0 0 9999px rgba(15, 15, 16, 0.40);
+    pointer-events: none;
+}
+.ts-corner {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--ts-frame);
+}
+.ts-corner-tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 20px; }
+.ts-corner-tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 20px; }
+.ts-corner-bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 20px; }
+.ts-corner-br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 20px; }
+
+/* Linea che sale e scende, solo quando la fotocamera è attiva */
+.ts-line {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 0;
+    height: 24px;
+    display: none;
+    flex-direction: column;
+    justify-content: flex-end;
+    animation: ts-scan 2.6s cubic-bezier(.45, 0, .55, 1) infinite;
+}
+.ts-root.is-live .ts-line { display: flex; }
+.ts-line-trail {
+    height: 22px;
+    background: linear-gradient(to bottom, transparent, var(--ts-frame));
+    opacity: 0.22;
+}
+.ts-line-bar {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--ts-frame);
+}
+@keyframes ts-scan {
+    0%, 100% { top: 0; }
+    50% { top: calc(100% - 24px); }
+}
+
+.ts-hint {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 20px;
+    text-align: center;
+    font-size: 15px;
+    color: var(--ts-on-shell);
+    text-shadow: 0 1px 3px rgba(15, 15, 16, 0.6);
+    pointer-events: none;
+}
+
+.ts-error {
+    display: none;
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--ts-invalid);
+    color: var(--ts-text);
+    text-align: center;
+    font-size: 15px;
+}
+.ts-error.is-visible { display: block; }
+
+/* ---------- Inserisci codice ---------- */
+.ts-code {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+    padding: 0 4px;
+}
+.ts-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.ts-label, .ts-help {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ts-on-shell-muted);
+}
+.ts-input {
+    height: 56px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1px solid var(--ts-hairline);
+    background: var(--ts-shell2);
+    color: var(--ts-on-shell);
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: 20px;
+    letter-spacing: 1px;
+}
+.ts-input::placeholder { color: var(--ts-on-shell-muted); opacity: 0.7; }
+.ts-input:focus { outline: 2px solid var(--ts-frame); outline-offset: 2px; }
+.ts-cta {
+    height: 56px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--ts-frame);
+    color: var(--ts-text);
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+    transition: opacity 150ms ease-out;
+}
+.ts-cta:active { opacity: 0.85; }
+.ts-cta:disabled {
+    background: var(--ts-shell2);
+    color: var(--ts-on-shell-muted);
+    cursor: default;
+}
+
+/* ---------- Toggle ---------- */
+.ts-seg {
+    position: relative;
+    flex: 0 0 auto;
+    height: 64px;
+    padding: 6px;
+    border-radius: 20px;
+    background: var(--ts-shell2);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ts-seg-pill {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    width: calc(50% - 6px);
+    height: 52px;
+    border-radius: 14px;
+    background: #55524E;
+    transition: transform 260ms cubic-bezier(.2, .8, .2, 1);
+}
+.ts-root.is-code .ts-seg-pill { transform: translateX(100%); }
+.ts-seg-btn {
+    position: relative;
+    z-index: 1;
+    height: 52px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--ts-on-shell-muted);
+    cursor: pointer;
+    transition: color 200ms ease-out;
+}
+.ts-seg-btn[aria-selected="true"] { color: var(--ts-on-shell); }
+.ts-seg-btn:active { opacity: 0.8; }
+.ts-seg-btn:focus-visible { outline: 2px solid var(--ts-frame); outline-offset: -2px; }
+
+/* ---------- Schermata esito ---------- */
+.ts-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 32px 24px 24px;
+    text-align: center;
+    color: var(--ts-text);
+    cursor: pointer;
+    overflow-y: auto;
+}
+.ts-overlay.is-visible { display: flex; }
+.ts-overlay.is-ok { background: var(--ts-ok); }
+.ts-overlay.is-duplicate { background: var(--ts-dup); }
+.ts-overlay.is-invalid { background: var(--ts-invalid); }
+.ts-overlay.is-pending { background: var(--ts-shell); color: var(--ts-on-shell-muted); justify-content: center; }
+.ts-overlay.is-pending .ts-overlay-spacer { display: none; }
+
+.ts-mark-slot { width: 128px; height: 128px; flex: 0 0 auto; }
+.ts-overlay.is-pending .ts-mark-slot { display: none; }
+.ts-mark { width: 128px; height: 128px; overflow: visible; }
+.ts-mark * { transform-box: fill-box; transform-origin: center; }
+.ts-mark-disc { fill: var(--ts-text); animation: ts-pop 300ms cubic-bezier(.2, .8, .2, 1) both; }
+.ts-overlay.is-ok .ts-mark-hole { fill: var(--ts-ok); }
+.ts-overlay.is-duplicate .ts-mark-hole { fill: var(--ts-dup); }
+.ts-overlay.is-invalid .ts-mark-hole { fill: var(--ts-invalid); }
+.ts-mark-hole { animation: ts-hollow 260ms cubic-bezier(.4, 0, .2, 1) 300ms both; }
+.ts-mark-s1, .ts-mark-s2 {
+    fill: none;
+    stroke: var(--ts-text);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 72;
+}
+.ts-mark-s1 { animation: ts-draw 340ms cubic-bezier(.4, 0, .2, 1) 560ms both; }
+.ts-mark-s2 { animation: ts-draw 300ms cubic-bezier(.4, 0, .2, 1) 800ms both; }
+.ts-mark-ring { animation: ts-out 300ms ease-out 1100ms both; }
+.ts-mark-sym { animation: ts-grow 300ms cubic-bezier(.2, .8, .2, 1) 1100ms both; }
+
+@keyframes ts-pop { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes ts-hollow { from { transform: scale(0); } to { transform: scale(.88); } }
+@keyframes ts-draw { from { stroke-dashoffset: 72; } to { stroke-dashoffset: 0; } }
+@keyframes ts-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.12); } }
+@keyframes ts-grow { from { transform: scale(1); } to { transform: scale(1.3); } }
+
+.ts-overlay-text {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+.ts-overlay-text.ts-rise { animation: ts-rise 300ms ease-out 1100ms both; }
+@keyframes ts-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.ts-overlay-head { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ts-overlay-title { font-size: 26px; font-weight: 600; }
+.ts-overlay.is-pending .ts-overlay-title { font-size: 15px; font-weight: 400; }
+.ts-overlay-name { font-size: 18px; }
+.ts-card {
+    align-self: stretch;
+    padding: 4px 20px;
+    border-radius: 12px;
+    background: var(--ts-card);
+    border: 1px solid rgba(31, 30, 28, 0.09);
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+.ts-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 12px 0;
+}
+.ts-row + .ts-row { border-top: 1px solid rgba(31, 30, 28, 0.09); }
+.ts-row-k { font-size: 13px; color: var(--ts-muted); }
+.ts-row-v { font-size: 15px; color: var(--ts-text); text-align: right; }
+.ts-row-v.is-code { font-family: "Cascadia Mono", Consolas, "Courier New", monospace; }
+.ts-overlay-note { font-size: 14px; line-height: 1.5; max-width: 320px; }
+.ts-overlay-spacer { flex: 1 1 auto; }
+.ts-overlay-foot { font-size: 13px; color: #3F474B; min-height: 44px; display: flex; align-items: center; }
+.ts-overlay.is-pending .ts-overlay-foot { display: none; }
+
+/* Chi ha chiesto meno movimento vede subito lo stato finale */
+@media (prefers-reduced-motion: reduce) {
+    .ts-line { animation: none; top: calc(50% - 12px); }
+    .ts-scan, .ts-code, .ts-seg-pill { transition: none; }
+    .ts-mark *, .ts-overlay-text.ts-rise { animation: none !important; }
+    .ts-mark-ring { opacity: 0; }
+    .ts-mark-s1, .ts-mark-s2 { stroke-dashoffset: 0; }
+    .ts-mark-sym { transform: scale(1.3); }
+}

@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{004068f7-ade4-4f6d-b5c8-ce4931d004d0}</savedqueryid>
+    <layoutxml>
+      <grid name="kteam_biglietti_qrs" jump="kteam_codiceqr" select="1" icon="1" preview="1">
+        <row name="kteam_biglietti_qr" id="kteam_biglietti_qrid">
+          <cell name="kteam_codiceqr" width="300" />
+          <cell name="createdon" width="125" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>2</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="kteam_biglietti_qr">
+          <attribute name="kteam_biglietti_qrid" />
+          <attribute name="kteam_codiceqr" />
+          <attribute name="createdon" />
+          <order attribute="kteam_codiceqr" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Visualizzazione associata Biglietti_QR" languagecode="1040" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

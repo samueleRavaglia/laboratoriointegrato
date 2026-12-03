@@ -1,0 +1,56 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<optionset Name="kteam_fasciadeta" localizedName="Fascia d'età" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <OptionSetType>picklist</OptionSetType>
+  <IsGlobal>1</IsGlobal>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <ExternalTypeName></ExternalTypeName>
+  <displaynames>
+    <displayname description="Fascia d'età" languagecode="1040" />
+  </displaynames>
+  <Descriptions>
+    <Description description="" languagecode="1040" />
+  </Descriptions>
+  <options>
+    <option value="249200000" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="14-17" languagecode="1040" />
+      </labels>
+      <Descriptions>
+        <Description description="" languagecode="1040" />
+      </Descriptions>
+    </option>
+    <option value="249200001" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="18-24" languagecode="1040" />
+      </labels>
+      <Descriptions>
+        <Description description="" languagecode="1040" />
+      </Descriptions>
+    </option>
+    <option value="249200002" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="25-34" languagecode="1040" />
+      </labels>
+      <Descriptions>
+        <Description description="" languagecode="1040" />
+      </Descriptions>
+    </option>
+    <option value="249200003" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="35-44" languagecode="1040" />
+      </labels>
+      <Descriptions>
+        <Description description="" languagecode="1040" />
+      </Descriptions>
+    </option>
+    <option value="249200004" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="45+" languagecode="1040" />
+      </labels>
+      <Descriptions>
+        <Description description="" languagecode="1040" />
+      </Descriptions>
+    </option>
+  </options>
+</optionset>

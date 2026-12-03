@@ -1,0 +1,103 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{a44f1591-9c21-4e9e-b2f4-735ff3b8ecbc}</formid>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{96D5EA95-D672-44D4-BCC4-6AC952DECC72}" IsUserDefined="1">
+          <labels>
+            <label description="Generale" languagecode="1040" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{602DE347-E21D-4B3B-B452-2B0339B79731}">
+                  <labels>
+                    <label description="Generale" languagecode="1040" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{250F23C1-02E5-484A-BC3C-3A21040849E2}">
+                        <labels>
+                          <label description="" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_riferimentopagamento" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="kteam_Riferimentopagamento" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{A30FC860-8AD4-43ED-B477-720E36DA4E43}">
+                        <labels>
+                          <label description="Proprietario" languagecode="1040" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{9a1f3242-79cf-439b-b3ed-2c3bc00c8afc}">
+                        <labels>
+                          <label description="Importo" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_importo" classid="{533b9e00-756b-4312-95a0-dc888637ac78}" datafieldname="kteam_importo" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{1166bfe3-f179-4c68-90b9-1cfa1d0a5738}">
+                        <labels>
+                          <label description="Pagato il" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_datapagamento" classid="{5b773807-9fb2-42db-97c3-7a91eff8adff}" datafieldname="kteam_datapagamento" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{67cdc069-efcb-4b55-bd06-e7324a035bfc}">
+                        <labels>
+                          <label description="Metodo di pagamento" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_metododipagamento" classid="{3ef39988-22bb-4f0b-bbbe-64b5a3748aee}" datafieldname="kteam_metododipagamento" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{afdfc236-6a76-4f6a-8d8b-3faeb47a6028}">
+                        <labels>
+                          <label description="Stato" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_stato" classid="{3ef39988-22bb-4f0b-bbbe-64b5a3748aee}" datafieldname="kteam_stato" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{14616515-d739-4840-8f5a-8b4796ea664a}">
+                        <labels>
+                          <label description="Confermato" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_confermato" classid="{67fac785-cd58-4f9f-abb3-4b7ddc6ed5ed}" datafieldname="kteam_confermato" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{a9419b92-7b6e-4008-9e18-474b3287b8e4}">
+                        <labels>
+                          <label description="Descrizione" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_descrizione" classid="{4273edbd-ac1d-40d3-9fb2-095c621b552d}" datafieldname="kteam_descrizione" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Informazioni" languagecode="1040" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Modulo per questa entità." languagecode="1040" />
+    </Descriptions>
+  </systemform>
+</forms>

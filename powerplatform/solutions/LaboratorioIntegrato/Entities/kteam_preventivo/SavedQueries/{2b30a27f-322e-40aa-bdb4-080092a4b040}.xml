@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>1</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{2b30a27f-322e-40aa-bdb4-080092a4b040}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="kteam_numero" select="1" icon="1" preview="1">
+        <row name="result" id="kteam_preventivoid">
+          <cell name="kteam_numero" width="300" />
+          <cell name="createdon" width="125" />
+          <cell name="kteam_stand" width="100" />
+          <cell name="kteam_stato" width="100" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>4</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="kteam_preventivo">
+          <attribute name="kteam_preventivoid" />
+          <attribute name="kteam_numero" />
+          <attribute name="createdon" />
+          <order attribute="kteam_numero" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <filter type="or" isquickfindfields="1">
+            <condition attribute="kteam_numero" operator="like" value="{0}" />
+          </filter>
+          <attribute name="kteam_stand" />
+          <attribute name="kteam_stato" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Ricerca rapida preventivo attivi/e" languagecode="1040" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

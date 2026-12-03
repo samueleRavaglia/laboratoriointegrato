@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{269e1a0f-73a1-4ef8-b99c-f32cfb4786e1}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="kteam_nomescansione" select="1" icon="1" preview="1">
+        <row name="result" id="kteam_scansioneid">
+          <cell name="kteam_nomescansione" width="300" />
+          <cell name="kteam_dataeora" width="150" />
+          <cell name="kteam_stand" width="150" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="kteam_scansione">
+          <attribute name="kteam_scansioneid" />
+          <attribute name="kteam_nomescansione" />
+          <attribute name="createdon" />
+          <order attribute="kteam_nomescansione" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <attribute name="kteam_dataeora" />
+          <attribute name="kteam_stand" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Scansione attivi/e" languagecode="1040" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ImportExportXml version="9.2.26102.118" SolutionPackageVersion="9.2" languagecode="1040" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26102.118" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26102.00120">
+<ImportExportXml version="9.2.26113.135" SolutionPackageVersion="9.2" languagecode="1040" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26113.135" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26113.00135">
   <SolutionManifest>
     <UniqueName>LaboratorioIntegrato</UniqueName>
     <LocalizedNames>
@@ -77,7 +77,53 @@
         </Address>
       </Addresses>
     </Publisher>
-    <RootComponents />
-    <MissingDependencies />
+    <RootComponents>
+      <RootComponent type="1" schemaName="kteam_biglietti_qr" behavior="0" />
+      <RootComponent type="1" schemaName="kteam_espositore" behavior="0" />
+      <RootComponent type="1" schemaName="kteam_pagamento" behavior="0" />
+      <RootComponent type="1" schemaName="kteam_preventivo" behavior="0" />
+      <RootComponent type="1" schemaName="kteam_rigacontratto" behavior="0" />
+      <RootComponent type="1" schemaName="kteam_scansione" behavior="0" />
+      <RootComponent type="1" schemaName="kteam_stand" behavior="0" />
+      <RootComponent type="1" schemaName="kteam_vocedilistino" behavior="0" />
+      <RootComponent type="300" schemaName="kteam_kinetick_ff031" behavior="0" />
+      <RootComponent type="300" schemaName="kteam_scanqr_a5f31" behavior="0" />
+      <RootComponent type="300" schemaName="kteam_test1_f8246" behavior="0" />
+      <RootComponent type="66" schemaName="kteam_Kinetik.ArcadeScanner" behavior="0" />
+      <RootComponent type="66" schemaName="kteam_Kinetik.ScannerIngressi" behavior="0" />
+      <RootComponent type="66" schemaName="kteam_Kinetik.TicketScanner" behavior="0" />
+      <RootComponent type="9" schemaName="kteam_allestimento" behavior="0" />
+      <RootComponent type="9" schemaName="kteam_duratabiglietto" behavior="0" />
+      <RootComponent type="9" schemaName="kteam_esitoinvio" behavior="0" />
+      <RootComponent type="9" schemaName="kteam_fasciadeta" behavior="0" />
+      <RootComponent type="9" schemaName="kteam_tipobiglietto" behavior="0" />
+      <RootComponent type="9" schemaName="kteam_tipopagamentokteam" behavior="0" />
+    </RootComponents>
+    <MissingDependencies>
+      <MissingDependency>
+        <Required type="1" schemaName="cr099_kteam_contratto" displayName="contratto" solution="Active" />
+        <Dependent type="1" schemaName="kteam_espositore" displayName="Espositore" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="1" schemaName="cr099_kteam_contratto" displayName="contratto" solution="Active" />
+        <Dependent type="1" schemaName="kteam_preventivo" displayName="Preventivo" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="1" schemaName="cr099_kteam_contratto" displayName="contratto" solution="Active" />
+        <Dependent type="1" schemaName="kteam_stand" displayName="Stand" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="1" schemaName="cr099_kteam_prelazione" displayName="prelazione" solution="Active" />
+        <Dependent type="1" schemaName="kteam_espositore" displayName="Espositore" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="1" schemaName="cr099_kteam_prelazione" displayName="prelazione" solution="Active" />
+        <Dependent type="1" schemaName="kteam_stand" displayName="Stand" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="1" schemaName="kteam_partecipante" displayName="Partecipante" solution="Active" />
+        <Dependent type="300" schemaName="kteam_kinetick_ff031" displayName="Kinetick" />
+      </MissingDependency>
+    </MissingDependencies>
   </SolutionManifest>
 </ImportExportXml>

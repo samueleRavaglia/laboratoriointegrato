@@ -1,0 +1,211 @@
+.as-root {
+    --as-shell: #2F2E2C;
+    --as-shell2: #3A3936;
+    --as-on-shell: #F3F1EC;
+    --as-on-shell-muted: #B3AEA5;
+    --as-accent: #FFBE9C;
+    --as-text: #1F1E1C;
+    --as-hairline: rgba(243, 241, 236, 0.18);
+
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 0 16px 24px;
+    background: var(--as-shell);
+    color: var(--as-on-shell);
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+.as-root *, .as-root *::before, .as-root *::after { box-sizing: border-box; }
+
+/* ---------- Area centrale ---------- */
+.as-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #262523;
+}
+.as-scan, .as-code {
+    position: absolute;
+    inset: 0;
+    transition: opacity 200ms ease-out, transform 260ms cubic-bezier(.2, .8, .2, 1);
+}
+.as-root.is-code .as-scan { opacity: 0; transform: translateX(-24px); pointer-events: none; }
+.as-root:not(.is-code) .as-code { opacity: 0; transform: translateX(24px); pointer-events: none; }
+
+.as-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.as-canvas { display: none; }
+
+/* Mirino grande: copre quasi tutta l'area, il QR si legge ovunque */
+.as-frame {
+    position: absolute;
+    inset: 4%;
+    border-radius: 20px;
+    pointer-events: none;
+}
+.as-corner {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--as-accent);
+    transition: transform 180ms ease-out;
+}
+.as-tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 20px; }
+.as-tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 20px; }
+.as-bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 20px; }
+.as-br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 20px; }
+
+/* Segnale di lettura: gli angoli rientrano un attimo */
+.as-root.is-read .as-tl { animation: as-pinch-tl 400ms ease-out; }
+.as-root.is-read .as-tr { animation: as-pinch-tr 400ms ease-out; }
+.as-root.is-read .as-bl { animation: as-pinch-bl 400ms ease-out; }
+.as-root.is-read .as-br { animation: as-pinch-br 400ms ease-out; }
+@keyframes as-pinch-tl { 50% { transform: translate(8px, 8px); } }
+@keyframes as-pinch-tr { 50% { transform: translate(-8px, 8px); } }
+@keyframes as-pinch-bl { 50% { transform: translate(8px, -8px); } }
+@keyframes as-pinch-br { 50% { transform: translate(-8px, -8px); } }
+
+/* Linea che sale e scende per tutta l'altezza del mirino */
+.as-line {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 12px;
+    height: 32px;
+    display: none;
+    flex-direction: column;
+    justify-content: flex-end;
+    animation: as-scan 3s cubic-bezier(.45, 0, .55, 1) infinite;
+}
+.as-root.is-live .as-line { display: flex; }
+.as-line-trail { height: 30px; background: linear-gradient(to bottom, transparent, var(--as-accent)); opacity: 0.22; }
+.as-line-bar { height: 2px; border-radius: 1px; background: var(--as-accent); }
+@keyframes as-scan {
+    0%, 100% { top: 12px; }
+    50% { top: calc(100% - 44px); }
+}
+
+.as-hint {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: calc(4% + 20px);
+    text-align: center;
+    font-size: 15px;
+    color: var(--as-on-shell);
+    text-shadow: 0 1px 3px rgba(15, 15, 16, 0.6);
+    pointer-events: none;
+}
+
+.as-error {
+    display: none;
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--as-shell2);
+    color: var(--as-on-shell);
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.5;
+}
+.as-error.is-visible { display: block; }
+
+/* ---------- Inserisci codice ---------- */
+.as-code {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+    padding: 0 16px;
+    background: var(--as-shell);
+}
+.as-field { display: flex; flex-direction: column; gap: 8px; }
+.as-label, .as-help { font-size: 13px; line-height: 1.5; color: var(--as-on-shell-muted); }
+.as-input {
+    height: 56px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1px solid var(--as-hairline);
+    background: var(--as-shell2);
+    color: var(--as-on-shell);
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: 20px;
+    letter-spacing: 1px;
+}
+.as-input::placeholder { color: var(--as-on-shell-muted); opacity: 0.7; }
+.as-input:focus { outline: 2px solid var(--as-accent); outline-offset: 2px; }
+.as-cta {
+    height: 56px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--as-accent);
+    color: var(--as-text);
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+.as-cta:active { opacity: 0.85; }
+.as-cta:disabled { background: var(--as-shell2); color: var(--as-on-shell-muted); cursor: default; }
+
+/* ---------- Toggle ---------- */
+.as-seg {
+    position: relative;
+    flex: 0 0 auto;
+    height: 64px;
+    padding: 6px;
+    border-radius: 20px;
+    background: var(--as-shell2);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.as-pill {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    width: calc(50% - 6px);
+    height: 52px;
+    border-radius: 14px;
+    background: #55524E;
+    transition: transform 260ms cubic-bezier(.2, .8, .2, 1);
+}
+.as-root.is-code .as-pill { transform: translateX(100%); }
+.as-seg-btn {
+    position: relative;
+    z-index: 1;
+    height: 52px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--as-on-shell-muted);
+    cursor: pointer;
+    transition: color 200ms ease-out;
+}
+.as-seg-btn[aria-selected="true"] { color: var(--as-on-shell); }
+.as-seg-btn:active { opacity: 0.8; }
+.as-seg-btn:focus-visible { outline: 2px solid var(--as-accent); outline-offset: -2px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .as-line { animation: none; top: calc(50% - 16px); }
+    .as-scan, .as-code, .as-pill { transition: none; }
+    .as-root.is-read .as-corner { animation: none; }
+}

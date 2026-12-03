@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{88176ca3-741f-4014-96eb-4607eb9af55b}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="kteam_codiceqr" select="1" icon="1" preview="1">
+        <row name="result" id="kteam_biglietti_qrid">
+          <cell name="kteam_codiceqr" width="300" />
+          <cell name="kteam_cognomenome" width="150" />
+          <cell name="kteam_tipobiglietto" width="150" />
+          <cell name="kteam_espositore" width="150" />
+          <cell name="kteam_codicestand" width="150" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="kteam_biglietti_qr">
+          <attribute name="kteam_biglietti_qrid" />
+          <attribute name="kteam_codiceqr" />
+          <attribute name="createdon" />
+          <order attribute="kteam_codiceqr" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <attribute name="kteam_cognomenome" />
+          <attribute name="kteam_tipobiglietto" />
+          <attribute name="kteam_espositore" />
+          <attribute name="kteam_codicestand" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Biglietti_QR attivi/e" languagecode="1040" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

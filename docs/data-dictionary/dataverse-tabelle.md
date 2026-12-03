@@ -1,15 +1,20 @@
 # Tabelle Dataverse del back-office commerciale
 
-Le tabelle che COM-02 crea nella soluzione `LaboratorioIntegrato` (publisher `kineticteam`, prefisso `kteam_`). Sono il back-office dell'ufficio commerciale: listino, planimetria, preventivi, contratti, pagamenti e prelazione. Come ogni colonna corrisponde al modello condiviso in PostgreSQL è in [mapping-dataverse-core.md](mapping-dataverse-core.md).
+Le tabelle della soluzione `LaboratorioIntegrato` (publisher `kineticteam`, prefisso `kteam_`), come sono state costruite in COM-02. Sono il back-office dell'ufficio commerciale: listino, planimetria, preventivi e contratti, pagamenti. Come ogni colonna corrisponde al modello condiviso in PostgreSQL è in [mapping-dataverse-core.md](mapping-dataverse-core.md); il processo di vendita è in [processo-vendita.md](../process/processo-vendita.md).
+
+## Scelte di progetto
+
+- **Preventivo e contratto sono la stessa tabella** (`kteam_preventivo`, il cui campo principale è "Numero Contratto"): un contratto è un preventivo che passa allo stato *Firmato*. Evita di copiare dati tra due tabelle; le righe stanno in `kteam_Rigacontratto`, collegate al preventivo.
+- **Rimandati dopo la demo del 4/12:** la tabella `kteam_prelazione` (COM-14) e una tabella separata per le righe del preventivo.
+- **Le tabelle dell'app di scansione** (`kteam_Scansione`, `kteam_Biglietti_QR`) sono descritte in fondo.
 
 ## Convenzioni
 
-- **Chiave tra i sistemi = il codice, mai il GUID.** Ogni tabella che passa a PostgreSQL ha una colonna codice (`ESP001`, `P1-A01`, `C2026-0001`) dichiarata **chiave alternativa**. Il GUID di Dataverse non esce da Dataverse.
-- **Codici nuovi con numerazione automatica** (colonna *Autonumber*): `ESP{SEQNUM:3}` partendo da 136 (gli storici arrivano a ESP135), `PRV-2026-{SEQNUM:4}`, `C2026-{SEQNUM:4}`.
-- **Date "Solo data"** con comportamento *Indipendente dal fuso orario* per firme, scadenze e pagamenti: una scadenza del 20/11 resta il 20/11 per chiunque la legga.
-- **Importi in euro** con colonne *Valuta*, valuta unica EUR. Percentuali (sconto, maggiorazioni) in colonne *Decimale*.
-- **Scelte (Choice)** dove il valore viene da un elenco chiuso; i valori numerici partono da 100000000 come da standard Dataverse. L'elenco con i codici corrispondenti è in fondo a questo file.
-- I nomi logici sono senza underscore interni (`kteam_datafirma`); i nomi visualizzati in italiano.
+- **Chiave tra i sistemi = il codice, mai il GUID.** Il codice (`ESP001`, `P1-A01`, `C2026-0001`) è ciò che viaggia verso PostgreSQL. Il GUID di Dataverse non esce da Dataverse.
+- **Numero Contratto automatico** (colonna *Numerazione automatica*): `C2026-{SEQNUM:4}`. L'API accetta solo codici del tipo `C2026-0001`.
+- **Importi in euro** con colonne *Valuta*; percentuali (sconto) in colonne *Decimale*.
+- **Scelte (Choice)** per gli elenchi chiusi. I valori numerici partono da 249200000 (prefisso del publisher). Alle API si inviano sempre le etichette in testo, mai il numero. L'elenco è in fondo.
+- I nomi logici sono senza underscore interni (`kteam_datafirma`); i nomi visualizzati sono in italiano.
 
 ## Tabelle
 
@@ -19,142 +24,118 @@ Anagrafica delle aziende, anche quelle in trattativa che non hanno mai firmato.
 
 | Colonna | Tipo | Obbligatoria | Note |
 |---|---|---|---|
-| `kteam_codice` | Testo (Autonumber) | sì | `ESP001`; chiave alternativa |
-| `kteam_ragionesociale` | Testo | sì | colonna nome principale |
-| `kteam_partitaiva` | Testo (11) | no | testo, non numero: alcune iniziano con 0 |
+| `kteam_codice` | Testo | sì | `ESP001` |
+| `kteam_ragionesociale` | Testo | sì | |
+| `kteam_partitaiva` | Testo | no | testo, non numero: alcune iniziano con 0 |
 | `kteam_settore` | Testo | no | |
 | `kteam_citta` | Testo | no | |
 | `kteam_referente` | Testo | no | dato personale: resta nel back-office |
-| `kteam_emailreferente` | Testo (Email) | no | dato personale: resta nel back-office |
+| `kteam_emailreferente` | Testo | no | dato personale: resta nel back-office |
 
-### `kteam_stand` · Stand
+### `kteam_Stand` · Stand
 
-Planimetria. La forma dello stand (padiglione, m², posizione) non cambia da un'edizione all'altra; lo stato di vendita riguarda l'edizione in corso.
+Planimetria. La forma dello stand (padiglione, m², posizione) arriva dal modello condiviso e non cambia tra le edizioni; lo stato di vendita riguarda l'edizione in corso. Le ultime cinque colonne servono alla mappa 3D e **esistono solo in Dataverse**.
 
 | Colonna | Tipo | Obbligatoria | Note |
 |---|---|---|---|
-| `kteam_codice` | Testo | sì | `P1-A01`; nome principale e chiave alternativa |
-| `kteam_padiglione` | Scelta *Padiglione* | sì | |
-| `kteam_mq` | Decimale (1) | sì | maggiore di 0 |
-| `kteam_posizione` | Scelta *Posizione stand* | sì | determina la maggiorazione |
-| `kteam_attivodal` | Numero intero | sì | prima edizione in cui lo stand esiste |
-| `kteam_stato` | Scelta *Stato stand* | sì | libero, opzionato, venduto (COM-01); solo per l'edizione in corso |
+| `kteam_codice` | Testo | sì | `P1-A01` |
+| `kteam_padiglione` | Scelta | sì | P1, P2, P3 |
+| `kteam_m` | Decimale | no | metri quadri (nome visualizzato "m²") |
+| `kteam_posizione` | Scelta | no | linea, angolo, penisola, isola |
+| `kteam_attivodal` | Numero intero | no | prima edizione in cui lo stand esiste |
+| `kteam_stato` | Scelta | no | libero, opzionato, venduto; solo per l'edizione in corso |
+| `kteam_x`, `kteam_y` | Decimale | no | posizione nel padiglione in metri, dal muro ovest e dal muro nord |
+| `kteam_larghezza`, `kteam_profondita` | Decimale | no | metri; larghezza × profondità = m² |
+| `kteam_allestimento` | Scelta | no | Arcade, Console, Carte collezionabili, Esports, VR, Merch |
 
-### `kteam_listinovoce` · Voce di listino
+**Le coordinate non sono un dato del cliente.** La planimetria consegnata al kickoff ha solo codice, padiglione, m² e posizione. X, Y, larghezza e profondità sono una disposizione costruita dal team in modo che i lati aperti di ogni stand coincidano con la sua posizione (linea 1, angolo 2, penisola 3, isola 4) e che i m² tornino. Va dichiarato come assunzione.
+
+### `kteam_Vocedilistino` · Voce di listino
 
 Una riga per voce ed edizione. Il listino 2026 si gestisce qui (COM-04); 2024 e 2025 arrivano dall'import storico (COM-03) in sola lettura.
 
 | Colonna | Tipo | Obbligatoria | Note |
 |---|---|---|---|
 | `kteam_codice` | Testo | sì | `SPAZIO-P1`, `MAGG-ANGOLO`, `SP-STAGE`, `EX-EL3`… |
-| `kteam_edizione` | Numero intero | sì | chiave alternativa: edizione + codice |
-| `kteam_voce` | Testo | sì | nome principale |
-| `kteam_unita` | Scelta *Unità di listino* | no | m², % su area, pacchetto, cad., %; vuota per le condizioni senza prezzo (prelazione) |
-| `kteam_prezzounitario` | Decimale (4) | no | euro, oppure percentuale per le maggiorazioni (0,10) |
+| `kteam_edizione` | Numero intero | sì | |
+| `kteam_voce` | Testo | sì | nome della voce |
+| `kteam_unita` | Scelta | no | m², % su area, pacchetto, cad., % |
+| `kteam_prezzounitario` | Decimale | no | euro, oppure percentuale per le maggiorazioni (0,10) |
 | `kteam_disponibilita` | Numero intero | no | pacchetti di sponsorizzazione disponibili |
 | `kteam_note` | Testo multiriga | no | |
 
-### `kteam_preventivo` · Preventivo
+### `kteam_preventivo` · Preventivo e contratto
 
-Esiste solo in Dataverse: è il lavoro dell'ufficio commerciale prima della firma (COM-05).
+Il lavoro dell'ufficio commerciale, dal preventivo alla firma. Quando lo stato diventa *Firmato*, il flusso COM-08 manda il contratto all'API (`POST /contratti`).
 
 | Colonna | Tipo | Obbligatoria | Note |
 |---|---|---|---|
-| `kteam_numero` | Testo (Autonumber) | sì | `PRV-2026-0001`; nome principale |
+| `kteam_numero` | Testo (numerazione automatica) | sì | "Numero Contratto", `C2026-0001`; è il codice del contratto e la chiave di idempotenza dell'API |
 | `kteam_espositore` | Ricerca → Espositore | sì | |
-| `kteam_stand` | Ricerca → Stand | sì | |
+| `kteam_stand` | Ricerca → Stand | sì | uno stand non si vende due volte nella stessa edizione |
 | `kteam_edizione` | Numero intero | sì | |
-| `kteam_stato` | Scelta *Stato preventivo* | sì | bozza, inviato, accettato, rifiutato, scaduto |
-| `kteam_validofino` | Data (solo data) | sì | |
-| `kteam_imponibilelistino` | Valuta | sì | somma delle righe |
-| `kteam_sconto` | Decimale (4) | sì | 0–1, come in PostgreSQL |
-| `kteam_imponibile` | Valuta | sì | listino × (1 − sconto) |
+| `kteam_stato` | Scelta | sì | Preventivo, Inviato, Firmato, Annullato |
+| `kteam_datainvio` | Data | no | quando il preventivo è stato inviato al cliente |
+| `kteam_datafirma` | Data | alla firma | |
+| `kteam_imponibilelistino` | Valuta | no | somma delle righe |
+| `kteam_sconto` | Decimale | no | 0–1, come in PostgreSQL |
+| `kteam_imponibile` | Valuta | no | listino × (1 − sconto); è il ricavo dei KPI |
+| `kteam_rinnovo` | Sì/No | no | l'espositore aveva un contratto l'edizione prima |
+| `kteam_esitoinvio` | Scelta | no | da inviare, inviato, errore; la scrive il flusso COM-08 |
+| `kteam_erroreinvio` | Testo multiriga | no | messaggio dell'ultimo errore dell'API |
 
-### `kteam_rigapreventivo` e `kteam_rigacontratto` · Righe
+### `kteam_Rigacontratto` · Righe
 
-Stesse colonne. Alla conversione in contratto (COM-07) le righe del preventivo si copiano: il contratto firmato non cambia se poi qualcuno modifica il preventivo.
-
-| Colonna | Tipo | Obbligatoria | Note |
-|---|---|---|---|
-| `kteam_preventivo` / `kteam_contratto` | Ricerca | sì | il documento a cui appartiene |
-| `kteam_riga` | Numero intero | sì | ordine; chiave alternativa con il documento |
-| `kteam_codicevoce` | Testo | sì | `SPAZIO`, `MAGG`, `EX-…`, `SP-…`, come nelle righe storiche |
-| `kteam_descrizione` | Testo | sì | nome principale |
-| `kteam_quantita` | Decimale (2) | sì | m² per l'area, pezzi per gli extra |
-| `kteam_prezzounitario` | Valuta | sì | |
-| `kteam_importo` | Valuta | sì | quantità × prezzo, prima dello sconto |
-
-### `kteam_contratto` · Contratto
-
-Nasce dalla conversione di un preventivo accettato. Quando è firmato, il flusso COM-08 lo manda all'API.
+Le voci del preventivo/contratto. Quando il contratto è firmato le righe non si modificano.
 
 | Colonna | Tipo | Obbligatoria | Note |
 |---|---|---|---|
-| `kteam_codice` | Testo (Autonumber) | sì | `C2026-0001`; nome principale e chiave alternativa |
-| `kteam_preventivo` | Ricerca → Preventivo | no | vuota per i contratti storici importati |
-| `kteam_espositore` | Ricerca → Espositore | sì | |
-| `kteam_stand` | Ricerca → Stand | sì | uno stand non si vende due volte nella stessa edizione (COM-07) |
-| `kteam_edizione` | Numero intero | sì | |
-| `kteam_stato` | Scelta *Stato contratto* | sì | bozza, firmato, annullato |
-| `kteam_datafirma` | Data (solo data) | alla firma | |
-| `kteam_imponibilelistino` | Valuta | sì | |
-| `kteam_sconto` | Decimale (4) | sì | 0–1 |
-| `kteam_imponibile` | Valuta | sì | è il ricavo dei KPI |
-| `kteam_rinnovo` | Sì/No | sì | l'espositore aveva un contratto l'edizione prima |
-| `kteam_esitoinvio` | Scelta *Esito invio* | no | da inviare, inviato, errore; la scrive il flusso COM-08 |
-| `kteam_inviatoil` | Data e ora | no | ultimo invio riuscito all'API |
-| `kteam_erroreinvio` | Testo multiriga | no | messaggio dell'ultimo errore |
+| `kteam_preventivo` | Ricerca → Preventivo | no | il documento a cui appartiene |
+| `kteam_nriga` | Numero intero | no | ordine; va in `riga` dell'API |
+| `kteam_voce` | Ricerca → Voce di listino | no | il flusso invia il codice della voce (`codice_voce`) |
+| `kteam_descrizione` | Testo | sì | |
+| `kteam_quantita` | Decimale | no | m² per l'area, pezzi per gli extra |
+| `kteam_prezzounitario` | Valuta | no | |
+| `kteam_importo` | Valuta | no | quantità × prezzo, prima dello sconto |
 
-### `kteam_pagamento` · Pagamento
+### `kteam_Pagamento` · Pagamento
 
-Due righe per contratto: acconto (30% alla firma) e saldo (entro 30 giorni prima dell'apertura), come nelle condizioni del listino.
+Acconto (30% alla firma) e saldo (entro 30 giorni prima dell'apertura), come nelle condizioni del listino.
 
 | Colonna | Tipo | Obbligatoria | Note |
 |---|---|---|---|
-| `kteam_contratto` | Ricerca → Contratto | sì | chiave alternativa con il tipo |
-| `kteam_tipo` | Scelta *Tipo pagamento* | sì | acconto, saldo |
-| `kteam_scadenza` | Data (solo data) | sì | |
-| `kteam_pagatoil` | Data (solo data) | no | vuota = non pagato |
+| `kteam_preventivo` | Ricerca → Preventivo | sì | il contratto a cui appartiene |
+| `kteam_tipo` | Scelta | no | acconto, saldo |
+| `kteam_scadenza` | Data | no | |
+| `kteam_datapagamento` | Data | no | vuota = non pagato; il flusso la invia come `pagato_il` |
 | `kteam_importo` | Valuta | sì | |
-| `kteam_esitoinvio`, `kteam_inviatoil` | come nel contratto | no | per il flusso pagamento → API (COM-13) |
+| `kteam_stato` | Scelta | no | In attesa, Completato, Fallito |
+| `kteam_metododipagamento` | Scelta | no | Carta, Bonifico, Contanti |
+| `kteam_confermato` | Sì/No | no | |
+| `kteam_riferimentopagamento`, `kteam_descrizione` | Testo | no | |
 
-Lo stato (pagato, in ritardo, insoluto) non è una colonna: si calcola da scadenza e data di pagamento, con la stessa regola delle viste in PostgreSQL (COM-09).
+Lo stato in Dataverse (In attesa, Completato, Fallito) riguarda l'incasso. Lo stato per i KPI (pagato, in ritardo, insoluto) si calcola in PostgreSQL da scadenza e data di pagamento (COM-09), con la stessa regola per tutti.
 
-### `kteam_prelazione` · Prelazione
+### Tabelle dell'app di scansione
 
-Esiste solo in Dataverse (COM-14). Chi ha esposto l'edizione prima ha diritto allo stesso stand fino alla scadenza del listino (31/03).
-
-| Colonna | Tipo | Obbligatoria | Note |
-|---|---|---|---|
-| `kteam_espositore` | Ricerca → Espositore | sì | |
-| `kteam_stand` | Ricerca → Stand | sì | lo stand dell'anno prima |
-| `kteam_edizione` | Numero intero | sì | l'edizione per cui vale |
-| `kteam_contrattoprecedente` | Ricerca → Contratto | sì | il contratto che dà il diritto |
-| `kteam_scadenza` | Data (solo data) | sì | |
-| `kteam_stato` | Scelta *Stato prelazione* | sì | in attesa, esercitata, rinunciata, scaduta |
+| Tabella | Colonne principali |
+|---|---|
+| `kteam_Scansione` | `kteam_nomescansione`, `kteam_dataeora`, `kteam_codicebiglietto`, `kteam_tipobiglietto`, `kteam_duratabiglietto`, `kteam_edizione`, `kteam_stand`, `kteam_fasciadeta`, `kteam_consensomarketing`, `kteam_email` |
+| `kteam_Biglietti_QR` | `kteam_codiceqr`, `kteam_cognomenome`, `kteam_tipobiglietto`, `kteam_espositore`, `kteam_codicestand` |
 
 ## Scelte (Choice)
 
-| Scelta | Valore | Etichetta | Codice in PostgreSQL |
-|---|---:|---|---|
-| Padiglione | 100000000 | P1 Console & PC | `P1` |
-| | 100000001 | P2 Esports & Community | `P2` |
-| | 100000002 | P3 Indie, Retro & Cosplay | `P3` |
-| Posizione stand | 100000000 | Linea | `linea` |
-| | 100000001 | Angolo | `angolo` |
-| | 100000002 | Penisola | `penisola` |
-| | 100000003 | Isola | `isola` |
-| Unità di listino | 100000000 | m² | `m²` |
-| | 100000001 | % su area | `% su area` |
-| | 100000002 | Pacchetto | `pacchetto` |
-| | 100000003 | cad. | `cad.` |
-| | 100000004 | % | `%` (condizioni: acconto) |
-| Tipo pagamento | 100000000 | Acconto | `acconto` |
-| | 100000001 | Saldo | `saldo` |
-| Stato stand | 100000000 / 01 / 02 | Libero / Opzionato / Venduto | (solo Dataverse) |
-| Stato preventivo | 100000000…04 | Bozza / Inviato / Accettato / Rifiutato / Scaduto | (solo Dataverse) |
-| Stato contratto | 100000000…02 | Bozza / Firmato / Annullato | (solo Dataverse: in PostgreSQL arrivano solo i firmati) |
-| Esito invio | 100000000…02 | Da inviare / Inviato / Errore | (solo Dataverse) |
-| Stato prelazione | 100000000…03 | In attesa / Esercitata / Rinunciata / Scaduta | (solo Dataverse) |
-
-Le scelte si creano come **scelte globali** nella soluzione, così le usano tutte le tabelle e i flussi con gli stessi valori.
+| Scelta | Valore | Etichetta |
+|---|---:|---|
+| Padiglione | 249200000 / 01 / 02 | P1 Console & PC / P2 Esports & Community / P3 Indie, Retro & Cosplay |
+| Posizione stand | 249200000…03 | Linea / Angolo / Penisola / Isola |
+| Stato stand | 249200000…02 | Libero / Opzionato / Venduto |
+| Allestimento | 249200000…05 | Arcade / Console / Carte collezionabili / Esports / VR / Merch |
+| Stato preventivo | 4 valori | Preventivo / Inviato / Firmato / Annullato |
+| Esito invio | 249200000…02 | Da inviare / Inviato / Errore |
+| Tipo pagamento | 249200000 / 01 | Acconto / Saldo |
+| Stato pagamento | 3 valori | In attesa / Completato / Fallito |
+| Metodo di pagamento | 3 valori | Carta / Bonifico / Contanti |
+| Tipo biglietto | 249200000…03 | Singolo / Family / Vip / Espositore |
+| Durata biglietto | 249200000…02 | 1 giorno / 2 giorni / 3 giorni |
+| Fascia d'età | 249200000…04 | 14-17 / 18-24 / 25-34 / 35-44 / 45+ |
