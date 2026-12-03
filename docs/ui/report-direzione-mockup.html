@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report direzione · mockup (DIR-01)</title>
+<style>
+  :root { --bg:#f4f5f8; --card:#fff; --ink:#1b1f2a; --mute:#5d6577; --line:#dfe2ea; --brand:#2f3ea8; --e24:#9aa3c7; --e25:#2f3ea8; --e26:#e08a1e; --ok:#1d7a46; --warn:#a15c00; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.45 "Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--brand); color:#fff; padding:14px 28px; display:flex; justify-content:space-between; align-items:center; }
+  header h1 { margin:0; font-size:20px; }
+  header .meta { font-size:14px; opacity:.9; }
+  .banner { background:#fff4e0; color:#6b4400; border-bottom:1px solid #f0d9a8; padding:8px 28px; font-size:14px; }
+  nav { display:flex; gap:4px; padding:12px 28px 0; border-bottom:1px solid var(--line); background:#fff; }
+  nav button { border:0; background:none; padding:10px 18px; font:inherit; color:var(--mute); cursor:pointer; border-bottom:3px solid transparent; }
+  nav button.on { color:var(--brand); border-color:var(--brand); font-weight:600; }
+  main { padding:22px 28px 40px; max-width:1280px; margin:auto; }
+  .page { display:none; } .page.on { display:block; }
+  h2 { margin:0 0 4px; font-size:22px; } .sub { color:var(--mute); margin:0 0 18px; }
+  .grid { display:grid; gap:16px; } .g4 { grid-template-columns:repeat(4,1fr); } .g3 { grid-template-columns:repeat(3,1fr); } .g2 { grid-template-columns:repeat(2,1fr); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; }
+  .card h3 { margin:0 0 10px; font-size:15px; color:var(--mute); font-weight:600; }
+  .kpi .v { font-size:34px; font-weight:700; line-height:1.1; }
+  .kpi .d { font-size:14px; margin-top:6px; color:var(--ok); }
+  .kpi .p { font-size:13px; color:var(--mute); }
+  .note { font-size:13px; color:var(--mute); margin-top:8px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  th,td { padding:7px 8px; border-bottom:1px solid var(--line); text-align:right; } th:first-child,td:first-child { text-align:left; }
+  th { color:var(--mute); font-weight:600; font-size:13px; }
+  .tag { display:inline-block; font-size:12px; padding:2px 8px; border-radius:20px; background:#eef0fa; color:var(--brand); }
+  .tag.w { background:#fff4e0; color:var(--warn); }
+  .bar { display:flex; align-items:center; gap:8px; margin:6px 0; font-size:14px; }
+  .bar .l { width:90px; color:var(--mute); } .bar .t { flex:1; background:#eceef5; border-radius:4px; height:18px; position:relative; }
+  .bar .f { height:100%; border-radius:4px; } .bar .n { width:80px; text-align:right; }
+  .leg { display:flex; gap:16px; font-size:13px; color:var(--mute); margin-bottom:8px; } .leg i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  svg text { font:12px "Segoe UI",sans-serif; fill:#5d6577; }
+  @media (max-width:900px){ .g4,.g3,.g2{grid-template-columns:1fr 1fr;} }
+</style>
+</head>
+<body>
+<header>
+  <h1>ARCADE Milano · Report direzione</h1>
+  <div class="meta">Edizione 2026 in corso · confronto con 2024 e 2025 · aggiornato al 3/12/2026</div>
+</header>
+<div class="banner"><b>Mockup (DIR-01).</b> I numeri 2024 e 2025 sono ricalcolati dai file del kickoff e coincidono con il dizionario KPI; il 2026 è in corso e le sue vendite contengono dati di esempio. Il report vero leggerà solo le viste <code>mart</code> (DIR-03).</div>
+<nav id="tabs">
+  <button class="on" data-p="p1">Sintesi</button>
+  <button data-p="p2">Commerciale</button>
+  <button data-p="p3">Pubblico</button>
+  <button data-p="p4">Confronto edizioni</button>
+</nav>
+<main>
+
+<!-- PAGINA 1 -->
+<section class="page on" id="p1">
+  <h2>Sintesi</h2>
+  <p class="sub">Come va il 2025 rispetto al 2024, e dove siamo con il 2026. Un colpo d'occhio, niente dettagli.</p>
+  <div class="grid g4">
+    <div class="card kpi"><h3>Visitatori (presenze)</h3><div class="v">54.599</div><div class="d">▲ +19,6% su 2024</div><div class="p">2024: 45.660</div></div>
+    <div class="card kpi"><h3>Espositori</h3><div class="v">110</div><div class="d">▲ +25,0% su 2024</div><div class="p">2024: 88</div></div>
+    <div class="card kpi"><h3>Ricavi (IVA esclusa)</h3><div class="v">821.731 €</div><div class="d">▲ +16,3% su 2024</div><div class="p">2024: 706.310 €</div></div>
+    <div class="card kpi"><h3>Spazio venduto</h3><div class="v">70,8%</div><div class="d">▲ +4,7 punti su 2024</div><div class="p">2024: 66,1% dei m² disponibili</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Ricavi per edizione</h3>
+      <div class="bar"><span class="l">2024</span><span class="t"><span class="f" style="display:block;width:86%;background:var(--e24)"></span></span><span class="n">706.310 €</span></div>
+      <div class="bar"><span class="l">2025</span><span class="t"><span class="f" style="display:block;width:100%;background:var(--e25)"></span></span><span class="n">821.731 €</span></div>
+      <div class="bar"><span class="l">2026 <span class="tag w">esempio</span></span><span class="t"><span class="f" style="display:block;width:51.7%;background:var(--e26)"></span></span><span class="n">424.452 €</span></div>
+      <p class="note">2026: 50 contratti di esempio (COM-11), ancora non firmati. Il 2026 non si confronta con il totale finale: la pagina «Commerciale» lo mette a confronto alla stessa distanza dall'apertura.</p></div>
+    <div class="card"><h3>Da guardare</h3>
+      <table>
+        <tr><td>Tasso di rinnovo 2025</td><td><b>79,5%</b></td></tr>
+        <tr><td>Padiglione 2 venduto</td><td><b>28,6%</b></td></tr>
+        <tr><td>Conversione biglietti → ingressi</td><td><b>96,4%</b></td></tr>
+        <tr><td>Picco di presenza stimata</td><td><b>circa 19.200</b></td></tr>
+      </table>
+      <p class="note">P2 è l'unico padiglione con spazio invenduto rilevante (vedi «Commerciale»). La presenza è una stima: i tornelli non contano le uscite.</p></div>
+  </div>
+</section>
+
+<!-- PAGINA 2 -->
+<section class="page" id="p2">
+  <h2>Commerciale</h2>
+  <p class="sub">Quali padiglioni rendono di più, quali espositori tornano, come stanno andando le vendite 2026.</p>
+  <div class="grid g2">
+    <div class="card"><h3>Ricavo per padiglione · 2025</h3>
+      <div class="bar"><span class="l">P1</span><span class="t"><span class="f" style="display:block;width:100%;background:var(--e25)"></span></span><span class="n">604.130 €</span></div>
+      <div class="bar"><span class="l">P2</span><span class="t"><span class="f" style="display:block;width:19.5%;background:var(--e25)"></span></span><span class="n">117.741 €</span></div>
+      <div class="bar"><span class="l">P3</span><span class="t"><span class="f" style="display:block;width:16.5%;background:var(--e25)"></span></span><span class="n">99.860 €</span></div>
+      <p class="note">P1 pesa il 74% dei ricavi, P2 il 14%, P3 il 12%.</p></div>
+    <div class="card"><h3>Saturazione e ricavo per m² · 2025</h3>
+      <table><tr><th></th><th>Spazio venduto</th><th>€ per m² venduto</th><th>€ per m² disponibile</th></tr>
+        <tr><td>P1</td><td>98,5%</td><td>258</td><td>254</td></tr>
+        <tr><td>P2</td><td>28,6%</td><td>221</td><td>63</td></tr>
+        <tr><td>P3</td><td>100%</td><td>227</td><td>227</td></tr>
+        <tr><td><b>Totale</b></td><td><b>70,8%</b></td><td><b>248</b></td><td><b>176</b></td></tr></table>
+      <p class="note">P2 rende bene dove è venduto, ma è quasi vuoto: la differenza tra le due colonne di € per m² è lo spazio invenduto. Se una parte di P2 è occupata da palco e tornei, il dato è sottostimato (domanda aperta al cliente).</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Rinnovi, nuovi e persi · 2025</h3>
+      <div class="grid g3" style="text-align:center">
+        <div><div style="font-size:30px;font-weight:700">70</div><div class="note">tornati</div></div>
+        <div><div style="font-size:30px;font-weight:700">40</div><div class="note">nuovi</div></div>
+        <div><div style="font-size:30px;font-weight:700">18</div><div class="note">persi</div></div>
+      </div>
+      <p class="note">Tasso di rinnovo 79,5% (70 su 88 espositori del 2024). Per il 2026 i «persi» sono <span class="tag w">da confermare</span> finché le vendite sono aperte.</p></div>
+    <div class="card"><h3>Vendite 2026 a parità di giorni all'apertura</h3>
+      <svg viewBox="0 0 420 190" width="100%" role="img" aria-label="Contratti cumulati per giorni all'apertura">
+        <line x1="40" y1="160" x2="410" y2="160" stroke="#dfe2ea"/><line x1="40" y1="20" x2="40" y2="160" stroke="#dfe2ea"/>
+        <polyline fill="none" stroke="#9aa3c7" stroke-width="3" points="40,160 46,160 52,159 58,155 64,151 69,151 75,148 81,147 87,145 93,143 99,138 105,138 111,137 117,137 122,134 128,131 134,128 140,128 146,123 152,121 158,120 164,117 170,111 175,110 181,109 187,108 193,105 199,100 205,97 211,93 217,92 222,91 228,83 234,82 240,78 246,78 252,76 258,76 264,74 270,72 275,70 281,70 287,67 293,66 299,65 305,60 311,59 317,59 323,58 328,55 334,55 340,55 346,53 352,53 358,53 364,53 370,53 376,53 381,53 387,53 393,53 399,53 405,53"/>
+        <polyline fill="none" stroke="#2f3ea8" stroke-width="3" points="40,160 46,160 52,160 58,160 64,160 69,158 75,153 81,151 87,150 93,148 99,144 105,142 111,138 117,134 122,130 128,126 134,123 140,121 146,115 152,113 158,111 164,110 170,106 175,104 181,103 187,100 193,99 199,93 205,89 211,86 217,86 222,82 228,78 234,77 240,72 246,70 252,69 258,63 264,59 270,57 275,52 281,50 287,49 293,48 299,43 305,41 311,41 317,38 323,38 328,36 334,36 340,32 346,31 352,27 358,26 364,26 370,26 376,26 381,26 387,26 393,26 399,26 405,26"/>
+        <polyline fill="none" stroke="#e08a1e" stroke-width="3" stroke-dasharray="6 4" points="40,160 46,159 52,158 58,156 64,156 69,154 75,154 81,154 87,153 93,153 99,153 105,149 111,149 117,149 122,149 128,149 134,148 140,147 146,147 152,147 158,145 164,144 170,142 175,142 181,142 187,142 193,142 199,142 205,139 211,137 217,137 222,134 228,134 234,133 240,132 246,132 252,132 258,132 264,131 270,130 275,130 281,130 287,127 293,126 299,126 305,125 311,121 317,120 323,116 328,115 334,113 340,110 346,108 352,106 358,104 364,103 370,103 376,102 381,100 387,99"/>
+        <text x="40" y="180">300 giorni prima</text><text x="340" y="180">apertura</text><text x="2" y="24">110</text><text x="2" y="160">0</text>
+      </svg>
+      <div class="leg"><span><i style="background:var(--e24)"></i>2024</span><span><i style="background:var(--e25)"></i>2025</span><span><i style="background:var(--e26)"></i>2026 (con dati di esempio)</span></div>
+      <p class="note">Contratti cumulati per giorni all'apertura (da <code>ARCADE_Commerciale.xlsx</code>); il 2026 si ferma a oggi, 15 giorni dall'apertura.</p></div>
+  </div>
+</section>
+
+<!-- PAGINA 3 -->
+<section class="page" id="p3">
+  <h2>Pubblico</h2>
+  <p class="sub">Biglietti, ingressi e affluenza. Tutti i numeri sono di biglietteria e tornelli, senza dati personali.</p>
+  <div class="grid g4">
+    <div class="card kpi"><h3>Biglietti venduti</h3><div class="v">42.556</div><div class="d">▲ +19,1% su 2024</div><div class="p">2024: 35.719</div></div>
+    <div class="card kpi"><h3>Conversione biglietti → ingressi</h3><div class="v">96,4%</div><div class="d" style="color:var(--mute)">invariata</div><div class="p">2024: 96,4%</div></div>
+    <div class="card kpi"><h3>Picco di presenza stimata</h3><div class="v">circa 19.200</div><div class="d" style="color:var(--mute)">sabato 20/12 · 13:30</div><div class="p">stima, non conteggio</div></div>
+    <div class="card kpi"><h3>Tentativi non validi</h3><div class="v">256</div><div class="d" style="color:var(--mute)">35 codici sconosciuti + 221 antipassback</div><div class="p">2024: 230</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Quando si comprano i biglietti</h3>
+      <div class="bar"><span class="l">2024</span><span class="t"><span class="f" style="display:block;width:75.3%;background:var(--e24)"></span></span><span class="n">75,3%</span></div>
+      <div class="bar"><span class="l">2025</span><span class="t"><span class="f" style="display:block;width:75.9%;background:var(--e25)"></span></span><span class="n">75,9%</span></div>
+      <p class="note">Quota di biglietti acquistata dal trentesimo giorno prima dell'apertura in poi. Circa metà si compra nell'ultima settimana, giornate di fiera comprese.</p></div>
+    <div class="card"><h3>Presenza stimata nella giornata di picco · 2025</h3>
+      <svg viewBox="0 0 420 170" width="100%" role="img" aria-label="Curva della presenza stimata dalle 9 alle 19">
+        <line x1="30" y1="140" x2="410" y2="140" stroke="#dfe2ea"/>
+        <polyline fill="rgba(47,62,168,.12)" stroke="none" points="30,140 40,140 49,140 58,134 68,126 78,116 87,104 96,91 106,79 116,66 125,54 134,45 144,37 154,31 163,27 172,24 182,22 192,21 201,20 210,25 220,32 230,41 239,52 248,64 258,76 268,88 277,99 286,108 296,115 306,120 315,123 324,125 334,127 344,127 353,127 362,128 372,129 382,129 391,130 400,131 410,132 410,140 30,140"/><polyline fill="none" stroke="#2f3ea8" stroke-width="3" points="30,140 40,140 49,140 58,134 68,126 78,116 87,104 96,91 106,79 116,66 125,54 134,45 144,37 154,31 163,27 172,24 182,22 192,21 201,20 210,25 220,32 230,41 239,52 248,64 258,76 268,88 277,99 286,108 296,115 306,120 315,123 324,125 334,127 344,127 353,127 362,128 372,129 382,129 391,130 400,131 410,132"/>
+        <text x="30" y="160">9:00</text><text x="2" y="20">19.234</text><text x="165" y="160">13:30</text><text x="385" y="160">19:00</text>
+      </svg>
+      <p class="note">Sabato 20/12/2025, stima ogni 15 minuti dalle 9:00 alle 19:00, con permanenza media di 240 minuti: in tutto il report si scrive «presenza stimata», mai «presenti».</p></div>
+  </div>
+</section>
+
+<!-- PAGINA 4 -->
+<section class="page" id="p4">
+  <h2>Confronto edizioni</h2>
+  <p class="sub">Le stesse misure affiancate. Il 2026 compare come colonna in più, senza cambiare il report.</p>
+  <div class="card">
+    <table>
+      <tr><th>Misura</th><th>2024</th><th>2025</th><th>Variazione 25 su 24</th><th>2026</th></tr>
+      <tr><td>Presenze</td><td>45.660</td><td>54.599</td><td>+19,6%</td><td><span class="tag w">in corso</span></td></tr>
+      <tr><td>Biglietti venduti</td><td>35.719</td><td>42.556</td><td>+19,1%</td><td><span class="tag w">in corso</span></td></tr>
+      <tr><td>Conversione biglietti → ingressi</td><td>96,4%</td><td>96,4%</td><td>0,0 punti</td><td><span class="tag w">in corso</span></td></tr>
+      <tr><td>Espositori</td><td>88</td><td>110</td><td>+25,0%</td><td>50 · esempio</td></tr>
+      <tr><td>Ricavi (IVA esclusa)</td><td>706.310 €</td><td>821.731 €</td><td>+16,3%</td><td>424.452 € · esempio</td></tr>
+      <tr><td>Spazio venduto (m²)</td><td>66,1%</td><td>70,8%</td><td>+4,7 punti</td><td>34,7% · esempio</td></tr>
+      <tr><td>Ricavo per m² venduto</td><td>233 €</td><td>248 €</td><td>+6,3%</td><td>262 € · esempio</td></tr>
+      <tr><td>Ricavo per m² disponibile</td><td>154 €</td><td>176 €</td><td>+13,9%</td><td>91 € · esempio</td></tr>
+      <tr><td>Tasso di rinnovo</td><td>non disponibile</td><td>79,5%</td><td>—</td><td>da confermare</td></tr>
+      <tr><td>Picco di presenza stimata</td><td>circa 15.900</td><td>circa 19.200</td><td>+21,3%</td><td><span class="tag w">in corso</span></td></tr>
+      <tr><td>Costo per contatto</td><td>non disponibile</td><td>391 €</td><td>—</td><td><span class="tag w">in corso</span></td></tr>
+    </table>
+    <p class="note">«Non disponibile» è un dato che non esiste (nel 2024 non c'erano edizioni precedenti né scanner agli stand), non uno zero. Ogni riga arriva da <code>mart.confronto_edizioni</code>, con la colonna <code>stato_dati</code> che decide l'etichetta dell'ultima colonna.</p>
+  </div>
+</section>
+
+</main>
+<script>
+  document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === b.dataset.p));
+  }));
+</script>
+</body>
+</html>
