@@ -1,0 +1,23 @@
+/* Galleria a fisarmonica. La larghezza dei pannelli (flex-grow) la anima gsap. */
+.accordion-gallery { display: flex; gap: 10px; width: 100%; perspective: 1400px; }
+.accordion-gallery--vertical { flex-direction: column; }
+.ag-panel { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden; border-radius: 16px; background: var(--superficie); cursor: pointer; }
+.ag-panel--active { cursor: default; }
+.ag-panel:focus-visible { outline-offset: -4px; }
+
+.ag-panel__media { --ag-gray: 1; --ag-dim: .35; position: absolute; left: 50%; top: 50%; width: var(--ag-media-size, 320px); height: 100%; filter: grayscale(var(--ag-gray)) brightness(calc(1 - var(--ag-dim))); }
+.accordion-gallery--vertical .ag-panel__media { width: 100%; height: var(--ag-media-size, 320px); }
+.ag-panel__media img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.ag-panel__overlay { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(transparent 45%, rgba(8, 10, 16, .8)); }
+.ag-panel--active .ag-panel__overlay { background: linear-gradient(transparent 18%, rgba(8, 10, 16, .72) 55%, rgba(8, 10, 16, .96)); }
+
+/* nome in verticale sui pannelli chiusi */
+.ag-nome { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%) rotate(180deg); writing-mode: vertical-rl; white-space: nowrap; font-family: var(--titoli); font-weight: 700; font-size: 22px; text-shadow: 0 2px 10px rgba(0, 0, 0, .9); transition: opacity .25s; pointer-events: none; }
+.ag-panel--active .ag-nome { opacity: 0; }
+
+/* dettagli del pannello aperto: larghezza fissa, così il testo non va a capo di continuo mentre si allarga */
+.ag-dettagli { position: absolute; left: 28px; bottom: 24px; width: min(540px, var(--ag-aperto, 400px) - 56px); display: grid; gap: 10px; justify-items: start; opacity: 0; visibility: hidden; transform: translateY(16px); transition: opacity .2s, transform .2s, visibility 0s .2s; }
+.ag-panel--active .ag-dettagli { opacity: 1; visibility: visible; transform: none; transition: opacity .4s .2s, transform .4s .2s, visibility 0s; }
+
+.accordion-gallery--vertical .ag-nome { bottom: auto; top: 50%; left: 18px; transform: translateY(-50%); writing-mode: horizontal-tb; font-size: 18px; }
+.accordion-gallery--vertical .ag-dettagli { left: 18px; right: 18px; bottom: 16px; width: auto; gap: 8px; }
