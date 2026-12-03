@@ -1,0 +1,114 @@
+Set(varQuanti; If(IsBlank(LookUp(Preventivo; Edizione = 2026)); 2; 50));;
+ForAll(
+    FirstN(
+        Table(
+            {e:"ESP901";s:"P1-C01";di:Date(2026;1;29);df:Date(2026;2;16);l:4072;sc:0;im:4072;righe:Table({n:1;v:"SPAZIO-P1";t:"Area espositiva Console & PC - stand P1-C01";q:18;u:190;i:3420};{n:2;v:"MAGG-ANGOLO";t:"Maggiorazione stand angolo";q:1;u:342;i:342};{n:3;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:4;v:"EX-PARK";t:"Parcheggio carico/scarico";q:1;u:60;i:60})};
+            {e:"ESP902";s:"P2-C11";di:Date(2026;2;14);df:Date(2026;2;20);l:17590;sc:0,05;im:16710,5;righe:Table({n:1;v:"SPAZIO-P2";t:"Area espositiva Esports & Community - stand P2-C11";q:12;u:170;i:2040};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-ARR";t:"Arredo base (al m²)";q:12;u:25;i:300};{n:4;v:"SP-TORNEO";t:"Sponsor torneo esports";q:1;u:15000;i:15000})};
+            {e:"ESP903";s:"P1-B12";di:Date(2026;2;12);df:Date(2026;2;23);l:8716;sc:0;im:8716;righe:Table({n:1;v:"SPAZIO-P1";t:"Area espositiva Console & PC - stand P1-B12";q:36;u:190;i:6840};{n:2;v:"MAGG-PENISOLA";t:"Maggiorazione stand penisola";q:1;u:1026;i:1026};{n:3;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:4;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600})};
+            {e:"ESP904";s:"P3-B14";di:Date(2026;2;23);df:Date(2026;3;4);l:2350;sc:0;im:2350;righe:Table({n:1;v:"SPAZIO-P3";t:"Area espositiva Indie, Retro & Cosplay - stand P3-B14";q:12;u:125;i:1500};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600})};
+            {e:"ESP905";s:"P1-B14";di:Date(2026;2;23);df:Date(2026;3;5);l:14274;sc:0,05;im:13560,3;righe:Table({n:1;v:"SPAZIO-P1";t:"Area espositiva Console & PC - stand P1-B14";q:64;u:190;i:12160};{n:2;v:"MAGG-PENISOLA";t:"Maggiorazione stand penisola";q:1;u:1824;i:1824};{n:3;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:4;v:"EX-PASS";t:"Pass espositore aggiuntivo";q:2;u:20;i:40})};
+            {e:"ESP906";s:"P3-B15";di:Date(2026;3;1);df:Date(2026;3;20);l:1975;sc:0,05;im:1876,25;righe:Table({n:1;v:"SPAZIO-P3";t:"Area espositiva Indie, Retro & Cosplay - stand P3-B15";q:9;u:125;i:1125};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600})};
+            {e:"ESP907";s:"P2-C06";di:Date(2026;3;22);df:Date(2026;4;4);l:3310;sc:0,05;im:3144,5;righe:Table({n:1;v:"SPAZIO-P2";t:"Area espositiva Esports & Community - stand P2-C06";q:18;u:170;i:3060};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250})};
+            {e:"ESP908";s:"P2-C09";di:Date(2026;3;19);df:Date(2026;4;6);l:4216;sc:0;im:4216;righe:Table({n:1;v:"SPAZIO-P2";t:"Area espositiva Esports & Community - stand P2-C09";q:18;u:170;i:3060};{n:2;v:"MAGG-ANGOLO";t:"Maggiorazione stand angolo";q:1;u:306;i:306};{n:3;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:4;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600})};
+            {e:"ESP909";s:"P2-C01";di:Date(2026;3;27);df:Date(2026;4;7);l:2710;sc:0;im:2710;righe:Table({n:1;v:"SPAZIO-P2";t:"Area espositiva Esports & Community - stand P2-C01";q:12;u:170;i:2040};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-ARR";t:"Arredo base (al m²)";q:12;u:25;i:300};{n:4;v:"EX-PASS";t:"Pass espositore aggiuntivo";q:6;u:20;i:120})};
+            {e:"ESP910";s:"P2-A09";di:Date(2026;4;18);df:Date(2026;5;1);l:12882;sc:0;im:12882;righe:Table({n:1;v:"SPAZIO-P2";t:"Area espositiva Esports & Community - stand P2-A09";q:64;u:170;i:10880};{n:2;v:"MAGG-PENISOLA";t:"Maggiorazione stand penisola";q:1;u:1632;i:1632};{n:3;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:4;v:"EX-PARK";t:"Parcheggio carico/scarico";q:2;u:60;i:120})};
+            {e:"ESP911";s:"P3-B01";di:Date(2026;4;17);df:Date(2026;5;3);l:2260;sc:0;im:2260;righe:Table({n:1;v:"SPAZIO-P3";t:"Area espositiva Indie, Retro & Cosplay - stand P3-B01";q:9;u:125;i:1125};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600};{n:4;v:"EX-ARR";t:"Arredo base (al m²)";q:9;u:25;i:225};{n:5;v:"EX-PARK";t:"Parcheggio carico/scarico";q:1;u:60;i:60})};
+            {e:"ESP912";s:"P2-C03";di:Date(2026;5;5);df:Date(2026;5;20);l:4930;sc:0,1;im:4437;righe:Table({n:1;v:"SPAZIO-P2";t:"Area espositiva Esports & Community - stand P2-C03";q:24;u:170;i:4080};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-ARR";t:"Arredo base (al m²)";q:24;u:25;i:600})};
+            {e:"ESP913";s:"P2-B14";di:Date(2026;5;13);df:Date(2026;5;26);l:5530;sc:0;im:5530;righe:Table({n:1;v:"SPAZIO-P2";t:"Area espositiva Esports & Community - stand P2-B14";q:24;u:170;i:4080};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600};{n:4;v:"EX-ARR";t:"Arredo base (al m²)";q:24;u:25;i:600})};
+            {e:"ESP914";s:"P3-B08";di:Date(2026;5;13);df:Date(2026;5;29);l:2240;sc:0,15;im:1904;righe:Table({n:1;v:"SPAZIO-P3";t:"Area espositiva Indie, Retro & Cosplay - stand P3-B08";q:9;u:125;i:1125};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600};{n:4;v:"EX-ARR";t:"Arredo base (al m²)";q:9;u:25;i:225};{n:5;v:"EX-PASS";t:"Pass espositore aggiuntivo";q:2;u:20;i:40})};
+            {e:"ESP915";s:"P3-A09";di:Date(2026;5;15);df:Date(2026;5;30);l:1375;sc:0;im:1375;righe:Table({n:1;v:"SPAZIO-P3";t:"Area espositiva Indie, Retro & Cosplay - stand P3-A09";q:9;u:125;i:1125};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250})};
+            {e:"ESP916";s:"P3-A15";di:Date(2026;6;15);df:Date(2026;6;28);l:1870;sc:0;im:1870;righe:Table({n:1;v:"SPAZIO-P3";t:"Area espositiva Indie, Retro & Cosplay - stand P3-A15";q:12;u:125;i:1500};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-PARK";t:"Parcheggio carico/scarico";q:2;u:60;i:120})};
+            {e:"ESP917";s:"P3-A14";di:Date(2026;6;24);df:Date(2026;6;29);l:1600;sc:0;im:1600;righe:Table({n:1;v:"SPAZIO-P3";t:"Area espositiva Indie, Retro & Cosplay - stand P3-A14";q:9;u:125;i:1125};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-ARR";t:"Arredo base (al m²)";q:9;u:25;i:225})};
+            {e:"ESP918";s:"P2-B06";di:Date(2026;6;17);df:Date(2026;7;2);l:7090;sc:0,1;im:6381;righe:Table({n:1;v:"SPAZIO-P2";t:"Area espositiva Esports & Community - stand P2-B06";q:36;u:170;i:6120};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600};{n:4;v:"EX-PARK";t:"Parcheggio carico/scarico";q:2;u:60;i:120})};
+            {e:"ESP919";s:"P3-A12";di:Date(2026;6;25);df:Date(2026;7;3);l:1712,5;sc:0;im:1712,5;righe:Table({n:1;v:"SPAZIO-P3";t:"Area espositiva Indie, Retro & Cosplay - stand P3-A12";q:9;u:125;i:1125};{n:2;v:"MAGG-ANGOLO";t:"Maggiorazione stand angolo";q:1;u:112,5;i:112,5};{n:3;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:4;v:"EX-ARR";t:"Arredo base (al m²)";q:9;u:25;i:225})};
+            {e:"ESP920";s:"P3-C12";di:Date(2026;6;30);df:Date(2026;7;14);l:4750;sc:0,05;im:4512,5;righe:Table({n:1;v:"SPAZIO-P3";t:"Area espositiva Indie, Retro & Cosplay - stand P3-C12";q:6;u:125;i:750};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600};{n:4;v:"EX-ARR";t:"Arredo base (al m²)";q:6;u:25;i:150};{n:5;v:"SP-SOCIAL";t:"Pacchetto contenuti social";q:1;u:3000;i:3000})};
+            {e:"ESP921";s:"P2-C05";di:Date(2026;7;4);df:Date(2026;7;16);l:7126;sc:0,1;im:6413,4;righe:Table({n:1;v:"SPAZIO-P2";t:"Area espositiva Esports & Community - stand P2-C05";q:18;u:170;i:3060};{n:2;v:"MAGG-ANGOLO";t:"Maggiorazione stand angolo";q:1;u:306;i:306};{n:3;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:4;v:"EX-ARR";t:"Arredo base (al m²)";q:18;u:25;i:450};{n:5;v:"EX-PASS";t:"Pass espositore aggiuntivo";q:3;u:20;i:60};{n:6;v:"SP-SOCIAL";t:"Pacchetto contenuti social";q:1;u:3000;i:3000})};
+            {e:"ESP922";s:"P2-A12";di:Date(2026;7;6);df:Date(2026;7;23);l:22860;sc:0;im:22860;righe:Table({n:1;v:"SPAZIO-P2";t:"Area espositiva Esports & Community - stand P2-A12";q:120;u:170;i:20400};{n:2;v:"MAGG-ANGOLO";t:"Maggiorazione stand angolo";q:1;u:2040;i:2040};{n:3;v:"EX-EL6";t:"Allaccio elettrico 6 kW";q:1;u:420;i:420})};
+            {e:"ESP923";s:"P3-C15";di:Date(2026;7;13);df:Date(2026;7;28);l:2200;sc:0,05;im:2090;righe:Table({n:1;v:"SPAZIO-P3";t:"Area espositiva Indie, Retro & Cosplay - stand P3-C15";q:9;u:125;i:1125};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600};{n:4;v:"EX-ARR";t:"Arredo base (al m²)";q:9;u:25;i:225})};
+            {e:"ESP924";s:"P1-A01";di:Date(2026;8;6);df:Date(2026;8;19);l:8750;sc:0,05;im:8312,5;righe:Table({n:1;v:"SPAZIO-P1";t:"Area espositiva Console & PC - stand P1-A01";q:36;u:190;i:6840};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600};{n:4;v:"EX-ARR";t:"Arredo base (al m²)";q:36;u:25;i:900};{n:5;v:"EX-PASS";t:"Pass espositore aggiuntivo";q:8;u:20;i:160})};
+            {e:"ESP925";s:"P2-C08";di:Date(2026;8;4);df:Date(2026;8;24);l:2650;sc:0;im:2650;righe:Table({n:1;v:"SPAZIO-P2";t:"Area espositiva Esports & Community - stand P2-C08";q:12;u:170;i:2040};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-ARR";t:"Arredo base (al m²)";q:12;u:25;i:300};{n:4;v:"EX-PARK";t:"Parcheggio carico/scarico";q:1;u:60;i:60})};
+            {e:"ESP926";s:"P1-A11";di:Date(2026;8;23);df:Date(2026;9;9);l:8116;sc:0;im:8116;righe:Table({n:1;v:"SPAZIO-P1";t:"Area espositiva Console & PC - stand P1-A11";q:36;u:190;i:6840};{n:2;v:"MAGG-PENISOLA";t:"Maggiorazione stand penisola";q:1;u:1026;i:1026};{n:3;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250})};
+            {e:"ESP927";s:"P1-A15";di:Date(2026;8;21);df:Date(2026;9;9);l:14010;sc:0;im:14010;righe:Table({n:1;v:"SPAZIO-P1";t:"Area espositiva Console & PC - stand P1-A15";q:64;u:190;i:12160};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-ARR";t:"Arredo base (al m²)";q:64;u:25;i:1600})};
+            {e:"ESP928";s:"P1-C07";di:Date(2026;9;4);df:Date(2026;9;14);l:7774;sc:0;im:7774;righe:Table({n:1;v:"SPAZIO-P1";t:"Area espositiva Console & PC - stand P1-C07";q:36;u:190;i:6840};{n:2;v:"MAGG-ANGOLO";t:"Maggiorazione stand angolo";q:1;u:684;i:684};{n:3;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250})};
+            {e:"ESP929";s:"P1-A13";di:Date(2026;9;3);df:Date(2026;9;21);l:20170;sc:0;im:20170;righe:Table({n:1;v:"SPAZIO-P1";t:"Area espositiva Console & PC - stand P1-A13";q:64;u:190;i:12160};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-ARR";t:"Arredo base (al m²)";q:64;u:25;i:1600};{n:4;v:"EX-PASS";t:"Pass espositore aggiuntivo";q:8;u:20;i:160};{n:5;v:"SP-INDIE";t:"Sponsor Indie Showcase";q:1;u:6000;i:6000})};
+            {e:"ESP930";s:"P2-B01";di:Date(2026;9;20);df:Date(2026;9;25);l:11494;sc:0,05;im:10919,3;righe:Table({n:1;v:"SPAZIO-P2";t:"Area espositiva Esports & Community - stand P2-B01";q:48;u:170;i:8160};{n:2;v:"MAGG-PENISOLA";t:"Maggiorazione stand penisola";q:1;u:1224;i:1224};{n:3;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:4;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600};{n:5;v:"EX-ARR";t:"Arredo base (al m²)";q:48;u:25;i:1200};{n:6;v:"EX-PARK";t:"Parcheggio carico/scarico";q:1;u:60;i:60})};
+            {e:"ESP931";s:"P1-A02";di:Date(2026;9;9);df:Date(2026;9;26);l:15450;sc:0;im:15450;righe:Table({n:1;v:"SPAZIO-P1";t:"Area espositiva Console & PC - stand P1-A02";q:64;u:190;i:12160};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-PASS";t:"Pass espositore aggiuntivo";q:2;u:20;i:40};{n:4;v:"SP-SOCIAL";t:"Pacchetto contenuti social";q:1;u:3000;i:3000})};
+            {e:"ESP932";s:"P3-A03";di:Date(2026;9;11);df:Date(2026;9;28);l:1810;sc:0,05;im:1719,5;righe:Table({n:1;v:"SPAZIO-P3";t:"Area espositiva Indie, Retro & Cosplay - stand P3-A03";q:12;u:125;i:1500};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-PARK";t:"Parcheggio carico/scarico";q:1;u:60;i:60})};
+            {e:"ESP933";s:"P3-B13";di:Date(2026;9;24);df:Date(2026;10;4);l:10200;sc:0,05;im:9690;righe:Table({n:1;v:"SPAZIO-P3";t:"Area espositiva Indie, Retro & Cosplay - stand P3-B13";q:9;u:125;i:1125};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600};{n:4;v:"EX-ARR";t:"Arredo base (al m²)";q:9;u:25;i:225};{n:5;v:"SP-COSPLAY";t:"Sponsor contest cosplay";q:1;u:8000;i:8000})};
+            {e:"ESP934";s:"P3-A02";di:Date(2026;9;15);df:Date(2026;10;5);l:2710;sc:0;im:2710;righe:Table({n:1;v:"SPAZIO-P3";t:"Area espositiva Indie, Retro & Cosplay - stand P3-A02";q:16;u:125;i:2000};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-ARR";t:"Arredo base (al m²)";q:16;u:25;i:400};{n:4;v:"EX-PARK";t:"Parcheggio carico/scarico";q:1;u:60;i:60})};
+            {e:"ESP935";s:"P1-C11";di:Date(2026;9;28);df:Date(2026;10;8);l:4810;sc:0,05;im:4569,5;righe:Table({n:1;v:"SPAZIO-P1";t:"Area espositiva Console & PC - stand P1-C11";q:24;u:190;i:4560};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250})};
+            {e:"ESP936";s:"P3-C13";di:Date(2026;10;3);df:Date(2026;10;8);l:1640;sc:0,05;im:1558;righe:Table({n:1;v:"SPAZIO-P3";t:"Area espositiva Indie, Retro & Cosplay - stand P3-C13";q:6;u:125;i:750};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600};{n:4;v:"EX-PASS";t:"Pass espositore aggiuntivo";q:2;u:20;i:40})};
+            {e:"ESP937";s:"P2-A06";di:Date(2026;9;27);df:Date(2026;10;12);l:13998;sc:0,05;im:13298,1;righe:Table({n:1;v:"SPAZIO-P2";t:"Area espositiva Esports & Community - stand P2-A06";q:64;u:170;i:10880};{n:2;v:"MAGG-ANGOLO";t:"Maggiorazione stand angolo";q:1;u:1088;i:1088};{n:3;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:4;v:"EX-ARR";t:"Arredo base (al m²)";q:64;u:25;i:1600};{n:5;v:"EX-PASS";t:"Pass espositore aggiuntivo";q:6;u:20;i:120};{n:6;v:"EX-PARK";t:"Parcheggio carico/scarico";q:1;u:60;i:60})};
+            {e:"ESP938";s:"P1-C03";di:Date(2026;10;11);df:Date(2026;10;19);l:7210;sc:0;im:7210;righe:Table({n:1;v:"SPAZIO-P1";t:"Area espositiva Console & PC - stand P1-C03";q:36;u:190;i:6840};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-PASS";t:"Pass espositore aggiuntivo";q:6;u:20;i:120})};
+            {e:"ESP939";s:"P1-C15";di:Date(2026;9;30);df:Date(2026;10;19);l:5410;sc:0,05;im:5139,5;righe:Table({n:1;v:"SPAZIO-P1";t:"Area espositiva Console & PC - stand P1-C15";q:24;u:190;i:4560};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-ARR";t:"Arredo base (al m²)";q:24;u:25;i:600})};
+            {e:"ESP940";s:"P2-A01";di:Date(2026;10;9);df:Date(2026;10;22);l:21520;sc:0,2;im:17216;righe:Table({n:1;v:"SPAZIO-P2";t:"Area espositiva Esports & Community - stand P2-A01";q:120;u:170;i:20400};{n:2;v:"EX-EL6";t:"Allaccio elettrico 6 kW";q:1;u:420;i:420};{n:3;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600};{n:4;v:"EX-PASS";t:"Pass espositore aggiuntivo";q:5;u:20;i:100})};
+            {e:"ESP941";s:"P2-A04";di:Date(2026;10;4);df:Date(2026;10;24);l:26660;sc:0,15;im:22661;righe:Table({n:1;v:"SPAZIO-P2";t:"Area espositiva Esports & Community - stand P2-A04";q:120;u:170;i:20400};{n:2;v:"MAGG-ISOLA";t:"Maggiorazione stand isola";q:1;u:5100;i:5100};{n:3;v:"EX-EL6";t:"Allaccio elettrico 6 kW";q:1;u:420;i:420};{n:4;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600};{n:5;v:"EX-PASS";t:"Pass espositore aggiuntivo";q:7;u:20;i:140})};
+            {e:"ESP942";s:"P2-B09";di:Date(2026;10;12);df:Date(2026;10;28);l:8028;sc:0;im:8028;righe:Table({n:1;v:"SPAZIO-P2";t:"Area espositiva Esports & Community - stand P2-B09";q:36;u:170;i:6120};{n:2;v:"MAGG-PENISOLA";t:"Maggiorazione stand penisola";q:1;u:918;i:918};{n:3;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:4;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600};{n:5;v:"EX-PASS";t:"Pass espositore aggiuntivo";q:7;u:20;i:140})};
+            {e:"ESP943";s:"P3-C14";di:Date(2026;10;20);df:Date(2026;10;29);l:850;sc:0;im:850;righe:Table({n:1;v:"SPAZIO-P3";t:"Area espositiva Indie, Retro & Cosplay - stand P3-C14";q:4;u:125;i:500};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-ARR";t:"Arredo base (al m²)";q:4;u:25;i:100})};
+            {e:"ESP944";s:"P1-A10";di:Date(2026;10;21);df:Date(2026;10;30);l:26644;sc:0;im:26644;righe:Table({n:1;v:"SPAZIO-P1";t:"Area espositiva Console & PC - stand P1-A10";q:96;u:190;i:18240};{n:2;v:"MAGG-ANGOLO";t:"Maggiorazione stand angolo";q:1;u:1824;i:1824};{n:3;v:"EX-EL6";t:"Allaccio elettrico 6 kW";q:1;u:420;i:420};{n:4;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600};{n:5;v:"EX-ARR";t:"Arredo base (al m²)";q:96;u:25;i:2400};{n:6;v:"EX-PASS";t:"Pass espositore aggiuntivo";q:8;u:20;i:160};{n:7;v:"SP-SOCIAL";t:"Pacchetto contenuti social";q:1;u:3000;i:3000})};
+            {e:"ESP945";s:"P1-C14";di:Date(2026;10;16);df:Date(2026;11;4);l:5530;sc:0,05;im:5253,5;righe:Table({n:1;v:"SPAZIO-P1";t:"Area espositiva Console & PC - stand P1-C14";q:24;u:190;i:4560};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600};{n:4;v:"EX-PARK";t:"Parcheggio carico/scarico";q:2;u:60;i:120})};
+            {e:"ESP946";s:"P1-A12";di:Date(2026;10;17);df:Date(2026;11;6);l:11338;sc:0,15;im:9637,3;righe:Table({n:1;v:"SPAZIO-P1";t:"Area espositiva Console & PC - stand P1-A12";q:48;u:190;i:9120};{n:2;v:"MAGG-PENISOLA";t:"Maggiorazione stand penisola";q:1;u:1368;i:1368};{n:3;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:4;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600})};
+            {e:"ESP947";s:"P3-C07";di:Date(2026;11;5);df:Date(2026;11;10);l:1550;sc:0,1;im:1395;righe:Table({n:1;v:"SPAZIO-P3";t:"Area espositiva Indie, Retro & Cosplay - stand P3-C07";q:4;u:125;i:500};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600};{n:4;v:"EX-ARR";t:"Arredo base (al m²)";q:4;u:25;i:100};{n:5;v:"EX-PASS";t:"Pass espositore aggiuntivo";q:5;u:20;i:100})};
+            {e:"ESP948";s:"P2-B12";di:Date(2026;11;3);df:Date(2026;11;23);l:8188;sc:0,1;im:7369,2;righe:Table({n:1;v:"SPAZIO-P2";t:"Area espositiva Esports & Community - stand P2-B12";q:36;u:170;i:6120};{n:2;v:"MAGG-PENISOLA";t:"Maggiorazione stand penisola";q:1;u:918;i:918};{n:3;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:4;v:"EX-ARR";t:"Arredo base (al m²)";q:36;u:25;i:900})};
+            {e:"ESP949";s:"P1-C08";di:Date(2026;11;15);df:Date(2026;11;28);l:19612;sc:0;im:19612;righe:Table({n:1;v:"SPAZIO-P1";t:"Area espositiva Console & PC - stand P1-C08";q:18;u:190;i:3420};{n:2;v:"MAGG-ANGOLO";t:"Maggiorazione stand angolo";q:1;u:342;i:342};{n:3;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:4;v:"EX-FIBRA";t:"Connessione fibra dedicata";q:1;u:600;i:600};{n:5;v:"SP-TORNEO";t:"Sponsor torneo esports";q:1;u:15000;i:15000})};
+            {e:"ESP950";s:"P3-B03";di:Date(2026;11;13);df:Date(2026;11;29);l:41375;sc:0,05;im:39306,25;righe:Table({n:1;v:"SPAZIO-P3";t:"Area espositiva Indie, Retro & Cosplay - stand P3-B03";q:9;u:125;i:1125};{n:2;v:"EX-EL3";t:"Allaccio elettrico 3 kW";q:1;u:250;i:250};{n:3;v:"SP-STAGE";t:"Naming Main Stage";q:1;u:40000;i:40000})}
+        );
+        varQuanti
+    ) As c;
+    With(
+        {
+            esp: LookUp(Espositori; Codice = c.e);
+            st: LookUp(Stand; Codice = c.s)
+        };
+        If(
+            IsBlank(esp) || IsBlank(st);
+            Notify("Manca espositore o stand: " & c.e & " " & c.s; NotificationType.Error);
+            IsBlank(LookUp(Preventivo; Espositore.Codice = c.e));
+            With(
+                {
+                    prev: Patch(
+                        Preventivo;
+                        Defaults(Preventivo);
+                        {
+                            Espositore: esp;
+                            Stand: st;
+                            Edizione: 2026;
+                            'Stato (kteam_stato)': LookUp(Choices([@Preventivo].'Stato (kteam_stato)'); Text(Value) = "Inviato").Value;
+                            'Data invio': c.di;
+                            'Data firma': c.df;
+                            'Imponibile listino': c.l;
+                            'Sconto %': c.sc;
+                            Imponibile: c.im;
+                            Rinnovo: false;
+                            'Esito invio': LookUp(Choices([@Preventivo].'Esito invio'); Text(Value) = "Da inviare").Value
+                        }
+                    )
+                };
+                If(
+                    !IsBlank(prev);
+                    ForAll(
+                        c.righe As r;
+                        Patch(
+                            'Righe contratto';
+                            Defaults('Righe contratto');
+                            {
+                                Preventivo: prev;
+                                'N. riga': r.n;
+                                Voce: LookUp('Voce di listino'; Codice = r.v && Edizione = 2026);
+                                Descrizione: r.t;
+                                Quantità: r.q;
+                                'Prezzo unitario': r.u;
+                                Importo: r.i
+                            }
+                        )
+                    )
+                )
+            )
+        )
+    )
+);;
+If(
+    IsEmpty(Errors(Preventivo)) && IsEmpty(Errors('Righe contratto'));
+    Notify("Fatto: controlla le tabelle"; NotificationType.Success);
+    Notify("Errore: " & First(Errors(Preventivo)).Message & " " & First(Errors('Righe contratto')).Message; NotificationType.Error)
+)
