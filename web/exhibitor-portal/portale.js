@@ -104,11 +104,20 @@
       $("edizione").options[0].textContent = `la più recente (${s.edizione})`;
     }
     const senzaScanner = !s.con_scanner;
-    avviso(senzaScanner
-      ? `Nel ${s.edizione} il tuo stand non aveva lo scanner: non ci sono visite né contatti da mostrare.`
-      : "");
+    let testo = "";
+    if (senzaScanner) {
+      testo = daVenire(s.edizione)
+        ? `Per il ${s.edizione} non ci sono ancora dati: visite e contatti compaiono durante la fiera.`
+        : `Nel ${s.edizione} il tuo stand non aveva lo scanner: non ci sono visite né contatti da mostrare.`;
+    }
+    avviso(testo);
     $("riquadro-visite").hidden = senzaScanner;
     $("riquadro-contatti").hidden = senzaScanner;
+  }
+
+  // La fiera e' a dicembre: l'edizione dell'anno in corso non e' ancora finita.
+  function daVenire(edizione) {
+    return edizione >= new Date().getFullYear();
   }
 
   function disegnaNumeri(v, c) {
@@ -143,8 +152,8 @@
     $("nota-riepilogo").textContent = nota;
     $("nota-riepilogo").hidden = !nota;
 
-    // l'invito al rinnovo ha senso dopo aver esposto: con dei dati, o in un'edizione senza scanner
-    const mostra = Boolean(r) && (r.visite !== null || !s.con_scanner);
+    // l'invito al rinnovo ha senso dopo aver esposto: con dei dati, o in un'edizione passata senza scanner
+    const mostra = Boolean(r) && (r.visite !== null || (!s.con_scanner && !daVenire(r.edizione)));
     $("rinnovo").hidden = !mostra;
     if (!mostra) return;
     const prelazione = r.rinnovo.prelazione;
