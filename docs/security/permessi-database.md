@@ -45,7 +45,7 @@ Gli endpoint `/portale` filtrano già sull'espositore del token (D8). In più, i
 
 1. ogni lettura del portale passa da `it.arcade.access.ExhibitorScope`: transazione in sola lettura, `SET LOCAL ROLE arcade_portale`, espositore del token in `arcade.espositore` (solo per quella transazione);
 2. `arcade_portale` non ha accesso a `mart`, `core`, `staging`, `qualita`: può solo eseguire le funzioni `portale.*` (`db/permissions/R__92_portale.sql`);
-3. `portale.visite_stand_oraria()`, `portale.confronto_padiglione_stand()`, `portale.contatti_stand()`, `portale.contatti_stand_profilo()` restituiscono le righe della vista `mart` con lo stesso nome **solo per l'espositore della sessione**; senza espositore in sessione, nessuna riga.
+3. `portale.visite_stand_oraria()`, `portale.confronto_padiglione_stand()`, `portale.contatti_stand()`, `portale.contatti_stand_profilo()` restituiscono le righe della vista `mart` con lo stesso nome **solo per l'espositore della sessione**; senza espositore in sessione, nessuna riga. Lo stesso fa `portale.riepilogo_espositore()` per `mart.riepilogo_espositore` (POR-10, `R__94_portale_riepilogo.sql`, test `t015`).
 
 Perché non la *Row Level Security* sulle tabelle `core`: le viste `mart` calcolano anche valori tra espositori (media del padiglione per il confronto, celle sotto soglia oscurate). Filtrare le tabelle prima del calcolo darebbe a ogni espositore una media fatta solo sul suo stand. Il filtro sta quindi sulle righe in uscita, dopo il calcolo: il KPI resta uno, in `mart`. Sono funzioni e non viste perché le viste `mart` si ricreano con `DROP VIEW … CASCADE`, che cancellerebbe viste costruite sopra.
 

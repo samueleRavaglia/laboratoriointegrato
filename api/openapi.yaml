@@ -1065,11 +1065,11 @@ paths:
         - Portale
       operationId: getMyPostShowSummary
       summary: Riepilogo post-fiera e rinnovo
-      x-stato: proposta
-      x-task: POR-10, COM-14
+      x-stato: confermato
+      x-task: POR-10
       x-ruoli:
         - ESPOSITORE
-      description: "Il confronto con l'anno prima è possibile solo se lo stand aveva lo scanner (le visite esistono dal 2025); altrimenti i campi sono null. Le informazioni di prelazione arrivano dal back-office."
+      description: "Senza scanner visite e contatti sono null, mai 0. Il confronto con l'anno prima c'è solo se l'espositore aveva dati nell'edizione precedente. prelazione è true finché non ha un contratto per un'edizione successiva; la scadenza non è ancora nel database (null)."
       parameters:
         - $ref: "#/components/parameters/EdizionePortale"
       responses:
@@ -2086,6 +2086,7 @@ components:
           $ref: "#/components/schemas/Edizione"
         visite:
           type: integer
+          nullable: true
         visite_anno_prima:
           type: integer
           nullable: true
@@ -2106,6 +2107,7 @@ components:
               type: integer
         contatti_esportabili:
           type: integer
+          nullable: true
         rinnovo:
           type: object
           properties:

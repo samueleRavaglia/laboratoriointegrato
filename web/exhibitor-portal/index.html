@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Area espositori · ARCADE Milano</title>
+<meta name="theme-color" content="#0f141c">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="portale.css">
 <script src="../shared/api.js" defer></script>
 <script src="../shared/formato.js" defer></script>
@@ -11,14 +16,17 @@
 </head>
 <body>
 <!--
-  Area espositori (POR-04, POR-07): le visite e i contatti del proprio stand, mai quelli degli altri.
+  Area espositori (POR-04, POR-07, riepilogo POR-10): le visite e i contatti del proprio stand, mai quelli degli altri.
   L'espositore e' quello del token: la pagina non sceglie nulla per conto di chi guarda (D8).
   Testi fissi qui, valori riempiti da portale.js negli elementi con id. Nessun calcolo nel browser (D4).
 -->
 
 <section id="accesso" class="accesso" hidden>
+  <div class="vetrina">
+    <p class="vetrina-testo">La tua fiera,<br><b>in numeri.</b></p>
+  </div>
   <form id="modulo-accesso" class="modulo">
-    <p class="marchio">ARCADE Milano</p>
+    <p class="marchio"><img src="logo.svg" alt="" width="52" height="32"><span>ARCADE <b>Milano</b></span></p>
     <h1>Area espositori</h1>
     <p>Le visite e i contatti raccolti al tuo stand. Accedi con il codice espositore che trovi nel contratto (per esempio ESP042).</p>
     <label for="utente">Codice espositore</label>
@@ -31,12 +39,8 @@
 </section>
 
 <div id="pagina" class="pagina" hidden>
-  <header class="testa">
-    <div>
-      <p class="marchio">ARCADE Milano · Area espositori</p>
-      <h1 id="ragione-sociale">—</h1>
-      <p class="sotto" id="descrizione-stand">—</p>
-    </div>
+  <header class="barra">
+    <p class="marchio"><img src="logo.svg" alt="" width="52" height="32"><span>ARCADE <b>Milano</b></span></p>
     <div class="comandi">
       <label for="edizione">Edizione</label>
       <select id="edizione">
@@ -49,24 +53,40 @@
     </div>
   </header>
 
+  <div class="testa">
+    <p class="occhiello">Area espositori</p>
+    <h1 id="ragione-sociale">—</h1>
+    <p class="sotto" id="descrizione-stand">—</p>
+  </div>
+
   <p id="avviso" class="avviso" hidden></p>
 
   <main id="contenuto">
-    <section class="numeri" aria-label="Numeri principali">
-      <div class="numero">
-        <span class="etichetta">Visite al tuo stand</span>
-        <span class="valore" id="visite-totale">—</span>
-        <span class="nota">scansioni registrate dallo scanner: una persona può passare più volte</span>
-      </div>
-      <div class="numero">
-        <span class="etichetta">Contatti raccolti</span>
-        <span class="valore" id="contatti-raccolti">—</span>
-        <span class="nota">persone che hanno lasciato il contatto allo stand</span>
-      </div>
-      <div class="numero">
-        <span class="etichetta">Contatti che puoi usare</span>
-        <span class="valore" id="contatti-esportabili">—</span>
-        <span class="nota">con consenso esplicito e maggiorenni: <span id="contatti-esclusi">—</span></span>
+    <section aria-labelledby="titolo-riepilogo" class="riepilogo">
+      <h2 id="titolo-riepilogo">Il riepilogo del tuo stand</h2>
+      <p class="nota" id="nota-riepilogo" hidden></p>
+      <div class="numeri">
+        <div class="numero">
+          <span class="etichetta">Visite al tuo stand</span>
+          <span class="valore" id="visite-totale">—</span>
+          <span class="variazione" id="visite-variazione" hidden></span>
+          <span class="nota">scansioni registrate dallo scanner: una persona può passare più volte</span>
+        </div>
+        <div class="numero" id="numero-momento">
+          <span class="etichetta">Il momento migliore</span>
+          <span class="valore" id="momento-ora">—</span>
+          <span class="nota" id="momento-giorno">l'ora con più visite</span>
+        </div>
+        <div class="numero">
+          <span class="etichetta">Contatti raccolti</span>
+          <span class="valore" id="contatti-raccolti">—</span>
+          <span class="nota">persone che hanno lasciato il contatto allo stand</span>
+        </div>
+        <div class="numero">
+          <span class="etichetta">Contatti che puoi usare</span>
+          <span class="valore" id="contatti-esportabili">—</span>
+          <span class="nota">con consenso esplicito e maggiorenni: <span id="contatti-esclusi">—</span></span>
+        </div>
       </div>
     </section>
 
@@ -97,6 +117,14 @@
           <table><tbody id="profilo-provincia"></tbody></table>
         </div>
       </div>
+    </section>
+
+    <section class="rinnovo" id="rinnovo" aria-labelledby="titolo-rinnovo" hidden>
+      <div>
+        <h2 id="titolo-rinnovo">—</h2>
+        <p id="testo-rinnovo">—</p>
+      </div>
+      <a class="bottone" id="azione-rinnovo" href="../sito-react/#/espositori">Parla del rinnovo</a>
     </section>
   </main>
 </div>

@@ -5,8 +5,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * GET /portale/* (POR-07), solo per il ruolo ESPOSITORE (SecurityConfig). L'unico parametro è l'edizione:
- * l'espositore viene dal token. Export dei contatti (POR-09) e riepilogo post-fiera (POR-10) restano a quelle task.
+ * GET /portale/* (POR-07, riepilogo POR-10), solo per il ruolo ESPOSITORE (SecurityConfig). L'unico parametro è
+ * l'edizione: l'espositore viene dal token. L'export dei contatti (POR-09) sta in it.arcade.contacts.
  */
 @RestController
 public class PortalController {
@@ -35,5 +35,10 @@ public class PortalController {
     @GetMapping("/portale/contatti")
     public PortalViews.Contacts contacts(@RequestParam(name = "edizione", required = false) Integer edition) {
         return service.contacts(edition);
+    }
+
+    @GetMapping("/portale/riepilogo")
+    public PortalViews.Summary summary(@RequestParam(name = "edizione", required = false) Integer edition) {
+        return service.summary(edition);
     }
 }

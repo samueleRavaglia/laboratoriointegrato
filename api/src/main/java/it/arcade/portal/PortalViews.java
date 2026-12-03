@@ -7,7 +7,8 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * Le risposte dell'area espositori (schemi PortaleStand, VisiteStand, ConfrontoPadiglione, ContattiAggregati).
+ * Le risposte dell'area espositori (schemi PortaleStand, VisiteStand, ConfrontoPadiglione, ContattiAggregati,
+ * RiepilogoPostFiera).
  * Nessuna email e nessun dato di altri espositori: i numeri arrivano dalle funzioni portale.* (POR-08).
  */
 public final class PortalViews {
@@ -91,5 +92,28 @@ public final class PortalViews {
             @JsonProperty("valore") String value,
             @JsonProperty("contatti") Integer contacts,
             @JsonProperty("oscurato") boolean hidden) {
+    }
+
+    /** Riepilogo post-fiera (POR-10). null = dato mancante (stand senza scanner o nessun anno prima), mai zero. */
+    public record Summary(
+            @JsonProperty("edizione") int edition,
+            @JsonProperty("visite") Integer visits,
+            @JsonProperty("visite_anno_prima") Integer visitsPreviousYear,
+            @JsonProperty("differenza_pct") BigDecimal differencePct,
+            @JsonProperty("momento_migliore") BestMoment bestMoment,
+            @JsonProperty("contatti_esportabili") Integer exportableContacts,
+            @JsonProperty("rinnovo") Renewal renewal) {
+    }
+
+    public record BestMoment(
+            @JsonProperty("data") LocalDate date,
+            @JsonProperty("ora") int hour,
+            @JsonProperty("visite") int visits) {
+    }
+
+    /** La scadenza della prelazione non è in core: resta null finché non la dà il back-office. */
+    public record Renewal(
+            @JsonProperty("prelazione") boolean rightOfFirstRefusal,
+            @JsonProperty("scadenza_prelazione") LocalDate deadline) {
     }
 }

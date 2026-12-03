@@ -158,6 +158,36 @@ class PortalApiIntegrationTest extends DatabaseTest {
     }
 
     @Test
+    void theSummaryComesFromTheMartViewAndKeepsMissingDataNull() throws Exception {
+        // A nel 2025: 35 visite, ora migliore il 19/12 alle 11; nel 2024 niente scanner, quindi nessun confronto
+        mvc.perform(as(A, get("/portale/riepilogo")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.edizione").value(2025))
+                .andExpect(jsonPath("$.visite").value(35))
+                .andExpect(jsonPath("$.visite_anno_prima").value(nullValue()))
+                .andExpect(jsonPath("$.differenza_pct").value(nullValue()))
+                .andExpect(jsonPath("$.momento_migliore.data").value("2025-12-19"))
+                .andExpect(jsonPath("$.momento_migliore.ora").value(11))
+                .andExpect(jsonPath("$.momento_migliore.visite").value(20))
+                .andExpect(jsonPath("$.contatti_esportabili").value(1))
+                .andExpect(jsonPath("$.rinnovo.prelazione").value(true))
+                .andExpect(jsonPath("$.rinnovo.scadenza_prelazione").value(nullValue()));
+
+        mvc.perform(as(A, get("/portale/riepilogo").param("edizione", "2024")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.visite").value(nullValue()))
+                .andExpect(jsonPath("$.momento_migliore").value(nullValue()))
+                .andExpect(jsonPath("$.rinnovo.prelazione").value(false));   // ha già il contratto 2025
+
+        // B vede solo il suo, e lo staff non entra
+        mvc.perform(as(B, get("/portale/riepilogo")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.visite").value(100));
+        mvc.perform(TestCredentials.as(Role.STAFF, get("/portale/riepilogo"), tokens, users))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void errorsFollowTheContract() throws Exception {
         mvc.perform(as(A, get("/portale/stand").param("edizione", "2026")))
                 .andExpect(status().isNotFound());

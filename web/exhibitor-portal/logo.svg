@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="214 284 648 400" role="img" aria-label="Joypad ARCADE Milano">
+  <path d="M352 338 L650 297 C735 285 797 330 822 420 L846 515 C860 574 829 605 788 605 C776 605 766 602 756 597 L671 557 L403 594 L332 655 C318 668 303 674 288 674 C251 674 227 646 226 605 L224 520 C222 420 268 350 352 338 Z"
+        fill="#1b1f2c" stroke="#fe7a45" stroke-width="10" stroke-linejoin="round"/>
+  <g fill="#4fd0e6" transform="rotate(-8 350 492)">
+    <rect x="332" y="438" width="36" height="108" rx="6"/>
+    <rect x="296" y="474" width="108" height="36" rx="6"/>
+  </g>
+  <g fill="#b9c0cf" transform="rotate(-8 522 464)">
+    <rect x="472" y="456" width="40" height="16" rx="8"/>
+    <rect x="532" y="456" width="40" height="16" rx="8"/>
+  </g>
+  <circle cx="665" cy="406" r="22" fill="#fe7a45"/>
+  <circle cx="722" cy="448" r="22" fill="#fe7a45"/>
+  <circle cx="622" cy="462" r="22" fill="#9a5139"/>
+  <circle cx="679" cy="505" r="22" fill="#9a5139"/>
+</svg>

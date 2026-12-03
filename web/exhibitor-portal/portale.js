@@ -1,6 +1,6 @@
-// Area espositori (POR-07). Legge GET /api/portale/stand, /visite, /confronto-padiglione e /contatti:
-// l'API restituisce solo i dati dell'espositore del token (POR-08), qui si formatta e basta (D4).
-// Esportazione dei contatti (POR-09) e riepilogo post-fiera (POR-10) arriveranno con quelle task.
+// Area espositori (POR-07, POR-10). Legge GET /api/portale/stand, /visite, /confronto-padiglione, /contatti
+// e /riepilogo: l'API restituisce solo i dati dell'espositore del token (POR-08), qui si formatta e basta (D4).
+// L'esportazione dei contatti (POR-09) ha l'API ma non ancora un pulsante in questa pagina.
 
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -54,11 +54,12 @@
   // --- letture -------------------------------------------------------------------------------
   async function carica(edizione) {
     const parametri = { edizione };
-    const [stand, vis, conf, cont] = await Promise.allSettled([
+    const [stand, vis, conf, cont, riep] = await Promise.allSettled([
       ArcadeApi.get("/portale/stand", parametri),
       ArcadeApi.get("/portale/visite", parametri),
       ArcadeApi.get("/portale/confronto-padiglione", parametri),
       ArcadeApi.get("/portale/contatti", parametri),
+      ArcadeApi.get("/portale/riepilogo", parametri),
     ]);
     const errore = [stand, vis, conf, cont].find((l) => l.status === "rejected");
     if (errore && errore.reason.stato === 401) return mostraAccesso("Sessione scaduta: accedi di nuovo.");
@@ -81,6 +82,8 @@
     visite = vis.value.dati;
     confronto = conf.value.dati;
     disegnaNumeri(visite, cont.value.dati);
+    // se manca solo il riepilogo, il resto della pagina resta leggibile
+    disegnaRiepilogo(riep.status === "fulfilled" ? riep.value.dati : null, stand.value.dati);
     disegnaGiorni();
     disegnaProfilo(cont.value.dati.profilo || []);
   }
@@ -101,11 +104,20 @@
       $("edizione").options[0].textContent = `la più recente (${s.edizione})`;
     }
     const senzaScanner = !s.con_scanner;
-    avviso(senzaScanner
-      ? `Nel ${s.edizione} il tuo stand non aveva lo scanner: non ci sono visite né contatti da mostrare.`
-      : "");
+    let testo = "";
+    if (senzaScanner) {
+      testo = daVenire(s.edizione)
+        ? `Per il ${s.edizione} non ci sono ancora dati: visite e contatti compaiono durante la fiera.`
+        : `Nel ${s.edizione} il tuo stand non aveva lo scanner: non ci sono visite né contatti da mostrare.`;
+    }
+    avviso(testo);
     $("riquadro-visite").hidden = senzaScanner;
     $("riquadro-contatti").hidden = senzaScanner;
+  }
+
+  // La fiera e' a dicembre: l'edizione dell'anno in corso non e' ancora finita.
+  function daVenire(edizione) {
+    return edizione >= new Date().getFullYear();
   }
 
   function disegnaNumeri(v, c) {
@@ -115,6 +127,43 @@
     $("contatti-esclusi").textContent = c.raccolti === null
       ? "nessun contatto raccolto"
       : `esclusi ${Formato.numero(c.minori)} ${c.minori === 1 ? "minorenne" : "minorenni"} e ${Formato.numero(c.senza_consenso)} senza consenso`;
+  }
+
+  // --- riepilogo e rinnovo (POR-10) ----------------------------------------------------------
+  function disegnaRiepilogo(r, s) {
+    const momento = r && r.momento_migliore;
+    $("momento-ora").textContent = momento ? `${momento.ora}:00` : "—";
+    $("momento-giorno").textContent = momento
+      ? `${Formato.giorno(momento.data)}, dalle ${momento.ora} alle ${momento.ora + 1}: ${Formato.numero(momento.visite)} visite`
+      : "l'ora con più visite";
+
+    // la differenza la calcola il database (mart.riepilogo_espositore): qui si scrive soltanto
+    const variazione = r ? Formato.variazione(r.differenza_pct) : null;
+    $("visite-variazione").hidden = !variazione;
+    if (variazione) {
+      $("visite-variazione").textContent = `${variazione} sull'anno prima (${Formato.numero(r.visite_anno_prima)})`;
+      $("visite-variazione").classList.toggle("giu", r.differenza_pct < 0);
+    }
+
+    let nota = "";
+    if (!r) nota = "Il riepilogo non è disponibile in questo momento.";
+    else if (r.visite === null && s.con_scanner) nota = "Non ci sono ancora visite per questa edizione: il riepilogo si riempie con la fiera.";
+    else if (r.visite !== null && !variazione) nota = "Non ci sono visite dell'anno prima con cui fare il confronto.";
+    $("nota-riepilogo").textContent = nota;
+    $("nota-riepilogo").hidden = !nota;
+
+    // l'invito al rinnovo ha senso dopo aver esposto: con dei dati, o in un'edizione passata senza scanner
+    const mostra = Boolean(r) && (r.visite !== null || (!s.con_scanner && !daVenire(r.edizione)));
+    $("rinnovo").hidden = !mostra;
+    if (!mostra) return;
+    const prelazione = r.rinnovo.prelazione;
+    const scadenza = r.rinnovo.scadenza_prelazione;
+    $("titolo-rinnovo").textContent = prelazione ? "Il tuo stand ti aspetta" : "Ci rivediamo in fiera";
+    $("testo-rinnovo").textContent = prelazione
+      ? `Hai esposto nel ${r.edizione}: hai la prelazione sullo stand ${s.stand.codice}. ` +
+        (scadenza ? `Scade ${Formato.giorno(scadenza)}.` : "La scadenza te la comunica il tuo referente commerciale.")
+      : `Hai già un contratto per un'edizione successiva al ${r.edizione}.`;
+    $("azione-rinnovo").hidden = !prelazione;
   }
 
   // --- visite per ora ------------------------------------------------------------------------
