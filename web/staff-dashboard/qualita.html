@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qualità dei dati · ARCADE Milano</title>
+<link rel="stylesheet" href="qualita.css">
+<script src="../shared/api.js" defer></script>
+<script src="../shared/formato.js" defer></script>
+<script src="qualita.js" defer></script>
+</head>
+<body>
+<!--
+  Qualità dei dati (STF-09): le anomalie trovate nei file e nelle letture, contate per codice.
+  I numeri arrivano da GET /api/qualita/anomalie (vista mart.qualita_anomalie): qui nessun calcolo.
+-->
+
+<section id="accesso" class="accesso" hidden>
+  <form id="modulo-accesso" class="modulo">
+    <h1>Qualità dei dati</h1>
+    <p>Accedi con l'account dello staff.</p>
+    <label for="utente">Utente</label>
+    <input id="utente" name="username" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button type="submit">Entra</button>
+    <p id="messaggio-accesso" class="errore" role="alert"></p>
+  </form>
+</section>
+
+<main id="pagina" class="pagina" hidden>
+  <header class="testa">
+    <div>
+      <p class="marchio">ARCADE Milano · Staff</p>
+      <h1>Qualità dei dati</h1>
+    </div>
+    <div class="comandi">
+      <label for="sorgente">Sorgente</label>
+      <select id="sorgente">
+        <option value="">tutte</option>
+        <option value="biglietteria_2024.csv">Biglietteria 2024</option>
+        <option value="biglietteria_2025.csv">Biglietteria 2025</option>
+        <option value="tornelli_2024.csv">Tornelli 2024</option>
+        <option value="tornelli_2025.csv">Tornelli 2025</option>
+        <option value="visite_stand_2025.csv">Visite agli stand 2025</option>
+        <option value="contatti_stand_2025.csv">Contatti agli stand 2025</option>
+        <option value="ARCADE_Commerciale.xlsx">Commerciale</option>
+        <option value="api">Letture in tempo reale</option>
+      </select>
+      <a class="secondario" href="./">Cruscotto</a>
+      <button type="button" id="esci" class="secondario">Esci</button>
+    </div>
+  </header>
+
+  <p class="nota">Nessuna riga sparisce in silenzio: ogni dato scartato, corretto o dubbio è registrato con un codice. Qui si vedono solo i conteggi, mai le singole righe.</p>
+  <p id="messaggio" class="avviso" role="status" hidden></p>
+
+  <div class="riquadro">
+    <table>
+      <thead>
+        <tr><th scope="col">Codice</th><th scope="col">Cosa abbiamo trovato</th><th scope="col">Cosa abbiamo fatto</th><th scope="col" class="n">Righe</th></tr>
+      </thead>
+      <tbody id="righe"></tbody>
+    </table>
+  </div>
+
+  <dl class="legenda">
+    <div><dt class="scartata">scartata</dt><dd>non entra nei numeri</dd></div>
+    <div><dt class="corretta">corretta</dt><dd>sistemata con una regola scritta, poi conteggiata</dd></div>
+    <div><dt class="segnalata">segnalata</dt><dd>resta nei dati, con l'indicazione del problema</dd></div>
+  </dl>
+</main>
+</body>
+</html>

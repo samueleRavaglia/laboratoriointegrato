@@ -183,6 +183,10 @@ Tornelli e simulatore inviano da 1 a 500 letture per chiamata con la chiave `SER
 - **Permessi:** l'utenza `arcade_api` può solo eseguire la funzione, che gira con i diritti del proprietario (`SECURITY DEFINER`, `search_path` fisso; `EXECUTE` tolto a PUBLIC). Non scrive direttamente in `core.ingresso`, non legge `core.biglietto` e non entra in `qualita`.
 - Prima della fiera vanno caricati i biglietti 2026 (`scripts/carica-dati.sh`): senza biglietto ogni lettura risulta codice sconosciuto.
 
+## GET /qualita/anomalie (STF-09)
+
+Solo STAFF, in `quality/`. Conta le anomalie per codice e azione dalla vista `mart.qualita_anomalie` (`db/views/R__50_qualita_anomalie.sql`): l'API non legge lo schema `qualita` e dalle singole righe non esce nulla (né chiave, né riga, né il testo, che può contenere codici espositore). Filtri facoltativi: `sorgente` ed `edizione` (l'anno nel nome del file); senza filtri conta tutto il registro. La pagina è `web/staff-dashboard/qualita.html`.
+
 ## GET /cruscotto/riepilogo, /ingressi-orari, /stand (F-18)
 
 Le letture del cruscotto staff (ruolo STAFF) vengono dalle viste `mart`, non più dagli esempi dello scheletro: `analytics/DashboardController`, `DashboardService`, `DashboardRepository`.

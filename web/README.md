@@ -41,6 +41,10 @@ Il cruscotto resta collegato a `/api/cruscotto/stream` (STF-08): i numeri cambia
 
 Per rivedere un giorno passato si aggiungono i parametri all'indirizzo, che il cruscotto passa all'API: `http://localhost:8081/staff-dashboard/?edizione=2025&data=2025-12-20`.
 
+## Qualità dei dati (STF-09)
+
+http://localhost:8081/staff-dashboard/qualita.html, con l'account dello staff: quante righe anomale ci sono per ogni codice e se sono state scartate, corrette o solo segnalate. Si filtra per file. Serve a mostrare al cliente che le anomalie sono state gestite.
+
 ## Demo dal vivo: il simulatore di giornata (STF-07)
 
 Per mostrare il cruscotto mentre i numeri cambiano, con l'API avviata e i dati 2024–2025 caricati:
