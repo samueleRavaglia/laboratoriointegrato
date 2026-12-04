@@ -81,6 +81,8 @@ public class SecurityConfig {
                         // Aperti a tutti
                         .requestMatchers(HttpMethod.GET, "/health").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
+                        // Acquisto dal sito pubblico (il gateway di F-19 non lo espone a Internet)
+                        .requestMatchers(HttpMethod.POST, "/biglietti").permitAll()
 
                         // Persone collegate
                         .requestMatchers(HttpMethod.GET, "/auth/me").hasAnyRole(STAFF, ESPOSITORE)

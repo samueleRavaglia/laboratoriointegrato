@@ -1,5 +1,5 @@
-// Biglietteria con acquisto simulato: tutto avviene nel browser. Nessuna chiamata all'API, nessun pagamento,
-// nessuna email, niente salvato. React mostra il testo dell'utente come testo, mai come HTML.
+// Biglietteria senza pagamento vero e senza email. Il biglietto si salva nel database (POST /api/biglietti), ma solo
+// tipo e giorno: nomi ed email restano nel browser. React mostra il testo dell'utente come testo, mai come HTML.
 import { useEffect, useRef, useState } from "react";
 import Coriandoli from "../componenti/Coriandoli.jsx";
 import { DisegnoJoypad } from "../componenti/Joypad.jsx";
@@ -42,13 +42,6 @@ const RISPARMI = {
   FAMILY: { euro: 2 * prezzoDi("INTERO") + 2 * prezzoDi("RIDOTTO") - prezzoDi("FAMILY"), su: ["su 2 interi + 2 ridotti", "vs 2 full + 2 child"] }
 };
 const euro = (n, lingua) => (lingua === "en" ? "€" + n.toLocaleString("en-GB") : n.toLocaleString("it-IT") + " €");
-
-// Codice casuale con il prefisso AM26: non assomiglia ai codici veri letti dai tornelli (T25…, T26…).
-function nuovoCodice() {
-  const lettere = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const casuali = crypto.getRandomValues(new Uint8Array(6));
-  return "AM26-" + Array.from(casuali, (n) => lettere[n % lettere.length]).join("");
-}
 
 /** Finto codice a barre decorativo: le larghezze dipendono dalle lettere del testo (non si legge con uno scanner). */
 function Barre({ testo }) {
@@ -167,8 +160,8 @@ export default function Biglietti() {
     setErrore("");
   }
 
-  function paga(evento) {
-    evento.preventDefault(); // niente invio: la pagina fa tutto da sola
+  async function paga(evento) {
+    evento.preventDefault(); // niente invio del modulo: all'API vanno solo tipo e giorno, mai nomi ed email
     if (pezzi === 0) {
       setErrore(["Scegli almeno un biglietto.", "Choose at least one ticket."]);
       return;
@@ -177,11 +170,28 @@ export default function Biglietti() {
       setErrore(["Scrivi un nome per ogni biglietto.", "Write a name for every ticket."]);
       return;
     }
-    const nuovi = scelti.map((scelto) => {
+    setErrore("");
+    setFase("pagamento"); // il pagamento è solo scena: non si paga nulla
+    let ordine;
+    try {
+      // il biglietto si salva nel database: è il codice che l'app ai varchi riconosce
+      const risposta = await fetch("/api/biglietti", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ biglietti: scelti.map((s) => ({ tipo: s.tipo.codice, giorno })) })
+      });
+      if (!risposta.ok) throw new Error("HTTP " + risposta.status);
+      ordine = await risposta.json();
+    } catch {
+      setFase("scelta");
+      setErrore(["Acquisto non riuscito: riprova tra poco.", "Purchase failed: please try again shortly."]);
+      return;
+    }
+    const nuovi = scelti.map((scelto, i) => {
       const { tipo } = scelto;
       // il giorno scelto, tranne per i tipi che valgono solo in un giorno preciso
       const valido = GIORNI.find((g) => g.iso === (tipo.giornoFisso ?? giorno));
-      const codice = nuovoCodice();
+      const codice = ordine.biglietti[i].codice; // stesso ordine della richiesta
       return {
         codice,
         tipo: tipo.codice,
@@ -198,8 +208,7 @@ export default function Biglietti() {
       };
     });
     setEmessi(nuovi);
-    setFase("pagamento");
-    attesa.current = setTimeout(() => setFase("fatto"), 1400); // solo scena: non si paga nulla
+    attesa.current = setTimeout(() => setFase("fatto"), 800);
   }
 
   if (fase === "fatto") {
