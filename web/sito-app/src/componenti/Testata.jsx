@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { PAGINE } from "../App.jsx";
+import { useLingua, useTesto } from "../lingua.js";
 import { DisegnoJoypad } from "./Joypad.jsx";
 
 /**
  * Barra in alto: sempre ferma e della stessa misura; scorrendo prende solo uno sfondo scuro.
  * Sugli schermi stretti le voci stanno in un menu che si apre con il pulsante a tre righe.
  */
-export default function Testata({ via }) {
+export default function Testata({ via, cambiaLingua }) {
+  const t = useTesto();
+  const lingua = useLingua();
   const [scorsa, setScorsa] = useState(false);
   const [avanzamento, setAvanzamento] = useState(0);
   const [aperto, setAperto] = useState(false);
@@ -49,21 +52,29 @@ export default function Testata({ via }) {
           <span>ARCADE <b>Milano</b></span>
         </a>
         <div className="testata-destra">
-          <nav id="menu-sito" className="menu" aria-label="Sezioni del sito">
+          <nav id="menu-sito" className="menu" aria-label={t("Sezioni del sito", "Site sections")}>
             {PAGINE.map((p) => (
-              <a key={p.via} href={"#" + p.via} aria-current={p.via === via ? "page" : undefined} onClick={chiudi}>{p.nome}</a>
+              <a key={p.via} href={"#" + p.via} aria-current={p.via === via ? "page" : undefined} onClick={chiudi}>{t(...p.nome)}</a>
             ))}
             {/* sul telefono il pulsante d'acquisto sta in fondo al menu */}
-            <a className="bottone menu-acquista" href="#/biglietti" onClick={chiudi}>Acquista biglietti</a>
+            <a className="bottone menu-acquista" href="#/biglietti" onClick={chiudi}>{t("Acquista biglietti", "Buy tickets")}</a>
           </nav>
-          <a className="bottone testata-acquista" href="#/biglietti">Acquista biglietti</a>
+          {/* italiano o inglese: cambia tutto il sito */}
+          <div className="lingue" role="group" aria-label="Lingua · Language">
+            {["it", "en"].map((l) => (
+              <button key={l} type="button" lang={l} aria-pressed={lingua === l} aria-label={l === "it" ? "Italiano" : "English"} onClick={() => cambiaLingua(l)}>
+                {l.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <a className="bottone testata-acquista" href="#/biglietti">{t("Acquista biglietti", "Buy tickets")}</a>
           <button
             ref={pulsante}
             type="button"
             className="hamburger"
             aria-expanded={aperto}
             aria-controls="menu-sito"
-            aria-label={aperto ? "Chiudi il menu" : "Apri il menu"}
+            aria-label={aperto ? t("Chiudi il menu", "Close menu") : t("Apri il menu", "Open menu")}
             onClick={() => setAperto(!aperto)}
           >
             <span /><span /><span />

@@ -67,6 +67,7 @@
 
     if (stand.status === "rejected") {
       $("contenuto").hidden = true;
+      $("scheda-stand").hidden = true;
       $("descrizione-stand").textContent = edizione ? `Edizione ${edizione}` : "—";
       avviso(stand.reason.stato === 404
         ? `Nessuno stand a tuo nome ${edizione ? `nel ${edizione}` : ""}. Scegli un'altra edizione.`
@@ -96,8 +97,8 @@
   // --- intestazione e numeri -----------------------------------------------------------------
   function disegnaStand(s) {
     $("ragione-sociale").textContent = s.espositore.ragione_sociale || s.espositore.codice;
-    $("descrizione-stand").textContent =
-      `Stand ${s.stand.codice} · padiglione ${s.stand.padiglione} · ${Formato.numero(s.stand.mq)} m² · ${s.stand.posizione} · edizione ${s.edizione}`;
+    $("descrizione-stand").textContent = `Stand ${s.stand.codice} · edizione ${s.edizione}`;
+    disegnaSchedaStand(s);
     $("padiglione-nome").textContent = s.stand.padiglione;
     if ($("edizione").value === "") {
       // la prima volta si mostra l'ultima edizione: il menu la indica senza cambiare la scelta "la più recente"
@@ -113,6 +114,53 @@
     avviso(testo);
     $("riquadro-visite").hidden = senzaScanner;
     $("riquadro-contatti").hidden = senzaScanner;
+  }
+
+  // --- scheda dello stand -----------------------------------------------------------------------
+  // Pianta vista dall'alto, non in scala: abbiamo i m² ma non la forma. Le pareti dipendono dalla posizione
+  // (dato del database): linea 1 lato aperto, angolo 2, penisola 3, isola 4 (come nel sito, pagina Espositori).
+  const NOMI_PADIGLIONE = { P1: "Console & PC", P2: "Esports & Community", P3: "Indie, Retro & Cosplay" };
+  const CHIUSI = { linea: ["sopra", "destra", "sinistra"], angolo: ["sopra", "sinistra"], penisola: ["sopra"], isola: [] };
+  const LATI = { sopra: "M40 40H190", destra: "M190 40V190", sotto: "M40 190H190", sinistra: "M40 40V190" };
+  const CORRIDOIO = { sopra: [40, 4, 150, 32], destra: [194, 40, 36, 150], sotto: [40, 194, 150, 36], sinistra: [4, 40, 32, 150] };
+
+  function disegnaSchedaStand(s) {
+    const posizione = String(s.stand.posizione || "").toLowerCase();
+    const chiusi = CHIUSI[posizione] || [];
+    const aperti = 4 - chiusi.length;
+    $("scheda-stand").hidden = false;
+    $("stand-edizione").textContent = `Edizione ${s.edizione}`;
+    $("stand-codice").textContent = s.stand.codice;
+    $("stand-padiglione").textContent = `${s.stand.padiglione} · ${NOMI_PADIGLIONE[s.stand.padiglione] || ""}`.replace(/ · $/, "");
+    $("stand-mq").textContent = `${Formato.numero(s.stand.mq)} m²`;
+    $("stand-posizione").textContent = CHIUSI[posizione]
+      ? `${Formato.maiuscola(posizione)} · ${aperti === 1 ? "1 lato aperto" : aperti + " lati aperti"}`
+      : Formato.maiuscola(posizione || "—");
+
+    const svg = $("pianta-stand");
+    const el = (nome, attr, testo) => {
+      const e = document.createElementNS(ns, nome);
+      for (const k in attr) e.setAttribute(k, attr[k]);
+      if (testo !== undefined) e.textContent = testo;
+      svg.appendChild(e);
+      return e;
+    };
+    svg.replaceChildren();
+    svg.setAttribute("aria-label", `Pianta dello stand ${s.stand.codice}: ${aperti} lati aperti sul corridoio`);
+    el("rect", { width: 240, height: 240, class: "griglia" });
+    for (const lato of Object.keys(LATI)) {
+      if (chiusi.includes(lato)) continue;
+      const [x, y, w, h] = CORRIDOIO[lato];
+      el("rect", { x, y, width: w, height: h, class: "corridoio" });
+      const verticale = lato === "destra" || lato === "sinistra";
+      el("text", { x: x + w / 2, y: y + h / 2 + 4, class: "scritta-corridoio", "text-anchor": "middle",
+        transform: verticale ? `rotate(90 ${x + w / 2} ${y + h / 2})` : "" }, "CORRIDOIO");
+    }
+    el("rect", { x: 40, y: 40, width: 150, height: 150, class: "area" });
+    for (const [lato, d] of Object.entries(LATI)) el("path", { d, class: chiusi.includes(lato) ? "parete" : "aperto" });
+    el("text", { x: 115, y: 113, class: "codice-pianta", "text-anchor": "middle" }, s.stand.codice);
+    el("text", { x: 115, y: 133, class: "mq-pianta", "text-anchor": "middle" }, `${Formato.numero(s.stand.mq)} m²`);
+    el("text", { x: 236, y: 236, class: "nota-pianta", "text-anchor": "end" }, "non in scala");
   }
 
   // La fiera e' a dicembre: l'edizione dell'anno in corso non e' ancora finita.

@@ -10,6 +10,7 @@ export default defineConfig({
   build: {
     outDir: "../sito-react",
     emptyOutDir: true,
+    cssCodeSplit: false, // un solo foglio di stile, anche con le pagine scaricate a richiesta
     rollupOptions: {
       output: {
         entryFileNames: "assets/sito.js",

@@ -34,7 +34,8 @@ export default function RiflessoCard({ children, colore = "var(--arancio)", clas
       const largo = box.offsetWidth;
       const alto = box.offsetHeight;
       if (!largo || !alto) return;
-      const scala = Math.min(window.devicePixelRatio || 1, 1.5);
+      // sui telefoni un pixel per punto basta e costa meno della metà
+      const scala = window.matchMedia("(pointer: coarse)").matches ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       const w = Math.round(largo * scala);
       const h = Math.round(alto * scala);
       if (canvas.width !== w || canvas.height !== h) {

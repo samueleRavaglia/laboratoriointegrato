@@ -1,10 +1,12 @@
 // Il biglietto acquistato: disegno della categoria, dati dell'intestatario e parte "da strappare" con il QR.
 // È uguale a schermo e in stampa (vedi Tagliando.css).
 import { useState } from "react";
-import { IMMAGINE } from "../immagini.js";
+import { IMMAGINE, SIGLA_EN } from "../immagini.js";
+import { useTesto } from "../lingua.js";
 import { MARGINE, percorso } from "../qr.js";
 import { salvaBiglietto } from "../salva.js";
 import { DisegnoJoypad } from "./Joypad.jsx";
+import { Portafoglio } from "./Simboli.jsx";
 import "./Tagliando.css";
 
 function CodiceQR({ testo, etichetta }) {
@@ -18,11 +20,20 @@ function CodiceQR({ testo, etichetta }) {
 }
 
 export default function Tagliando({ biglietto, indice }) {
-  const [errore, setErrore] = useState("");
+  const t = useTesto();
+  const [errore, setErrore] = useState(false);
+  // nome, ruolo e data sono coppie: qui si prende la lingua del momento, anche per l'immagine salvata
+  const testi = {
+    nome: t(...biglietto.nome),
+    ruolo: t(...biglietto.ruolo),
+    quando: t(...biglietto.quando),
+    dove: t("Milano", "Milan"),
+    nota: t("Non valido per l'ingresso", "Not valid for entry")
+  };
 
   function salva() {
-    setErrore("");
-    salvaBiglietto(biglietto).catch(() => setErrore("Non sono riuscito a salvarlo: usa «Stampa o salva in PDF»."));
+    setErrore(false);
+    salvaBiglietto({ ...biglietto, ...testi }).catch(() => setErrore(true));
   }
 
   return (
@@ -31,34 +42,35 @@ export default function Tagliando({ biglietto, indice }) {
         {/* immagine della categoria: è un elemento <img>, così esce anche in stampa */}
         <div className="tagliando-disegno">
           <img src={IMMAGINE[biglietto.tipo]} alt="" />
-          <span>{biglietto.tipo}</span>
+          <span>{t(biglietto.tipo, SIGLA_EN[biglietto.tipo] ?? biglietto.tipo)}</span>
         </div>
 
         <div className="tagliando-corpo">
           <p className="tagliando-marchio"><DisegnoJoypad /><span>ARCADE <b>Milano</b></span></p>
-          <h3>{biglietto.nome}</h3>
+          <h3>{testi.nome}</h3>
           <p className="tagliando-persona">
-            <span>{biglietto.ruolo}</span>
+            <span>{testi.ruolo}</span>
             <strong>{biglietto.intestatario}</strong>
           </p>
           <dl>
-            <div><dt>Quando</dt><dd>{biglietto.quando}</dd></div>
-            <div><dt>Dove</dt><dd>Milano</dd></div>
+            <div><dt>{t("Quando", "When")}</dt><dd>{testi.quando}</dd></div>
+            <div><dt>{t("Dove", "Where")}</dt><dd>{testi.dove}</dd></div>
           </dl>
         </div>
 
         <div className="tagliando-stacco">
-          <CodiceQR testo={biglietto.contenuto} etichetta={"Codice QR del biglietto " + biglietto.codice} />
+          <CodiceQR testo={biglietto.contenuto} etichetta={t("Codice QR del biglietto ", "Ticket QR code ") + biglietto.codice} />
           <span className="tagliando-codice">{biglietto.codice}</span>
-          <span className="tagliando-nota">Non valido per l'ingresso</span>
+          <span className="tagliando-nota">{testi.nota}</span>
         </div>
       </article>
 
       <div className="tagliando-azioni non-stampare">
-        <button type="button" className="bottone vuoto" onClick={salva} aria-label={"Salva sul telefono il biglietto di " + biglietto.intestatario}>
-          Salva sul telefono
+        <button type="button" className="bottone-salva" onClick={salva} aria-label={t("Salva sul telefono il biglietto di ", "Save to your phone the ticket of ") + biglietto.intestatario}>
+          <Portafoglio />
+          {t("Salva sul telefono", "Save to phone")}
         </button>
-        <p className="errore" role="alert">{errore}</p>
+        <p className="errore" role="alert">{errore && t("Non sono riuscito a salvarlo: usa «Stampa o salva in PDF».", "Could not save it: use “Print or save as PDF”.")}</p>
       </div>
     </div>
   );

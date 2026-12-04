@@ -59,6 +59,23 @@
     <p class="sotto" id="descrizione-stand">—</p>
   </div>
 
+  <!-- la scheda dello stand: pianta vista dall'alto (pareti e lati aperti dalla posizione) e i dati -->
+  <section class="scheda-stand" id="scheda-stand" aria-labelledby="titolo-stand" hidden>
+    <figure class="pianta-stand">
+      <svg id="pianta-stand" viewBox="0 0 240 240" role="img" aria-label="Pianta dello stand"></svg>
+    </figure>
+    <div class="dati-stand">
+      <div class="dati-testa"><h2 id="titolo-stand">Il tuo stand</h2><span id="stand-edizione">—</span></div>
+      <dl class="caselle-stand">
+        <div><dt>Codice</dt><dd id="stand-codice">—</dd></div>
+        <div><dt>Padiglione</dt><dd id="stand-padiglione">—</dd></div>
+        <div><dt>Superficie</dt><dd id="stand-mq">—</dd></div>
+        <div><dt>Posizione</dt><dd id="stand-posizione">—</dd></div>
+      </dl>
+      <p class="legenda-stand"><span><i class="parete"></i>parete</span><span><i class="aperto"></i>lato aperto sul corridoio</span></p>
+    </div>
+  </section>
+
   <p id="avviso" class="avviso" hidden></p>
 
   <main id="contenuto">

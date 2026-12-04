@@ -3,26 +3,189 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ARCADE Milano</title>
+<title>ARCADE Milano · Scegli dove andare</title>
+<meta name="theme-color" content="#0a0e17">
+<link rel="icon" href="sito-react/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Silkscreen&family=Space+Grotesk:wght@500;700&display=swap">
+<!--
+  Pagina d'ingresso di localhost:8081: porta alle quattro parti del progetto.
+  Un solo file, senza librerie (regola di web/). Le foto sono quelle del sito pubblico (web/sito-react/foto).
+-->
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; box-sizing: border-box;
-         background: #16171a; color: #f2f2f0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { display: grid; gap: 16px; width: min(100%, 520px); }
-  h1 { margin: 0; font-size: 28px; }
-  a { display: block; padding: 18px 20px; border: 1px solid #3a3d45; border-radius: 10px; background: #22242a; color: inherit; text-decoration: none; }
-  a:hover, a:focus-visible { border-color: #f2f2f0; outline: none; }
-  .prossimo { padding: 18px 20px; border: 1px dashed #3a3d45; border-radius: 10px; }
-  a b, .prossimo b { display: block; font-size: 20px; }
-  a span, .prossimo span { color: #a9acb5; }
+  :root {
+    --notte: #0a0e17; --superficie: #151b28; --linea: #2a3345; --carta: #f2f0ea; --tenue: #aeb5c4;
+    --arancio: #fe7a45; --ciano: #4fd0e6; --viola: #9b87f5; --verde: #7ee2a8;
+    --titoli: "Space Grotesk", system-ui, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { min-height: 100vh; overflow-x: hidden; background: var(--notte); color: var(--carta);
+    font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
+  :focus-visible { outline: 3px solid var(--ciano); outline-offset: 4px; }
+
+  /* sfondo: tre luci colorate che si spostano piano, e un cielo di stelline (create dallo script in fondo) */
+  .luci { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .cielo { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+  .cielo b { position: absolute; width: var(--d); height: var(--d); border-radius: 50%; background: #fff;
+    box-shadow: 0 0 calc(var(--d) * 3) calc(var(--d) * .6) rgba(190, 230, 255, .45); filter: blur(.6px); opacity: 0;
+    animation: brilla var(--t) ease-in-out var(--r) infinite, sale var(--v) linear var(--r) infinite; }
+  @keyframes brilla { 0%, 100% { opacity: .08; } 50% { opacity: var(--o); } }
+  @keyframes sale { to { translate: var(--x) -60px; } }
+  .luci i { position: absolute; width: 55vmax; height: 55vmax; border-radius: 50%; opacity: .2; filter: blur(70px); animation: deriva 26s ease-in-out infinite alternate; }
+  .luci i:nth-child(1) { background: var(--arancio); left: -18vmax; top: -22vmax; }
+  .luci i:nth-child(2) { background: var(--ciano); right: -20vmax; top: 10vh; animation-delay: -9s; }
+  .luci i:nth-child(3) { background: var(--viola); left: 20vw; bottom: -30vmax; animation-delay: -17s; }
+  @keyframes deriva { to { transform: translate(8vmax, 6vmax) scale(1.15); } }
+
+  .pagina { width: min(1240px, calc(100% - 2 * clamp(20px, 5vw, 64px))); margin: 0 auto; padding: clamp(20px, 4vh, 44px) 0 40px; }
+
+  /* intestazione */
+  .testa { display: grid; justify-items: center; gap: 14px; text-align: center; margin-bottom: clamp(20px, 3.5vh, 34px); }
+  .logo { width: clamp(110px, 14vw, 150px); filter: drop-shadow(0 18px 34px rgba(254, 122, 69, .35)); animation: galleggia 5s ease-in-out infinite; }
+  @keyframes galleggia { 50% { transform: translateY(-10px) rotate(-3deg); } }
+  .occhiello { margin: 0; font-family: Silkscreen, monospace; font-size: 13px; letter-spacing: .08em; color: var(--ciano); text-transform: uppercase; }
+  h1 { margin: 0; font-family: var(--titoli); font-size: clamp(46px, 9vw, 96px); line-height: .95; letter-spacing: -.03em; }
+  h1 span { color: var(--arancio); }
+  .domanda { margin: 4px 0 0; font-family: var(--titoli); font-size: clamp(20px, 2.6vw, 26px); color: var(--tenue); }
+
+  /* le quattro porte */
+  .porte { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; }
+  .porte li { animation: entra .8s cubic-bezier(.2, .8, .25, 1) backwards; }
+  .porte li:nth-child(1) { animation-delay: .15s; } .porte li:nth-child(2) { animation-delay: .27s; }
+  .porte li:nth-child(3) { animation-delay: .39s; } .porte li:nth-child(4) { animation-delay: .51s; }
+  @keyframes entra { from { opacity: 0; transform: translateY(40px) scale(.96); } }
+
+  .porta { --c: var(--arancio); position: relative; display: flex; flex-direction: column; height: 100%; min-height: 420px; overflow: hidden;
+    border: 1px solid var(--linea); border-radius: 24px; background: var(--superficie); color: inherit; text-decoration: none;
+    transition: transform .35s cubic-bezier(.2, .8, .25, 1), border-color .3s, box-shadow .35s; }
+  .porta:hover, .porta:focus-visible { transform: translateY(-8px); border-color: var(--c);
+    box-shadow: 0 26px 60px -24px color-mix(in srgb, var(--c) 70%, transparent); }
+  .foto { position: relative; flex: 1; min-height: 210px; overflow: hidden; }
+  .foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); filter: saturate(.85) brightness(.75);
+    transition: transform .7s cubic-bezier(.2, .8, .25, 1), filter .5s; }
+  .foto::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 35%, var(--superficie)), linear-gradient(135deg, color-mix(in srgb, var(--c) 35%, transparent), transparent 60%); }
+  .porta:hover .foto img, .porta:focus-visible .foto img { transform: scale(1.14); filter: saturate(1.1) brightness(.9); }
+  .per { position: absolute; top: 16px; left: 16px; z-index: 1; padding: 5px 13px; border-radius: 999px; background: var(--c); color: #0a0e17; font-size: 13px; font-weight: 700; }
+  .numero { position: absolute; top: 12px; right: 18px; z-index: 1; font-family: var(--titoli); font-size: 42px; font-weight: 700; color: rgba(255, 255, 255, .16); }
+
+  .testo { position: relative; display: grid; gap: 8px; padding: 4px 22px 22px; }
+  .testo .icona { display: grid; place-items: center; width: 46px; height: 46px; margin-top: -30px; border-radius: 14px; background: var(--c); color: #0a0e17; box-shadow: 0 10px 24px -8px var(--c); }
+  .testo .icona svg { width: 24px; height: 24px; }
+  .testo h2 { margin: 6px 0 0; font-family: var(--titoli); font-size: 24px; line-height: 1.15; }
+  .testo p { margin: 0; color: var(--tenue); font-size: 15px; }
+  .vai { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; color: var(--c); font-weight: 700; }
+  .vai svg { width: 18px; height: 18px; transition: transform .3s; }
+  .porta:hover .vai svg, .porta:focus-visible .vai svg { transform: translateX(6px); }
+
+  /* il team che ha fatto il progetto, in alto a sinistra: logo e nome, fermi */
+  .team { position: absolute; top: clamp(16px, 3vh, 28px); left: clamp(16px, 4vw, 48px); z-index: 2; display: flex; align-items: center; gap: 12px;
+    animation: entra .8s .6s cubic-bezier(.2, .8, .25, 1) backwards; }
+  .team img { width: 58px; height: auto; }
+  .team span { display: grid; line-height: 1.1; }
+  .team b { font-family: var(--titoli); font-size: 22px; letter-spacing: .2em; color: #dfe5ee; }
+  .team small { font-size: 10.5px; letter-spacing: .26em; color: #e0b86b; text-transform: uppercase; }
+  @media (max-width: 620px) { .team { position: static; margin: 16px 0 0 16px; } .team img { width: 44px; } .team b { font-size: 18px; } }
+
+  .piede { margin-top: 40px; text-align: center; color: var(--tenue); font-size: 14px; }
+  .piede a { color: var(--carta); }
+
+  @media (max-width: 1100px) { .porte { grid-template-columns: repeat(2, minmax(0, 1fr)); } .porta { min-height: 380px; } }
+  @media (max-width: 620px) {
+    .porte { grid-template-columns: 1fr; gap: 14px; }
+    .porta { min-height: 0; }
+    .foto { flex: none; height: 170px; min-height: 0; }
+    .luci i { filter: blur(50px); animation: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>ARCADE Milano</h1>
-  <a href="sito-react/"><b>Sito della fiera</b><span>Per il pubblico: biglietti (simulati), eventi, informazioni per espositori</span></a>
-  <a href="staff-dashboard/"><b>Cruscotto staff</b><span>Lo schermo in fiera: presenza stimata, ingressi, varchi</span></a>
-  <a href="staff-dashboard/qualita.html"><b>Qualità dei dati</b><span>Staff: le anomalie trovate nei dati e come sono state gestite</span></a>
-  <a href="exhibitor-portal/"><b>Area espositori</b><span>Le visite e i contatti del proprio stand</span></a>
-</main>
+<div class="luci" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="cielo" id="cielo" aria-hidden="true"></div>
+
+<div class="team" aria-label="Progetto del team KINETIC">
+  <img src="kinetic-k.png" alt="" width="58" height="42">
+  <span><b>KINETIC</b><small>Energy in motion</small></span>
+</div>
+
+<div class="pagina">
+  <header class="testa">
+    <img class="logo" src="sito-react/logo.svg" alt="" width="150" height="93">
+    <p class="occhiello">La fiera del videogioco</p>
+    <h1>ARCADE <span>Milano</span></h1>
+    <p class="domanda">Dove vuoi andare?</p>
+  </header>
+
+  <ul class="porte">
+    <li>
+      <a class="porta" href="sito-react/" style="--c: var(--arancio)">
+        <div class="foto"><img src="sito-react/foto/retro.jpg" alt=""><span class="per">Pubblico</span><span class="numero">01</span></div>
+        <div class="testo">
+          <span class="icona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 0 2-2V6a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v1a2 2 0 0 0 2 2v6a2 2 0 0 0-2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-1a2 2 0 0 0-2-2z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg></span>
+          <h2>Sito della fiera</h2>
+          <p>Biglietti, mappa 3D dei padiglioni, eventi e informazioni per espositori.</p>
+          <span class="vai">Entra <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="porta" href="staff-dashboard/" style="--c: var(--ciano)">
+        <div class="foto"><img src="sito-react/foto/p2.jpg" alt=""><span class="per">Staff</span><span class="numero">02</span></div>
+        <div class="testo">
+          <span class="icona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 12l3-3 2 2 4-4"/></svg></span>
+          <h2>Cruscotto staff</h2>
+          <p>Lo schermo in fiera: presenza stimata, ingressi e varchi in diretta.</p>
+          <span class="vai">Entra <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="porta" href="staff-dashboard/qualita.html" style="--c: var(--viola)">
+        <div class="foto"><img src="sito-react/foto/pc.jpg" alt=""><span class="per">Staff</span><span class="numero">03</span></div>
+        <div class="testo">
+          <span class="icona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+          <h2>Qualità dei dati</h2>
+          <p>Le anomalie trovate nei dati e come sono state gestite.</p>
+          <span class="vai">Entra <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="porta" href="exhibitor-portal/" style="--c: var(--verde)">
+        <div class="foto"><img src="sito-react/foto/p3.jpg" alt=""><span class="per">Aziende</span><span class="numero">04</span></div>
+        <div class="testo">
+          <span class="icona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M3 9h18M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8M10 20v-4h4v4"/></svg></span>
+          <h2>Area espositori</h2>
+          <p>Le visite e i contatti del proprio stand, con il riepilogo della fiera.</p>
+          <span class="vai">Entra <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
+    </li>
+  </ul>
+
+  <p class="piede">Progetto ARCADE Milano · team KINETIC</p>
+</div>
+
+<script>
+  // stelline: posizione, grandezza e ritmo a caso; meno stelle sui telefoni
+  (function () {
+    const cielo = document.getElementById("cielo");
+    const quante = matchMedia("(max-width: 620px)").matches ? 45 : 90;
+    const caso = (a, b) => a + Math.random() * (b - a);
+    for (let i = 0; i < quante; i++) {
+      const s = document.createElement("b");
+      const grande = Math.random() < .12;
+      s.style.cssText = `left:${caso(0, 100)}%;top:${caso(0, 100)}%;--d:${grande ? caso(2.4, 3.4) : caso(1, 2.2)}px;` +
+        `--o:${grande ? caso(.8, 1) : caso(.35, .75)};--t:${caso(2.5, 6)}s;--v:${caso(18, 40)}s;--r:${-caso(0, 40)}s;--x:${caso(-20, 20)}px`;
+      cielo.appendChild(s);
+    }
+  })();
+</script>
 </body>
 </html>

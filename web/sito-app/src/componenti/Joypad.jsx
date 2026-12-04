@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { movimentoRidotto } from "../effetti.js";
+import { useTesto } from "../lingua.js";
 
 const COLORI = ["#fe7a45", "#4fd0e6", "#9b87f5", "#f2f0ea", "#ffd166"];
 const SAGOMA = "M352 338 L650 297 C735 285 797 330 822 420 L846 515 C860 574 829 605 788 605 C776 605 766 602 756 597 "
@@ -34,6 +35,7 @@ export function DisegnoJoypad() {
  * al clic (o con Invio) vibra e sprizza pixel.
  */
 export default function Joypad() {
+  const t = useTesto();
   const ref = useRef(null);
   const [scoppi, setScoppi] = useState([]);
   const [premuto, setPremuto] = useState(0);
@@ -75,7 +77,7 @@ export default function Joypad() {
 
   return (
     <div className="joypad-zona" ref={ref}>
-      <button type="button" className="joypad" onClick={premi} aria-label="Joypad di ARCADE Milano: premi per un effetto">
+      <button type="button" className="joypad" onClick={premi} aria-label={t("Joypad di ARCADE Milano: premi per un effetto", "ARCADE Milano joypad: press for an effect")}>
         {/* key: cambiandola l'animazione della vibrazione riparte a ogni clic */}
         <span key={premuto} className={premuto ? "joypad-corpo vibra" : "joypad-corpo"}>
           <DisegnoJoypad />
@@ -88,7 +90,7 @@ export default function Joypad() {
           ))}
         </div>
       ))}
-      <p className="invito" aria-hidden="true">Premi il joypad</p>
+      <p className="invito" aria-hidden="true">{t("Premi il joypad", "Press the joypad")}</p>
     </div>
   );
 }

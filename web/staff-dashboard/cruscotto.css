@@ -43,6 +43,28 @@ body { background: var(--sfondo); color: var(--testo); font-family: "DM Sans", s
 .modulo input:focus-visible, .modulo button:focus-visible { outline: 3px solid var(--oggi); outline-offset: 2px; }
 .errore { color: var(--allarme) !important; min-height: 1.4em; }
 
+/* --- scelta del giorno (demo): bottoncino in basso a destra, pannello che si apre sopra -------- */
+.giorni { position: fixed; right: 14px; bottom: 14px; z-index: 5; display: grid; justify-items: end; gap: 8px; }
+.giorni-bolla { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 14px 0 11px; border: 1px solid var(--linea); border-radius: 999px;
+  background: rgba(15, 20, 28, .94); color: var(--testo); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .45); opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .25s, transform .25s, border-color .2s; }
+.giorni-bolla svg { width: 18px; height: 18px; color: var(--oggi); }
+.giorni-bolla:hover { border-color: var(--oggi); }
+.cornice.mouse .giorni-bolla, .giorni.aperto .giorni-bolla, .giorni-bolla:focus-visible { opacity: 1; transform: none; pointer-events: auto; }
+.giorni-pannello { display: none; gap: 6px; padding: 10px 12px 12px; border: 1px solid var(--linea); border-radius: 14px;
+  background: rgba(15, 20, 28, .97); box-shadow: 0 16px 36px rgba(0, 0, 0, .5); font-size: 13px; transform-origin: bottom right; }
+.giorni.aperto .giorni-pannello { display: grid; animation: apri-giorni .18s ease-out; }
+@keyframes apri-giorni { from { opacity: 0; transform: scale(.92) translateY(6px); } }
+.giorni-testa { display: flex; justify-content: space-between; align-items: center; color: var(--tenue); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.giorni-testa button { width: 24px; height: 24px; border: 0; border-radius: 50%; background: none; color: var(--tenue); font-size: 18px; line-height: 1; cursor: pointer; }
+.giorni-testa button:hover { background: rgba(255, 255, 255, .08); color: var(--testo); }
+.giorni-anno { display: flex; align-items: center; gap: 4px; }
+.giorni-anno span { width: 34px; color: var(--tenue); font-size: 11px; }
+.giorni-pannello a { padding: 4px 9px; border: 1px solid var(--linea); border-radius: 999px; color: var(--testo); text-decoration: none; white-space: nowrap; }
+.giorni-pannello a:hover { border-color: var(--oggi); }
+.giorni-pannello a[aria-current="page"] { background: var(--oggi); border-color: var(--oggi); color: #08131a; font-weight: 700; }
+.giorni a:focus-visible, .giorni button:focus-visible { outline: 3px solid var(--oggi); outline-offset: 2px; }
+
 /* --- schermo 1920x1080 scalato ----------------------------------------------------------------- */
 .cornice { position: fixed; inset: 0; overflow: hidden; }
 .schermo { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; transform-origin: 0 0;

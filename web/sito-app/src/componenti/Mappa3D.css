@@ -1,0 +1,214 @@
+/* Mappa 3D dei padiglioni (Mappa3D.jsx). Le facce sono elementi piatti ruotati nello spazio.
+   Niente mix-blend-mode, e niente opacity/filter/overflow su chi ha figli 3D: il browser li schiaccerebbe sul piano. */
+.mappa-palco {
+  --s: 1; --angolo: -24deg; --inclinazione: 54deg; --cx: 0px; --cy: 0px;
+  position: relative; height: clamp(440px, 72vh, 700px); overflow: hidden; border: 1px solid var(--linea); border-radius: 20px;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 14%, rgba(255, 255, 255, .8), transparent), radial-gradient(1px 1px at 31% 8%, rgba(255, 255, 255, .6), transparent),
+    radial-gradient(1.5px 1.5px at 57% 17%, rgba(255, 255, 255, .5), transparent), radial-gradient(1px 1px at 74% 6%, rgba(255, 255, 255, .7), transparent),
+    radial-gradient(1.5px 1.5px at 90% 13%, rgba(255, 255, 255, .6), transparent), radial-gradient(1px 1px at 44% 24%, rgba(255, 255, 255, .35), transparent),
+    radial-gradient(130% 90% at 50% -5%, #2a3b63 0%, #16203a 42%, #0a0e17 100%);
+  perspective: 2000px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.mappa-palco.trascina { cursor: grabbing; }
+.mappa-mondo, .mappa-mondo .pad, .mappa-mondo .solido, .mappa-mondo .ingresso, .mappa-mondo .auto,
+.mappa-mondo .gruppo, .mappa-mondo .cammina { transform-style: preserve-3d; }
+.mappa-mondo {
+  position: absolute; left: 50%; top: 50%; margin: -310px 0 0 -500px;
+  transform: translateY(-4px) scale3d(var(--s), var(--s), var(--s)) rotateX(var(--inclinazione)) rotateZ(var(--angolo)) translate3d(calc(var(--cx) * -1), calc(var(--cy) * -1), 0);
+  transition: transform .8s cubic-bezier(.22, .8, .24, 1);
+}
+.mappa-mondo i, .mappa-mondo u { display: block; font-style: normal; text-decoration: none; }
+.mappa-mondo > i, .pad > i, .solido > i, .ingresso > i, .gruppo > i, .cammina > i { position: absolute; }
+.ancora { width: 0; height: 0; }
+/* aperto: il nome si sposta sul fondo, per non coprire quello che c'è dentro */
+.mappa-mondo .pad.scelto > .ancora { top: 0 !important; }
+
+/* --- terreno ------------------------------------------------------------------------------- */
+.terra { inset: -26px; border-radius: 44px; border: 3px solid #3a496b;
+  background: linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px) 0 0 / 32px 32px, linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px) 0 0 / 32px 32px, #1a2238;
+  box-shadow: 0 0 0 12px #121a2d, 0 0 110px rgba(79, 208, 230, .22); }
+.aiuola { border-radius: 22px; border: 3px solid #2f6a58; transform: translateZ(1px);
+  background: radial-gradient(rgba(126, 226, 168, .28) 1.4px, transparent 2px) 0 0 / 13px 13px, #1d463f; }
+.parcheggio { border-radius: 12px; border: 2px solid #55648a; transform: translateZ(1px);
+  background: repeating-linear-gradient(90deg, transparent 0 7px, rgba(242, 240, 234, .35) 7px 9px, transparent 9px 37px) 0 6px / 100% 44% no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 7px, rgba(242, 240, 234, .35) 7px 9px, transparent 9px 37px) 0 94% / 100% 44% no-repeat, #232b40; }
+.strada { left: -26px; right: -26px; top: 592px; height: 40px; transform: translateZ(1.5px);
+  background: repeating-linear-gradient(90deg, #f2f0ea 0 22px, transparent 22px 42px) 0 50% / 100% 3px no-repeat, #0d121f;
+  border-top: 3px solid #55648a; border-bottom: 3px solid #55648a; }
+.piazza { border-radius: 26px; border: 2px solid #6b5b86; transform: translateZ(1px);
+  background: repeating-conic-gradient(#33304d 0 25%, #2b2942 0 50%) 0 0 / 26px 26px; }
+.piazza > b { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; border: 6px solid #6b7a9c;
+  background: radial-gradient(circle, #d7f6fb 0 12%, #4fd0e6 30%, #1d6f85 100%); box-shadow: 0 0 22px rgba(79, 208, 230, .7); }
+.vialetto { transform: translateZ(2px); background: linear-gradient(90deg, #7888ad 0 3px, #3b4766 3px calc(100% - 3px), #7888ad calc(100% - 3px)); }
+.vialetto:not(.verticale) { background: linear-gradient(#7888ad 0 3px, #3b4766 3px calc(100% - 3px), #7888ad calc(100% - 3px)); }
+.ombra { border-radius: 14px; transform: translate3d(20px, 24px, 1.5px); background: rgba(3, 6, 14, .55); box-shadow: 0 0 34px 18px rgba(3, 6, 14, .55); }
+
+/* --- alberi, lampioni, persone: pannelli singoli sempre girati verso chi guarda --------------
+   Un elemento per oggetto invece di tre o cinque: la scena resta fluida. */
+.albero, .lampione, .omino { position: absolute; transform-origin: 50% 100%; pointer-events: none;
+  transform: translateZ(var(--z, 0px)) rotateZ(calc(var(--angolo) * -1)) rotateX(-90deg);
+  transition: transform .8s cubic-bezier(.22, .8, .24, 1); }
+.albero { width: 30px; height: 44px; margin: -44px 0 0 -15px;
+  background: radial-gradient(circle at 40% 28%, #9df5c2 0, #34a071 11px, #1f6b52 14.5px, transparent 15px),
+    linear-gradient(#7a5536, #5d3f27) 50% 100% / 4px 18px no-repeat; }
+.albero.alto { height: 54px; margin-top: -54px; }
+.lampione { width: 18px; height: 46px; margin: -46px 0 0 -9px;
+  background: radial-gradient(circle at 50% 9px, #fff3cf 0 4px, #ffd98f 6px, rgba(255, 214, 140, .35) 9px, transparent 10px),
+    linear-gradient(#8c9ab8, #8c9ab8) 50% 100% / 3px 36px no-repeat; }
+.alone { width: 68px; height: 68px; border-radius: 50%; transform: translateZ(3px); background: radial-gradient(circle, rgba(255, 214, 140, .45), transparent 68%); }
+.omino { width: 10px; height: 19px; margin: -19px 0 0 -5px;
+  background: radial-gradient(circle at 50% 21%, #f1c9a5 0 3.6px, transparent 4.2px), linear-gradient(var(--tinta), var(--tinta)) 50% 62% / 9px 8px no-repeat,
+    linear-gradient(90deg, #1c2438 0 3px, transparent 3px 5px, #1c2438 5px) 50% 100% / 8px 5px no-repeat; }
+.cammina { position: absolute; left: 0; top: 0; width: 0; height: 0; animation: cammina 7s linear infinite; }
+.cammina > .omino { left: 0; top: 0; }
+@keyframes cammina {
+  from { transform: translate3d(var(--x1), var(--y1), 3px); }
+  to { transform: translate3d(var(--x2), var(--y2), 3px); }
+}
+/* le persone dentro si vedono quando il padiglione è aperto */
+.pad:not(.scelto) > .omino { display: none; }
+.lastra { border-radius: 3px; pointer-events: none; background: color-mix(in srgb, var(--c) 50%, #46516f); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+
+/* --- parallelepipedi: la luce viene da nord-ovest, quindi ogni lato ha la sua ombra --------- */
+.solido { position: absolute; --o: #c9d1e3; pointer-events: none; }
+.solido > .sopra { inset: 0; transform: translateZ(var(--h)); background: linear-gradient(135deg, color-mix(in srgb, var(--o) 82%, white), var(--o)); }
+.solido > .sud { left: 0; bottom: 0; width: 100%; height: var(--h); transform-origin: bottom; transform: rotateX(-90deg); background: linear-gradient(to top, color-mix(in srgb, var(--o) 52%, #05070c), color-mix(in srgb, var(--o) 76%, #05070c)); }
+.solido > .nord { left: 0; top: 0; width: 100%; height: var(--h); transform-origin: top; transform: rotateX(90deg); background: color-mix(in srgb, var(--o) 64%, #05070c); }
+.solido > .ovest { left: 0; top: 0; width: var(--h); height: 100%; transform-origin: left; transform: rotateY(-90deg); background: color-mix(in srgb, var(--o) 58%, #05070c); }
+.solido > .est { right: 0; top: 0; width: var(--h); height: 100%; transform-origin: right; transform: rotateY(90deg); background: color-mix(in srgb, var(--o) 44%, #05070c); }
+.solido.tavolo { --o: #b6c0d8; }
+.solido.palco { --o: color-mix(in srgb, var(--c) 40%, #2b3348); }
+.solido.cabinato { --o: color-mix(in srgb, var(--c) 72%, #1c2233); }
+.solido.scocca { --o: var(--tinta); }
+.solido.abitacolo { --o: color-mix(in srgb, var(--tinta) 35%, #12192b); }
+.solido.colonna { --o: color-mix(in srgb, var(--c) 78%, white); }
+.solido.pilastro { --o: #dfe4f0; }
+.solido.architrave { --o: var(--c); }
+.solido.tornello { --o: #9aa6c2; }
+.solido.tornello > .sopra { background: #5fd39a; box-shadow: 0 0 8px #5fd39a; }
+
+/* --- pannelli verticali --------------------------------------------------------------------- */
+.piano { position: absolute; transform-origin: bottom; transform: translateZ(var(--z)) rotateX(-90deg); pointer-events: none; }
+.piano.monitor { border: 2px solid #111729; border-radius: 2px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .75), transparent 38%), linear-gradient(var(--tinta), color-mix(in srgb, var(--tinta) 45%, #0d1224));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tinta) 70%, transparent); }
+.piano.maxi { border: 4px solid #10162a; border-radius: 3px; box-shadow: 0 0 28px color-mix(in srgb, var(--c) 80%, transparent);
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .5) 45%, transparent 60%) 0 0 / 300% 100%,
+    radial-gradient(circle at 24% 62%, #fe7a45 0 9%, transparent 10%), radial-gradient(circle at 76% 62%, #4fd0e6 0 9%, transparent 10%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .1) 0 2px, transparent 2px 14px), linear-gradient(#2a2350, #101b3d);
+  animation: schermo 4s linear infinite; }
+@keyframes schermo { from { background-position: 120% 0, 0 0, 0 0, 0 0, 0 0; } to { background-position: -40% 0, 0 0, 0 0, 0 0, 0 0; } }
+.piano.insegna { border-radius: 2px; background: repeating-linear-gradient(90deg, #fff 0 3px, color-mix(in srgb, var(--c) 80%, white) 3px 6px); box-shadow: 0 0 10px var(--c); }
+.piano.traliccio { background: repeating-linear-gradient(45deg, #cfd6e8 0 2px, #4a556e 2px 4px); }
+.piano.fascio { background: linear-gradient(to bottom, color-mix(in srgb, var(--c) 75%, white), transparent 85%); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); opacity: .3; }
+.piano.palo { background: #cfd6e8; }
+.tendone { position: absolute; border-radius: 3px; background: repeating-linear-gradient(90deg, var(--c) 0 10px, #f2f0ea 10px 20px); box-shadow: 0 0 12px rgba(0, 0, 0, .4); }
+
+/* --- padiglioni --------------------------------------------------------------------------- */
+.pad { position: absolute; }
+.pad.spento { --c: #55607c !important; }
+.pavimento { inset: 0; cursor: pointer; transform: translateZ(3px); border: 4px solid var(--c);
+  background: linear-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px) 0 0 / 26px 26px, linear-gradient(90deg, rgba(255, 255, 255, .07) 1px, transparent 1px) 0 0 / 26px 26px,
+    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c) 34%, #141b2c), #121827 80%); }
+.pad.scelto .pavimento { box-shadow: 0 0 60px 10px color-mix(in srgb, var(--c) 55%, transparent); }
+
+/* vetrate: montanti verticali e una fascia piena in basso */
+.muro { pointer-events: none; border: 2px solid var(--c);
+  background: linear-gradient(to top, color-mix(in srgb, var(--c) 55%, #101728) 0 16%, transparent 16%),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--c) 85%, white) 0 2px, transparent 2px 25px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--c) 30%, transparent), color-mix(in srgb, var(--c) 10%, transparent)); }
+.muro.sud { left: 0; bottom: 0; width: 100%; height: var(--alto); transform-origin: bottom; transform: rotateX(-90deg); }
+.muro.nord { left: 0; top: 0; width: 100%; height: var(--alto); transform-origin: top; transform: rotateX(90deg); }
+.muro.ovest { left: 0; top: 0; width: var(--alto); height: 100%; transform-origin: left; transform: rotateY(-90deg); background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--c) 85%, white) 0 2px, transparent 2px 25px), color-mix(in srgb, var(--c) 18%, transparent); }
+.muro.est { right: 0; top: 0; width: var(--alto); height: 100%; transform-origin: right; transform: rotateY(90deg); background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--c) 85%, white) 0 2px, transparent 2px 25px), color-mix(in srgb, var(--c) 18%, transparent); }
+.muro > b { position: absolute; left: 6%; right: 6%; top: 12px; padding: 3px 0; border-radius: 4px; background: rgba(10, 14, 24, .88); color: #fff; text-align: center; white-space: nowrap; font: 700 13px/1.4 var(--titoli); letter-spacing: .06em; box-shadow: 0 0 14px var(--c); }
+.muro > u { position: absolute; left: 50%; bottom: 0; width: 46px; height: 34px; margin-left: -23px; border: 3px solid #f2f0ea; border-bottom: 0; border-radius: 6px 6px 0 0; background: linear-gradient(90deg, transparent calc(50% - 1px), #f2f0ea calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), rgba(10, 14, 24, .7); }
+.muro.sud, .muro.nord { transition: height .6s; }
+.muro.ovest, .muro.est { transition: width .6s; }
+/* aperto: i muri si abbassano per guardare dentro */
+.pad.scelto .muro.sud, .pad.scelto .muro.nord { height: calc(var(--alto) * .24); }
+.pad.scelto .muro.ovest, .pad.scelto .muro.est { width: calc(var(--alto) * .24); }
+.pad.scelto .muro > b, .pad.scelto .muro > u, .pad.spento .muro > b { display: none; }
+.pad.scelto .solido.colonna, .pad.spento .solido.colonna { --h: 24px !important; }
+
+/* tetto con i lucernari */
+.tetto { inset: -4px; display: grid !important; place-items: center; cursor: pointer; transform: translateZ(calc(var(--alto) + 6px)); border-radius: 8px;
+  background: repeating-linear-gradient(0deg, transparent 0 34px, rgba(255, 255, 255, .3) 34px 36px),
+    linear-gradient(135deg, color-mix(in srgb, var(--c) 66%, transparent), color-mix(in srgb, var(--c) 40%, transparent));
+  border: 5px solid color-mix(in srgb, var(--c) 70%, white);
+  transition: transform .7s cubic-bezier(.22, .8, .24, 1), opacity .5s, background-color .25s; }
+.tetto b { padding: 0 16px; border-radius: 14px; background: rgba(10, 14, 24, .55); font-family: var(--titoli); font-size: 70px; line-height: 1.15; color: #fff; text-shadow: 0 0 18px var(--c); }
+.pad:not(.scelto) .tetto:hover { background-color: color-mix(in srgb, var(--c) 45%, transparent); }
+.pad.scelto .tetto { transform: translateZ(calc(var(--alto) + 200px)); opacity: 0; pointer-events: none; }
+/* gli altri padiglioni diventano quasi trasparenti: non devono coprire quello aperto */
+.pad.spento .muro { background: color-mix(in srgb, var(--c) 8%, transparent); border-color: color-mix(in srgb, var(--c) 55%, transparent); }
+.pad.spento .tetto { background: color-mix(in srgb, var(--c) 10%, transparent); }
+.pad.spento .tetto b { color: rgba(255, 255, 255, .25); background: none; text-shadow: none; }
+
+/* --- ingressi ------------------------------------------------------------------------------ */
+.ingresso { position: absolute; width: 0; height: 0; }
+.zerbino { left: -30px; top: -30px; width: 60px; height: 60px; border-radius: 50%; transform: translateZ(2.5px); background: radial-gradient(circle, color-mix(in srgb, var(--c) 70%, transparent), transparent 70%); animation: segnala 2.4s ease-in-out infinite; }
+@keyframes segnala { 50% { opacity: .35; } }
+
+/* --- etichette piatte sopra la scena -------------------------------------------------------- */
+.etichette { position: absolute; inset: 0; pointer-events: none; }
+.etichette [data-nome] { position: absolute; left: 0; top: 0; white-space: nowrap; }
+.etichette [data-nome].fuori { visibility: hidden; }
+.etichetta-pad { z-index: 2; display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border: 1px solid var(--c); border-radius: 999px; background: rgba(10, 14, 20, .93); color: var(--carta); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; pointer-events: auto; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
+.etichetta-pad b { padding: 2px 9px; border-radius: 999px; background: var(--c); color: #0a0e14; }
+.etichetta-pad:hover, .etichetta-pad.scelto { background: #1b212d; box-shadow: 0 0 22px var(--c); }
+.etichetta-pad.spento { opacity: .6; }
+.etichetta-ingresso { z-index: 1; padding: 3px 9px; border-radius: 8px; background: rgba(10, 14, 20, .86); color: var(--tenue); font-size: 12px; }
+.etichetta-ingresso b { color: var(--carta); }
+.mappa-palco.stretto .etichetta-pad { gap: 0; padding: 4px; }
+.mappa-palco.stretto .etichetta-pad span, .mappa-palco.stretto .etichetta-ingresso span { display: none; }
+.mappa-palco.stretto .etichetta-pad.spento { visibility: hidden; }
+.mappa-palco.stretto .etichetta-ingresso { font-size: 11px; padding: 2px 5px; }
+
+.mappa-palco.trascina .mappa-mondo, .mappa-palco.trascina .albero, .mappa-palco.trascina .lampione, .mappa-palco.trascina .omino { transition: none; }
+
+.comandi-mappa { position: absolute; left: 12px; bottom: 12px; right: 12px; z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; pointer-events: none; }
+.comandi-mappa button { pointer-events: auto; min-width: 42px; height: 42px; padding: 0 14px; border: 1px solid var(--linea); border-radius: 12px; background: rgba(15, 20, 28, .9); color: var(--carta); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.comandi-mappa button:hover { border-color: var(--ciano); }
+.mappa-palco.stretto .comandi-mappa { left: 6px; right: 6px; bottom: 8px; gap: 5px; flex-wrap: nowrap; }
+.mappa-palco.stretto .comandi-mappa button { min-width: 36px; height: 38px; padding: 0 9px; font-size: 13px; }
+
+/* sui telefoni si toglie un po' di decorazione, per restare fluidi */
+@media (max-width: 620px) {
+  .albero:nth-of-type(even), .auto:nth-of-type(odd) { display: none; }
+  .piano.maxi, .zerbino { animation: none; }
+  .cammina { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mappa-mondo, .tetto, .muro, .albero, .lampione, .omino { transition: none; }
+  .piano.maxi, .zerbino { animation: none; }
+  .cammina { display: none !important; }
+}
+
+/* --- pagina della mappa -------------------------------------------------------------------- */
+.scelta-pad { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 16px; }
+.scelta-pad button { --c: var(--carta); display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border: 1px solid var(--linea); border-radius: 999px; background: transparent; color: var(--carta); font: inherit; font-weight: 700; cursor: pointer; }
+.scelta-pad button .simbolo { width: 20px; height: 20px; color: var(--c); }
+.scelta-pad button:hover { border-color: var(--c); }
+.scelta-pad button[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, transparent); }
+.mappa-griglia { display: grid; gap: 20px; align-items: start; }
+@media (min-width: 1040px) { .mappa-griglia { grid-template-columns: minmax(0, 1fr) 360px; } }
+.mappa-nota { margin-top: 10px; color: var(--tenue); font-size: 14px; }
+.scheda-pad { --c: var(--arancio); border: 1px solid var(--linea); border-top: 4px solid var(--c); border-radius: 16px; background: var(--superficie); overflow: hidden; animation: scheda-entra .45s ease-out; }
+.scheda-pad figure { margin: 0; }
+.scheda-pad figure img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.scheda-pad .credito { padding: 6px 20px 0; }
+.scheda-pad .occhiello { color: var(--c); margin: 0; }
+.scheda-pad-testo { display: grid; gap: 12px; padding: 14px 20px 22px; }
+.scheda-pad-testo p, .scheda-pad-testo li { color: var(--tenue); }
+.scheda-pad-testo ul { margin: 0; padding-left: 18px; }
+.scheda-pad-testo li b { color: var(--carta); }
+.scheda-pad-testo .azioni { margin-top: 4px; }
+.ingressi-pad { display: flex; flex-wrap: wrap; gap: 8px; }
+.ingressi-pad span { padding: 4px 12px; border: 1px solid var(--c); border-radius: 999px; font-size: 14px; }
+.elenco-pad { display: grid; gap: 10px; }
+.elenco-pad button { --c: var(--carta); text-align: left; padding: 12px 14px; border: 1px solid var(--linea); border-left: 4px solid var(--c); border-radius: 12px; background: transparent; color: var(--carta); font: inherit; cursor: pointer; }
+.elenco-pad button span { display: block; color: var(--tenue); font-size: 14px; }
+.elenco-pad button:hover { border-color: var(--c); }
+@keyframes scheda-entra { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
