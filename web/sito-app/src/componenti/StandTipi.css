@@ -1,0 +1,22 @@
+/* I quattro tipi di stand in 3D (StandTipi.jsx): due per riga, uno per riga sul telefono. */
+.stand-3d { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 28px; }
+@media (min-width: 640px) { .stand-3d { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .stand-3d { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.stand-3d > div, .scheda-3d { height: 100%; }
+.scheda-3d { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--linea); border-radius: 22px; background: var(--superficie); transition: border-color .25s, transform .25s; }
+.scheda-3d:hover { border-color: var(--ciano); transform: translateY(-4px); }
+.scheda-3d.migliore { border-color: var(--arancio); }
+.primato { position: absolute; top: 14px; left: 14px; z-index: 1; padding: 5px 14px; border-radius: 999px; background: var(--arancio); color: #17110f; font-size: 13px; font-weight: 700; }
+.scheda-3d svg { display: block; width: 100%; height: auto; padding: 12px 8px 0; background: radial-gradient(75% 70% at 50% 42%, #2a3450, transparent 75%); }
+.bordo-3d { fill: none; stroke: var(--ciano); stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(79, 208, 230, .8)); }
+.freccia-3d { fill: var(--ciano); opacity: .85; }
+
+.scheda-3d-testo { display: flex; flex: 1; flex-direction: column; gap: 12px; padding: 16px 18px 20px; border-top: 1px solid var(--linea); }
+.scheda-3d h3 { font-size: 24px; }
+.scheda-3d p { flex: 1; margin: 0; color: var(--tenue); }
+.visibilita { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--tenue); font-size: 14px; }
+.visibilita b { color: var(--carta); }
+.tacche { display: inline-flex; gap: 5px; }
+.tacche i { width: 20px; height: 8px; border-radius: 4px; background: #333d55; }
+.tacche i.piena { background: var(--ciano); }
+.scheda-3d .bottone { align-self: stretch; justify-content: center; }

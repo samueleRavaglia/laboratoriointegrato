@@ -208,22 +208,22 @@ export default function Biglietti() {
         <Coriandoli />
         <div className="contenitore pila">
           <div className="non-stampare">
-            <p className="occhiello">{t("Pagamento simulato riuscito", "Simulated payment successful")}</p>
+            <p className="occhiello">{t("Acquisto completato", "Purchase complete")}</p>
             <h1 ref={titolo} tabIndex={-1}>{t("Ecco i tuoi biglietti", "Here are your tickets")}</h1>
-            <p className="sotto">{t("Nessun addebito e nessuna email inviata: sotto vedi l'anteprima del messaggio che riceveresti.", "No charge and no email sent: below is a preview of the message you would receive.")}</p>
+            <p className="sotto">{t("Qui sotto trovi i biglietti e l'anteprima della mail.", "Below you find your tickets and the email preview.")}</p>
           </div>
           <div className="tagliandi">
             {emessi.map((b, i) => <Tagliando key={b.codice} biglietto={b} indice={i} />)}
           </div>
           <div className="mail non-stampare">
-            <p className="etichetta">{t("Anteprima della mail (non inviata)", "Email preview (not sent)")}</p>
+            <p className="etichetta">{t("Anteprima della mail", "Email preview")}</p>
             <dl>
               <dt>{t("A", "To")}</dt><dd>{email}</dd>
               <dt>{t("Oggetto", "Subject")}</dt><dd>{t("I tuoi biglietti per ARCADE Milano 2026", "Your tickets for ARCADE Milano 2026")}</dd>
             </dl>
             <p>
               {t("Ciao", "Hi")} {nome.trim()}, {t("ecco i tuoi biglietti", "here are your tickets")}: {emessi.map((b) => b.codice + " (" + b.intestatario + ")").join(", ")}.{" "}
-              {t("Totale", "Total")} {euro(totale, lingua)}, {t("pagamento simulato: questi biglietti non valgono per l'ingresso.", "simulated payment: these tickets are not valid for entry.")}
+              {t("Totale", "Total")} {euro(totale, lingua)}.
             </p>
           </div>
           <div className="azioni non-stampare senza-margine">
@@ -241,7 +241,6 @@ export default function Biglietti() {
         <p className="occhiello">{t("18–20 dicembre 2026", "18–20 December 2026")}</p>
         <h1>{t("Biglietti", "Tickets")}</h1>
         <p className="sotto">{t("Scegli, scrivi la tua email e i nomi, e ricevi i biglietti con il codice QR. I prezzi sono indicativi: sono quelli del 2025.", "Choose, enter your email and the names, and get your tickets with a QR code. Prices are indicative: they are the 2025 ones.")}</p>
-        <p className="avviso">{t("Acquisto simulato: non viene chiesta nessuna carta e non si paga nulla.", "Simulated purchase: no card is requested and nothing is charged.")}</p>
         {interesse && (
           <p className="interesse">
             {t("Ti interessa", "You are interested in")}: <b>{t(...interesse.titolo)}</b> ({t("padiglione", "hall")} {interesse.padiglione}).{" "}
@@ -309,7 +308,6 @@ export default function Biglietti() {
 
           <div className="pila">
             <label className="spunta"><input type="checkbox" required /> {t("Ho almeno 18 anni.", "I am at least 18.")}</label>
-            <label className="spunta"><input type="checkbox" required /> {t("Ho capito che l'acquisto è simulato: i dati restano in questa pagina e si perdono chiudendola.", "I understand the purchase is simulated: the data stays on this page and is lost when I close it.")}</label>
           </div>
 
           <p className="errore" role="alert">{errore && t(...errore)}</p>
@@ -319,7 +317,7 @@ export default function Biglietti() {
               <p>{pezzi === 0 ? t("Nessun biglietto scelto", "No tickets selected") : pezzi === 1 ? t("1 biglietto", "1 ticket") : pezzi + t(" biglietti", " tickets")}</p>
             </div>
             <button type="submit" className="bottone" disabled={fase === "pagamento"}>
-              {fase === "pagamento" ? <><span className="giro" aria-hidden="true" /> {t("Pagamento simulato…", "Simulated payment…")}</> : t("Paga (simulato)", "Pay (simulated)")}
+              {fase === "pagamento" ? <><span className="giro" aria-hidden="true" /> {t("Pagamento in corso…", "Processing payment…")}</> : t("Paga", "Pay")}
             </button>
           </div>
         </form>

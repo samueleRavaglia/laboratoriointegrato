@@ -35,10 +35,6 @@ const DOMANDE = [
     risposta: ["Un biglietto giornaliero per 2 adulti e 2 ragazzi (60 € nel 2025).", "A day ticket for 2 adults and 2 children (€60 in 2025)."]
   },
   {
-    domanda: ["Posso comprare un biglietto vero da questo sito?", "Can I buy a real ticket on this site?"],
-    risposta: ["No. L'acquisto è simulato: non si paga nulla e il codice non vale per l'ingresso.", "No. The purchase is simulated: nothing is charged and the code is not valid for entry."]
-  },
-  {
     domanda: ["Dov'è il programma degli eventi?", "Where is the event programme?"],
     risposta: ["Le attività sono nella pagina Eventi. Il programma con gli orari arriverà più avanti.", "Activities are on the Events page. The timed programme will come later."]
   }

@@ -258,21 +258,18 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--arancio); }
 .esp-numeri .contenitore { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); padding-block: 28px; }
 .esp-numeri .numero { color: var(--arancio); }
 .esp-numeri p { color: var(--tenue); }
-.stand-tipi { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); margin-top: 28px; }
-.stand-tipi > div, .stand-tipi > div > article { height: 100%; }
-.stand-tipo { display: grid; gap: 12px; justify-items: center; align-content: start; padding: 28px 20px; text-align: center; background: var(--superficie); border: 1px solid var(--linea); border-radius: 16px; transition: border-color .25s, transform .25s; }
-.stand-tipo:hover { border-color: var(--arancio); transform: translateY(-5px); }
-.stand-tipo p { color: var(--tenue); }
-.pianta { width: 120px; height: 120px; fill: none; stroke-linecap: round; }
-.pianta-area { fill: rgba(254, 122, 69, .12); }
-.pianta-parete { stroke: var(--arancio); stroke-width: 7; }
-.pianta-aperto { stroke: var(--ciano); stroke-width: 3; stroke-dasharray: 6 8; }
-.stand-tipo:hover .pianta-aperto { animation: scorre-tratti 1s linear infinite; }
-@keyframes scorre-tratti { to { stroke-dashoffset: -28; } }
-.tappe { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); margin: 28px 0 0; padding: 0; list-style: none; counter-reset: tappa; }
-.tappe li { counter-increment: tappa; padding-top: 18px; border-top: 2px solid var(--linea); position: relative; }
-.tappe li::before { content: counter(tappa); display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 12px; border-radius: 50%; background: var(--arancio); color: #17110f; font-family: var(--titoli); font-weight: 700; }
-.tappe p { color: var(--tenue); margin-top: 6px; }
+/* i cinque passi: una linea unica che collega i numeri (in colonna sul telefono) */
+.tappe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin: 32px 0 0; padding: 0; list-style: none; counter-reset: tappa; }
+.tappe li { counter-increment: tappa; position: relative; padding: 0 12px; text-align: center; }
+.tappe li::before { content: counter(tappa); position: relative; z-index: 1; display: grid; place-items: center; width: 46px; height: 46px; margin: 0 auto 14px; border: 2px solid var(--arancio); border-radius: 50%; background: var(--notte); color: var(--carta); font-family: var(--titoli); font-weight: 700; }
+.tappe li:not(:last-child)::after { content: ""; position: absolute; top: 22px; left: calc(50% + 23px); width: calc(100% - 46px); height: 2px; background: linear-gradient(90deg, var(--arancio), var(--linea)); }
+.tappe p { color: var(--tenue); margin-top: 6px; font-size: 15px; }
+@media (max-width: 860px) {
+  .tappe { grid-template-columns: 1fr; gap: 22px; }
+  .tappe li { min-height: 46px; padding: 0 0 0 64px; text-align: left; }
+  .tappe li::before { position: absolute; left: 0; top: 0; margin: 0; }
+  .tappe li:not(:last-child)::after { top: 46px; left: 22px; width: 2px; height: calc(100% - 24px); background: linear-gradient(var(--arancio), var(--linea)); }
+}
 
 /* ============================ contatti ================================= */
 .contatti { display: grid; gap: 32px; align-items: start; margin-top: 8px; }

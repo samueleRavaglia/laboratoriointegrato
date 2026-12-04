@@ -21,6 +21,11 @@ export default function Contatti() {
   // "#/contatti?per=stand" (da Espositori) apre la richiesta di uno stand;
   // "?per=stampa" (dalla card Stampa) scrive già l'oggetto del messaggio.
   const [per] = useState(() => new URLSearchParams(window.location.hash.split("?")[1]).get("per"));
+  // "&tipo=Angolo" (dalle schede degli stand): si accetta solo un tipo dell'elenco
+  const [tipoScelto] = useState(() => {
+    const voluto = new URLSearchParams(window.location.hash.split("?")[1]).get("tipo");
+    return TIPI_STAND.some(([id]) => id === voluto) ? voluto : "";
+  });
   const [stand, setStand] = useState(per === "stand");
   const [riepilogo, setRiepilogo] = useState(null);
   const esito = useRef(null);
@@ -108,7 +113,7 @@ export default function Contatti() {
                       </div>
                       <div className="campo">
                         <label htmlFor="tipo">{t("Tipo di stand", "Booth type")}</label>
-                        <select id="tipo" name="tipo">
+                        <select id="tipo" name="tipo" defaultValue={tipoScelto}>
                           <option value="">{t("Non so ancora", "Not sure yet")}</option>
                           {TIPI_STAND.map((tipo) => <option key={tipo[0]} value={tipo[0]}>{t(...tipo)}</option>)}
                         </select>

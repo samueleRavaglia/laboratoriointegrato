@@ -2,6 +2,7 @@
 // i dati veri del proprio stand stanno nell'area espositori (web/exhibitor-portal), con accesso.
 import Rivela from "../componenti/Rivela.jsx";
 import Scheda from "../componenti/Scheda.jsx";
+import StandTipi from "../componenti/StandTipi.jsx";
 import { useContatore, useVisibile } from "../effetti.js";
 import { luogo, useLingua, useTesto } from "../lingua.js";
 
@@ -19,7 +20,7 @@ const VANTAGGI = [
   { titolo: ["Contatti con consenso", "Contacts with consent"], testo: ["Si usano solo i contatti di adulti che hanno dato il consenso.", "Only contacts of adults who gave consent are used."], colore: "var(--viola)" }
 ];
 
-// Le posizioni degli stand dei dati del progetto. "chiusi" = lati con la parete (sopra, destra, sotto, sinistra).
+// Le posizioni degli stand dei dati del progetto. "chiusi" = lati con la parete, usati da StandTipi.
 const STAND = [
   { nome: ["Linea", "Inline"], testo: ["Un lato aperto sul corridoio.", "One side open to the aisle."], chiusi: ["sopra", "destra", "sinistra"] },
   { nome: ["Angolo", "Corner"], testo: ["Due lati aperti, all'incrocio.", "Two open sides, at a crossing."], chiusi: ["sopra", "sinistra"] },
@@ -34,20 +35,6 @@ const TAPPE = [
   { titolo: ["In fiera", "At the fair"], testo: ["Le visite al tuo stand vengono registrate.", "Visits to your booth are recorded."] },
   { titolo: ["Dopo", "Afterwards"], testo: ["Guardi i risultati e valuti il rinnovo.", "Check the results and consider renewing."] }
 ];
-
-const LATI = { sopra: "M10 10H90", destra: "M90 10V90", sotto: "M10 90H90", sinistra: "M10 10V90" };
-
-/** Pianta vista dall'alto: linea piena = parete, tratteggio = lato aperto al pubblico. */
-function Pianta({ chiusi }) {
-  return (
-    <svg className="pianta" viewBox="0 0 100 100" aria-hidden="true">
-      <rect x="10" y="10" width="80" height="80" className="pianta-area" />
-      {Object.entries(LATI).map(([lato, d]) => (
-        <path key={lato} d={d} className={chiusi.includes(lato) ? "pianta-parete" : "pianta-aperto"} />
-      ))}
-    </svg>
-  );
-}
 
 function Numero({ valore, testo }) {
   const t = useTesto();
@@ -114,18 +101,8 @@ export default function Espositori() {
         <div className="contenitore">
           <p className="occhiello">{t("Gli spazi", "The spaces")}</p>
           <h2 id="t-stand">{t("Quattro tipi di stand", "Four booth types")}</h2>
-          <p className="sotto">{t("Linea piena: parete. Linea tratteggiata: lato aperto al pubblico.", "Solid line: wall. Dashed line: side open to the public.")}</p>
-          <div className="stand-tipi">
-            {STAND.map((s, i) => (
-              <Rivela key={s.nome[0]} ritardo={i * 100}>
-                <article className="stand-tipo">
-                  <Pianta chiusi={s.chiusi} />
-                  <h3>{t(...s.nome)}</h3>
-                  <p>{t(...s.testo)}</p>
-                </article>
-              </Rivela>
-            ))}
-          </div>
+          <p className="sotto">{t("Più lati aperti, più persone ti vedono. In azzurro i lati da cui entrano i visitatori.", "More open sides, more people see you. In blue, the sides visitors come in from.")}</p>
+          <StandTipi tipi={STAND} />
         </div>
       </section>
 

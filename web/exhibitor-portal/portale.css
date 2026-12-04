@@ -109,3 +109,36 @@ td.oscurato { color: var(--tenue); font-weight: 400; font-style: italic; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* --- scheda dello stand: pianta tecnica a sinistra, dati a destra -------------------------------- */
+.scheda-stand { display: grid; grid-template-columns: minmax(220px, 290px) 1fr; overflow: hidden; border: 1px solid var(--linea); border-radius: var(--raggio); background: var(--carta); }
+.pianta-stand { margin: 0; padding: 14px; border-right: 1px solid var(--linea); background: #101827; }
+.pianta-stand svg { display: block; width: 100%; height: auto; }
+.pianta-stand .griglia { fill: none; }
+.pianta-stand svg { background: linear-gradient(#1d2a40 1px, transparent 1px) 0 0 / 12px 12px, linear-gradient(90deg, #1d2a40 1px, transparent 1px) 0 0 / 12px 12px; }
+.pianta-stand .corridoio { fill: rgba(79, 208, 230, .12); }
+.pianta-stand .scritta-corridoio { fill: var(--ciano); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+.pianta-stand .area { fill: rgba(254, 122, 69, .1); }
+.pianta-stand .parete { fill: none; stroke: var(--accento); stroke-width: 7; stroke-linecap: square; }
+.pianta-stand .aperto { fill: none; stroke: var(--ciano); stroke-width: 3; stroke-dasharray: 7 6; }
+.pianta-stand .codice-pianta { fill: var(--testo); font-family: var(--titoli); font-size: 20px; font-weight: 700; }
+.pianta-stand .mq-pianta { fill: var(--tenue); font-size: 12px; }
+.pianta-stand .nota-pianta { fill: #6b758c; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
+.dati-stand { display: grid; align-content: center; gap: 14px; padding: 18px 22px; }
+.dati-testa { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; }
+.dati-testa span { color: var(--tenue); font-size: 14px; }
+.caselle-stand { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0; overflow: hidden; border: 1px solid var(--linea); border-radius: 12px; background: var(--linea); }
+.caselle-stand div { padding: 12px 14px; background: #151b28; }
+.caselle-stand dt { color: var(--tenue); font-size: 13px; }
+.caselle-stand dd { margin: 2px 0 0; font-family: var(--titoli); font-size: 19px; font-weight: 700; }
+.legenda-stand { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--tenue); font-size: 13px; }
+.legenda-stand span { display: inline-flex; align-items: center; gap: 8px; }
+.legenda-stand i { display: inline-block; width: 22px; }
+.legenda-stand i.parete { border-top: 5px solid var(--accento); }
+.legenda-stand i.aperto { border-top: 3px dashed var(--ciano); }
+@media (max-width: 700px) {
+  .scheda-stand { grid-template-columns: 1fr; }
+  .pianta-stand { border-right: 0; border-bottom: 1px solid var(--linea); }
+  .pianta-stand svg { max-width: 260px; margin: 0 auto; }
+  .caselle-stand { grid-template-columns: 1fr; }
+}

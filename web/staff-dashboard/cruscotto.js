@@ -200,6 +200,28 @@
   }
   setInterval(() => { if (!$("cornice").hidden) disegnaStato(); }, 1000);
 
+  // --- scelta del giorno (demo) ----------------------------------------------------------------
+  // I giorni sono link all'indirizzo con ?edizione=&data=: la pagina si ricarica e mostra quel giorno.
+  // Il bottoncino apre e chiude il pannello; da chiuso compare solo muovendo il mouse e sparisce dopo 3 secondi.
+  document.querySelectorAll("#giorni a").forEach((a) => {
+    if (a.dataset.data !== (parametri.data || "")) return;
+    a.setAttribute("aria-current", "page");
+    $("giorni-scelto").textContent = parametri.data ? `${a.textContent} ${parametri.data.slice(0, 4)}` : "Oggi";
+  });
+  const apriGiorni = (aperto) => {
+    $("giorni").classList.toggle("aperto", aperto);
+    $("giorni-bolla").setAttribute("aria-expanded", String(aperto));
+  };
+  $("giorni-bolla").addEventListener("click", () => apriGiorni(!$("giorni").classList.contains("aperto")));
+  $("giorni-chiudi").addEventListener("click", () => { apriGiorni(false); $("giorni-bolla").focus(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") apriGiorni(false); });
+  let nascondi = 0;
+  addEventListener("pointermove", () => {
+    $("cornice").classList.add("mouse");
+    clearTimeout(nascondi);
+    nascondi = setTimeout(() => $("cornice").classList.remove("mouse"), 3000);
+  });
+
   // --- numeri principali e padiglioni --------------------------------------------------------
   function confronto(elemento, pct, edizione, oraDati) {
     elemento.replaceChildren();
