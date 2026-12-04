@@ -10,6 +10,7 @@
 // perché il browser li schiaccia sul piano.
 import { memo, useCallback, useEffect, useRef } from "react";
 import { PADIGLIONI } from "../dati.js";
+import { useTesto } from "../lingua.js";
 import { AIUOLE, ALBERI, ARREDI, AUTO, EDIFICI, FUORI, INGRESSI, LAMPIONI, PARCHEGGIO, PIANTA, PIAZZA, VIALETTI } from "../mappa.js";
 import "./Mappa3D.css";
 
@@ -127,7 +128,7 @@ function Ingresso({ ing }) {
       <Solido {...pezzo(32, 8, 10)} h={46} classe="pilastro" />
       <Solido {...pezzo(0, 72, 10)} h={10} z={46} classe="architrave" />
       {[-18, 0, 18].map((s) => <Solido key={s} {...pezzo(s, 5, 14)} h={13} classe="tornello" />)}
-      <i className="ancora" data-per={ing.padiglione + ing.nome} style={{ left: 0, top: 0, transform: "translateZ(68px)" }} />
+      <i className="ancora" data-per={ing.padiglione + ing.nome[0]} style={{ left: 0, top: 0, transform: "translateZ(68px)" }} />
     </div>
   );
 }
@@ -152,6 +153,7 @@ function Padiglione({ edificio, stato, scegli }) {
 }
 
 export default function Mappa3D({ scelto, onScegli }) {
+  const t = useTesto();
   const palco = useRef(null);
   const vista = useRef(null);
   const base = useRef(1);       // quanto rimpicciolire la pianta per farla stare nel riquadro
@@ -307,30 +309,30 @@ export default function Mappa3D({ scelto, onScegli }) {
         {EDIFICI.map((edificio) => (
           <Padiglione key={edificio.sigla} edificio={edificio} scegli={onScegli} stato={stato(edificio.sigla)} />
         ))}
-        {INGRESSI.map((ing) => <Ingresso key={ing.padiglione + ing.nome} ing={ing} />)}
+        {INGRESSI.map((ing) => <Ingresso key={ing.padiglione + ing.nome[0]} ing={ing} />)}
       </div>
 
       <div className="etichette">
         {INGRESSI.map((ing) => (
-          <span key={ing.padiglione + ing.nome} data-nome={ing.padiglione + ing.nome} className="etichetta-ingresso">
-            <span>Ingresso </span><b>{ing.padiglione} {ing.nome}</b>
+          <span key={ing.padiglione + ing.nome[0]} data-nome={ing.padiglione + ing.nome[0]} className="etichetta-ingresso">
+            <span>{t("Ingresso ", "Entrance ")}</span><b>{ing.padiglione} {t(...ing.nome)}</b>
           </span>
         ))}
         {EDIFICI.map(({ sigla }) => (
           <button key={sigla} type="button" data-nome={sigla} className={"etichetta-pad " + stato(sigla)}
             style={{ "--c": PADIGLIONI[sigla].colore }} aria-pressed={scelto === sigla} onClick={() => onScegli(sigla)}>
-            <b>{sigla}</b><span>{PADIGLIONI[sigla].nome}</span>
+            <b>{sigla}</b><span>{t(...PADIGLIONI[sigla].nome)}</span>
           </button>
         ))}
       </div>
 
-      <div className="comandi-mappa" role="group" aria-label="Comandi della mappa">
-        <button type="button" aria-label="Gira a sinistra" onClick={() => cambia((v) => { v.angolo -= 45; })}>⟲</button>
-        <button type="button" aria-label="Gira a destra" onClick={() => cambia((v) => { v.angolo += 45; })}>⟳</button>
-        <button type="button" aria-label="Avvicina" onClick={() => cambia((v) => { v.zoom = limita(v.zoom * 1.2, 0.7, 2.6); })}>+</button>
-        <button type="button" aria-label="Allontana" onClick={() => cambia((v) => { v.zoom = limita(v.zoom / 1.2, 0.7, 2.6); })}>−</button>
+      <div className="comandi-mappa" role="group" aria-label={t("Comandi della mappa", "Map controls")}>
+        <button type="button" aria-label={t("Gira a sinistra", "Rotate left")} onClick={() => cambia((v) => { v.angolo -= 45; })}>⟲</button>
+        <button type="button" aria-label={t("Gira a destra", "Rotate right")} onClick={() => cambia((v) => { v.angolo += 45; })}>⟳</button>
+        <button type="button" aria-label={t("Avvicina", "Zoom in")} onClick={() => cambia((v) => { v.zoom = limita(v.zoom * 1.2, 0.7, 2.6); })}>+</button>
+        <button type="button" aria-label={t("Allontana", "Zoom out")} onClick={() => cambia((v) => { v.zoom = limita(v.zoom / 1.2, 0.7, 2.6); })}>−</button>
         <button type="button" onClick={() => cambia((v) => { v.inclinazione = v.inclinazione > 20 ? 0 : 54; })}>2D / 3D</button>
-        <button type="button" onClick={ripristina}>Ripristina</button>
+        <button type="button" onClick={ripristina}>{t("Ripristina", "Reset")}</button>
       </div>
     </div>
   );

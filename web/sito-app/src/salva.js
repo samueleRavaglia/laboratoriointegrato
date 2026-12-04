@@ -70,7 +70,7 @@ export async function disegnaBiglietto(biglietto) {
   scrivi(c, biglietto.ruolo.toUpperCase(), 1012, 28, "#b0b6c4");
   scrivi(c, biglietto.intestatario, 1095, 76, "#ffffff");
   scrivi(c, biglietto.quando, 1178, 38, "#f4f4f5");
-  scrivi(c, "Milano", 1228, 34, "#b0b6c4");
+  scrivi(c, biglietto.dove, 1228, 34, "#b0b6c4");
 
   // linea tratteggiata e tacche
   c.strokeStyle = "rgba(255,255,255,.45)";
@@ -105,7 +105,7 @@ export async function disegnaBiglietto(biglietto) {
   c.restore();
 
   scrivi(c, biglietto.codice, y + lato + 62, 46, "#ffffff", "ui-monospace, Consolas, monospace");
-  scrivi(c, "NON VALIDO PER L'INGRESSO", y + lato + 112, 28, "#c9cdd8");
+  scrivi(c, biglietto.nota.toUpperCase(), y + lato + 112, 28, "#c9cdd8");
   return tela;
 }
 

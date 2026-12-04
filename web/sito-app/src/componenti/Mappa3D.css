@@ -177,8 +177,8 @@
 /* sui telefoni si toglie un po' di decorazione, per restare fluidi */
 @media (max-width: 620px) {
   .albero:nth-of-type(even), .auto:nth-of-type(odd) { display: none; }
-  .cammina:nth-of-type(even) { display: none; }
-  .piano.maxi { animation: none; }
+  .piano.maxi, .zerbino { animation: none; }
+  .cammina { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mappa-mondo, .tetto, .muro, .albero, .lampione, .omino { transition: none; }
@@ -189,7 +189,7 @@
 /* --- pagina della mappa -------------------------------------------------------------------- */
 .scelta-pad { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 16px; }
 .scelta-pad button { --c: var(--carta); display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border: 1px solid var(--linea); border-radius: 999px; background: transparent; color: var(--carta); font: inherit; font-weight: 700; cursor: pointer; }
-.scelta-pad button i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+.scelta-pad button .simbolo { width: 20px; height: 20px; color: var(--c); }
 .scelta-pad button:hover { border-color: var(--c); }
 .scelta-pad button[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, transparent); }
 .mappa-griglia { display: grid; gap: 20px; align-items: start; }

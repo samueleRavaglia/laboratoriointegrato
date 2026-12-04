@@ -3,35 +3,36 @@
 import Rivela from "../componenti/Rivela.jsx";
 import Scheda from "../componenti/Scheda.jsx";
 import { useContatore, useVisibile } from "../effetti.js";
+import { luogo, useLingua, useTesto } from "../lingua.js";
 
 // 2025: dati del database (docs/weekly-status). 130 stand per il 2026: dal brief della fiera.
 const NUMERI = [
-  { valore: 110, testo: "espositori nel 2025" },
-  { valore: 54599, testo: "presenze nel 2025" },
-  { valore: 130, testo: "stand nel 2026" }
+  { valore: 110, testo: ["espositori nel 2025", "exhibitors in 2025"] },
+  { valore: 54599, testo: ["presenze nel 2025", "visits in 2025"] },
+  { valore: 130, testo: ["stand nel 2026", "booths in 2026"] }
 ];
 
 // Quello che l'area espositori fa davvero (web/exhibitor-portal).
 const VANTAGGI = [
-  { titolo: "Visite allo stand", testo: "Le vedi ora per ora nell'area espositori.", colore: "var(--ciano)" },
-  { titolo: "Confronto anonimo", testo: "Le tue visite accanto alla media del padiglione, senza nomi degli altri.", colore: "var(--arancio)" },
-  { titolo: "Contatti con consenso", testo: "Si usano solo i contatti di adulti che hanno dato il consenso.", colore: "var(--viola)" }
+  { titolo: ["Visite allo stand", "Booth visits"], testo: ["Le vedi ora per ora nell'area espositori.", "See them hour by hour in the exhibitor area."], colore: "var(--ciano)" },
+  { titolo: ["Confronto anonimo", "Anonymous comparison"], testo: ["Le tue visite accanto alla media del padiglione, senza nomi degli altri.", "Your visits next to the hall average, with no other names."], colore: "var(--arancio)" },
+  { titolo: ["Contatti con consenso", "Contacts with consent"], testo: ["Si usano solo i contatti di adulti che hanno dato il consenso.", "Only contacts of adults who gave consent are used."], colore: "var(--viola)" }
 ];
 
 // Le posizioni degli stand dei dati del progetto. "chiusi" = lati con la parete (sopra, destra, sotto, sinistra).
 const STAND = [
-  { nome: "Linea", testo: "Un lato aperto sul corridoio.", chiusi: ["sopra", "destra", "sinistra"] },
-  { nome: "Angolo", testo: "Due lati aperti, all'incrocio.", chiusi: ["sopra", "sinistra"] },
-  { nome: "Penisola", testo: "Tre lati aperti.", chiusi: ["sopra"] },
-  { nome: "Isola", testo: "Quattro lati aperti: si entra da ovunque.", chiusi: [] }
+  { nome: ["Linea", "Inline"], testo: ["Un lato aperto sul corridoio.", "One side open to the aisle."], chiusi: ["sopra", "destra", "sinistra"] },
+  { nome: ["Angolo", "Corner"], testo: ["Due lati aperti, all'incrocio.", "Two open sides, at a crossing."], chiusi: ["sopra", "sinistra"] },
+  { nome: ["Penisola", "Peninsula"], testo: ["Tre lati aperti.", "Three open sides."], chiusi: ["sopra"] },
+  { nome: ["Isola", "Island"], testo: ["Quattro lati aperti: si entra da ovunque.", "Four open sides: visitors come from everywhere."], chiusi: [] }
 ];
 
 const TAPPE = [
-  { titolo: "Richiesta", testo: "Ci dici chi sei e che spazio ti serve." },
-  { titolo: "Preventivo", testo: "L'ufficio commerciale ti propone stand e prezzo." },
-  { titolo: "Contratto", testo: "Firma, acconto e saldo." },
-  { titolo: "In fiera", testo: "Le visite al tuo stand vengono registrate." },
-  { titolo: "Dopo", testo: "Guardi i risultati e valuti il rinnovo." }
+  { titolo: ["Richiesta", "Request"], testo: ["Ci dici chi sei e che spazio ti serve.", "Tell us who you are and what space you need."] },
+  { titolo: ["Preventivo", "Quote"], testo: ["L'ufficio commerciale ti propone stand e prezzo.", "Our sales office proposes a booth and a price."] },
+  { titolo: ["Contratto", "Contract"], testo: ["Firma, acconto e saldo.", "Signature, deposit and balance."] },
+  { titolo: ["In fiera", "At the fair"], testo: ["Le visite al tuo stand vengono registrate.", "Visits to your booth are recorded."] },
+  { titolo: ["Dopo", "Afterwards"], testo: ["Guardi i risultati e valuti il rinnovo.", "Check the results and consider renewing."] }
 ];
 
 const LATI = { sopra: "M10 10H90", destra: "M90 10V90", sotto: "M10 90H90", sinistra: "M10 10V90" };
@@ -49,56 +50,60 @@ function Pianta({ chiusi }) {
 }
 
 function Numero({ valore, testo }) {
+  const t = useTesto();
+  const lingua = useLingua();
   const [ref, visibile] = useVisibile(0.5);
   const mostrato = useContatore(valore, visibile);
-  const scritto = (n) => n.toLocaleString("it-IT", { useGrouping: "always" });
+  const scritto = (n) => n.toLocaleString(luogo(lingua), { useGrouping: "always" });
   return (
     <div ref={ref}>
       <span className="numero" aria-label={scritto(valore)}>{scritto(mostrato)}</span>
-      <p>{testo}</p>
+      <p>{t(...testo)}</p>
     </div>
   );
 }
 
 function Azioni() {
+  const t = useTesto();
   return (
     <div className="azioni">
-      <a className="bottone" href="#/contatti?per=stand">Richiedi uno stand</a>
-      <a className="bottone vuoto" href="../exhibitor-portal/">Entra nell'area espositori</a>
+      <a className="bottone" href="#/contatti?per=stand">{t("Richiedi uno stand", "Request a booth")}</a>
+      <a className="bottone vuoto" href="../exhibitor-portal/">{t("Entra nell'area espositori", "Enter the exhibitor area")}</a>
     </div>
   );
 }
 
 export default function Espositori() {
+  const t = useTesto();
   return (
     <>
       <section className="esp-eroe">
-        <img src="foto/espositori.jpg" alt="Visitatori a uno stand di videogiochi" width="1600" height="1067" />
+        <img src="foto/espositori.jpg" alt={t("Visitatori a uno stand di videogiochi", "Visitors at a video game booth")} width="1600" height="1067" />
         <div className="contenitore esp-eroe-testo">
-          <p className="occhiello">Per le aziende</p>
-          <h1>Porta il tuo stand ad ARCADE Milano</h1>
-          <p className="sotto">Tre giorni, tre padiglioni e un pubblico che viene per provare, giocare e scoprire.</p>
+          <p className="occhiello">{t("Per le aziende", "For companies")}</p>
+          <h1>{t("Porta il tuo stand ad ARCADE Milano", "Bring your booth to ARCADE Milano")}</h1>
+          <p className="sotto">{t("Tre giorni, tre padiglioni e un pubblico che viene per provare, giocare e scoprire.", "Three days, three halls and an audience that comes to try, play and discover.")}</p>
           <Azioni />
         </div>
         <p className="credito contenitore">
-          Foto di repertorio · Aaron Douglas / <a href="https://unsplash.com/photos/people-browsing-merchandise-at-an-indoor-convention-or-market-stall-ppIDJ8D_DRk" target="_blank" rel="noreferrer">Unsplash</a>
+          {t("Foto di repertorio", "Stock photo")} · Aaron Douglas / <a href="https://unsplash.com/photos/people-browsing-merchandise-at-an-indoor-convention-or-market-stall-ppIDJ8D_DRk" target="_blank" rel="noreferrer">Unsplash</a>
         </p>
       </section>
 
-      <section className="esp-numeri" aria-label="La fiera in numeri">
+      <section className="esp-numeri" aria-label={t("La fiera in numeri", "The fair in numbers")}>
         <div className="contenitore">
-          {NUMERI.map((n) => <Numero key={n.testo} {...n} />)}
+          {NUMERI.map((n) => <Numero key={n.testo[0]} {...n} />)}
         </div>
       </section>
 
       <section className="sezione" aria-labelledby="t-vantaggi">
         <div className="contenitore">
-          <p className="occhiello">Perché esserci</p>
-          <h2 id="t-vantaggi">Cosa ottieni</h2>
+          <p className="occhiello">{t("Perché esserci", "Why join")}</p>
+          <h2 id="t-vantaggi">{t("Cosa ottieni", "What you get")}</h2>
           <div className="griglia">
             {VANTAGGI.map((v, i) => (
-              <Rivela key={v.titolo} ritardo={i * 140}>
-                <Scheda colore={v.colore}><h3>{v.titolo}</h3><p>{v.testo}</p></Scheda>
+              <Rivela key={v.titolo[0]} ritardo={i * 140}>
+                <Scheda colore={v.colore}><h3>{t(...v.titolo)}</h3><p>{t(...v.testo)}</p></Scheda>
               </Rivela>
             ))}
           </div>
@@ -107,16 +112,16 @@ export default function Espositori() {
 
       <section className="sezione" aria-labelledby="t-stand">
         <div className="contenitore">
-          <p className="occhiello">Gli spazi</p>
-          <h2 id="t-stand">Quattro tipi di stand</h2>
-          <p className="sotto">Linea piena: parete. Linea tratteggiata: lato aperto al pubblico.</p>
+          <p className="occhiello">{t("Gli spazi", "The spaces")}</p>
+          <h2 id="t-stand">{t("Quattro tipi di stand", "Four booth types")}</h2>
+          <p className="sotto">{t("Linea piena: parete. Linea tratteggiata: lato aperto al pubblico.", "Solid line: wall. Dashed line: side open to the public.")}</p>
           <div className="stand-tipi">
             {STAND.map((s, i) => (
-              <Rivela key={s.nome} ritardo={i * 100}>
+              <Rivela key={s.nome[0]} ritardo={i * 100}>
                 <article className="stand-tipo">
                   <Pianta chiusi={s.chiusi} />
-                  <h3>{s.nome}</h3>
-                  <p>{s.testo}</p>
+                  <h3>{t(...s.nome)}</h3>
+                  <p>{t(...s.testo)}</p>
                 </article>
               </Rivela>
             ))}
@@ -126,11 +131,11 @@ export default function Espositori() {
 
       <section className="sezione" aria-labelledby="t-tappe">
         <div className="contenitore">
-          <p className="occhiello">Come funziona</p>
-          <h2 id="t-tappe">Dalla richiesta al rinnovo</h2>
+          <p className="occhiello">{t("Come funziona", "How it works")}</p>
+          <h2 id="t-tappe">{t("Dalla richiesta al rinnovo", "From request to renewal")}</h2>
           <ol className="tappe">
-            {TAPPE.map((t) => (
-              <li key={t.titolo}><h3>{t.titolo}</h3><p>{t.testo}</p></li>
+            {TAPPE.map((tappa) => (
+              <li key={tappa.titolo[0]}><h3>{t(...tappa.titolo)}</h3><p>{t(...tappa.testo)}</p></li>
             ))}
           </ol>
           <Azioni />

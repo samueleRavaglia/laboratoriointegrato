@@ -19,10 +19,10 @@ export const EDIFICI = [
 
 // asse = lungo quale direzione si apre l'arco ("x" per gli ingressi a nord e sud, "y" per est e ovest)
 export const INGRESSI = [
-  { padiglione: "P1", nome: "Nord", x: 540, y: 46, asse: "x" },
-  { padiglione: "P1", nome: "Sud", x: 540, y: 552, asse: "x" },
-  { padiglione: "P2", nome: "Ovest", x: 48, y: 320, asse: "y" },
-  { padiglione: "P3", nome: "Est", x: 966, y: 322, asse: "y" }
+  { padiglione: "P1", nome: ["Nord", "North"], x: 540, y: 46, asse: "x" },
+  { padiglione: "P1", nome: ["Sud", "South"], x: 540, y: 552, asse: "x" },
+  { padiglione: "P2", nome: ["Ovest", "West"], x: 48, y: 320, asse: "y" },
+  { padiglione: "P3", nome: ["Est", "East"], x: 966, y: 322, asse: "y" }
 ];
 
 // Vialetti dall'ingresso al muro del padiglione e tra i padiglioni: solo orizzontali o verticali.
