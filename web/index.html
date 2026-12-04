@@ -81,15 +81,6 @@
   .vai svg { width: 18px; height: 18px; transition: transform .3s; }
   .porta:hover .vai svg, .porta:focus-visible .vai svg { transform: translateX(6px); }
 
-  /* il team che ha fatto il progetto, in alto a sinistra: logo e nome, fermi */
-  .team { position: absolute; top: clamp(16px, 3vh, 28px); left: clamp(16px, 4vw, 48px); z-index: 2; display: flex; align-items: center; gap: 12px;
-    animation: entra .8s .6s cubic-bezier(.2, .8, .25, 1) backwards; }
-  .team img { width: 58px; height: auto; }
-  .team span { display: grid; line-height: 1.1; }
-  .team b { font-family: var(--titoli); font-size: 22px; letter-spacing: .2em; color: #dfe5ee; }
-  .team small { font-size: 10.5px; letter-spacing: .26em; color: #e0b86b; text-transform: uppercase; }
-  @media (max-width: 620px) { .team { position: static; margin: 16px 0 0 16px; } .team img { width: 44px; } .team b { font-size: 18px; } }
-
   .piede { margin-top: 40px; text-align: center; color: var(--tenue); font-size: 14px; }
   .piede a { color: var(--carta); }
 
@@ -108,11 +99,6 @@
 <body>
 <div class="luci" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="cielo" id="cielo" aria-hidden="true"></div>
-
-<div class="team" aria-label="Progetto del team KINETIC">
-  <img src="kinetic-k.png" alt="" width="58" height="42">
-  <span><b>KINETIC</b><small>Energy in motion</small></span>
-</div>
 
 <div class="pagina">
   <header class="testa">
