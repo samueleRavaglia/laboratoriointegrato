@@ -112,6 +112,7 @@ export default function Home() {
           <Rivela>
             <p className="occhiello">Dove andare</p>
             <h2 id="t-padiglioni">I tre padiglioni</h2>
+            <div className="azioni invito-mappa"><a className="bottone" href="#/mappa">Esplora la mappa 3D →</a></div>
           </Rivela>
           <div className="griglia">
             {Object.entries(PADIGLIONI).map(([sigla, p], i) => (
@@ -125,7 +126,7 @@ export default function Home() {
                     <span className="padiglione">{sigla}</span>
                     <h3>{p.nome}</h3>
                     <p>{p.testo}</p>
-                    <a href="#/eventi" aria-label={"Vedi cosa si fa: " + p.nome}>Vedi cosa si fa →</a>
+                    <a href={"#/mappa?p=" + sigla} aria-label={"Guarda sulla mappa 3D: " + p.nome}>Guardalo in 3D →</a>
                   </div>
                 </article>
               </Rivela>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Testata from "./componenti/Testata.jsx";
 import Piede from "./componenti/Piede.jsx";
 import Home from "./pagine/Home.jsx";
+import Mappa from "./pagine/Mappa.jsx";
 import Biglietti from "./pagine/Biglietti.jsx";
 import Eventi from "./pagine/Eventi.jsx";
 import Espositori from "./pagine/Espositori.jsx";
@@ -12,6 +13,7 @@ import Contatti from "./pagine/Contatti.jsx";
 // e non serve una libreria di navigazione.
 export const PAGINE = [
   { via: "/", nome: "Home", titolo: "ARCADE Milano · 18–20 dicembre 2026", Pagina: Home },
+  { via: "/mappa", nome: "Mappa", titolo: "Mappa dei padiglioni · ARCADE Milano", Pagina: Mappa },
   { via: "/biglietti", nome: "Biglietti", titolo: "Biglietti · ARCADE Milano", Pagina: Biglietti },
   { via: "/eventi", nome: "Eventi", titolo: "Eventi · ARCADE Milano", Pagina: Eventi },
   { via: "/espositori", nome: "Espositori", titolo: "Espositori · ARCADE Milano", Pagina: Espositori },

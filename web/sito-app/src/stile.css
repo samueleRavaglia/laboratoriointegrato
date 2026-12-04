@@ -56,7 +56,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .menu-aperto .hamburger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
 /* schermi stretti: le voci diventano un riquadro sotto la barra */
-@media (max-width: 1180px) {
+@media (max-width: 1250px) {
   .hamburger { display: flex; }
   .testata.menu-aperto { background: var(--notte); border-color: var(--linea); }
   .menu { position: absolute; top: 100%; left: 0; right: 0; display: none; flex-direction: column; gap: 0; max-height: calc(100svh - var(--testata)); overflow-y: auto; padding: 8px 24px 20px; background: var(--notte); border-bottom: 1px solid var(--linea); box-shadow: 0 24px 40px rgba(0, 0, 0, .6); }
