@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ImportExportXml version="9.2.26113.135" SolutionPackageVersion="9.2" languagecode="1040" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26113.135" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26113.00135">
+<ImportExportXml version="9.2.26114.151" SolutionPackageVersion="9.2" languagecode="1040" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26114.151" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26114.00153">
   <SolutionManifest>
     <UniqueName>LaboratorioIntegrato</UniqueName>
     <LocalizedNames>
@@ -87,11 +87,13 @@
       <RootComponent type="1" schemaName="kteam_stand" behavior="0" />
       <RootComponent type="1" schemaName="kteam_vocedilistino" behavior="0" />
       <RootComponent type="29" id="{3f23853f-6bee-f111-84ea-7ced8d491312}" behavior="0" />
+      <RootComponent type="29" id="{78878813-10f4-f111-a5ee-7ced8d491312}" behavior="0" />
+      <RootComponent type="300" schemaName="cr099_app_3ed39" behavior="0" />
       <RootComponent type="300" schemaName="kteam_kinetick_ff031" behavior="0" />
       <RootComponent type="300" schemaName="kteam_scanqr_a5f31" behavior="0" />
-      <RootComponent type="300" schemaName="kteam_test1_f8246" behavior="0" />
       <RootComponent type="372" id="{813c8f52-22fb-45bc-9eab-e401c9d39973}" schemaName="kteam_arcade-20api" behavior="0" />
       <RootComponent type="66" schemaName="kteam_Kinetik.ArcadeScanner" behavior="0" />
+      <RootComponent type="66" schemaName="kteam_Kinetik.MappaFiera" behavior="0" />
       <RootComponent type="66" schemaName="kteam_Kinetik.ScannerIngressi" behavior="0" />
       <RootComponent type="66" schemaName="kteam_Kinetik.TicketScanner" behavior="0" />
       <RootComponent type="9" schemaName="kteam_allestimento" behavior="0" />
@@ -127,8 +129,24 @@
         <Dependent type="300" schemaName="kteam_kinetick_ff031" displayName="Kinetick" />
       </MissingDependency>
       <MissingDependency>
+        <Required type="66" schemaName="arc_Arcade.ArcadeFairMap" displayName="arc_Arcade.ArcadeFairMap" solution="SoluzioneMappa (1.0)" />
+        <Dependent type="300" schemaName="cr099_app_3ed39" displayName="App" />
+      </MissingDependency>
+      <MissingDependency>
         <Required type="connectionreference" displayName="new_sharedcommondataserviceforapps_4e307" solution="Active" id.connectionreferencelogicalname="new_sharedcommondataserviceforapps_4e307" />
         <Dependent type="29" displayName="Contratto firmato → API" id="{3f23853f-6bee-f111-84ea-7ced8d491312}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="new_sharedcommondataserviceforapps_4e307" solution="Active" id.connectionreferencelogicalname="new_sharedcommondataserviceforapps_4e307" />
+        <Dependent type="29" displayName="Preventivo inviato → mail al cliente" id="{78878813-10f4-f111-a5ee-7ced8d491312}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="new_sharedoffice365_0bfdf" solution="Active" id.connectionreferencelogicalname="new_sharedoffice365_0bfdf" />
+        <Dependent type="29" displayName="Preventivo inviato → mail al cliente" id="{78878813-10f4-f111-a5ee-7ced8d491312}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="rcas_sharedonedriveforbusiness_61ff3" solution="Active" id.connectionreferencelogicalname="rcas_sharedonedriveforbusiness_61ff3" />
+        <Dependent type="29" displayName="Preventivo inviato → mail al cliente" id="{78878813-10f4-f111-a5ee-7ced8d491312}" />
       </MissingDependency>
     </MissingDependencies>
   </SolutionManifest>

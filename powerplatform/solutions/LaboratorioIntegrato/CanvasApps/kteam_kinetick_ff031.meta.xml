@@ -1,11 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Name>kteam_kinetick_ff031</Name>
-  <AppVersion>2026-11-16T15:40:41Z</AppVersion>
+  <AppVersion>2026-12-09T22:33:09Z</AppVersion>
   <Status>Ready</Status>
-  <CreatedByClientVersion>3.26112.7.0</CreatedByClientVersion>
-  <MinClientVersion>3.26112.7.0</MinClientVersion>
-  <Tags>{"primaryDeviceWidth":"768","primaryDeviceHeight":"1366","supportsPortrait":"true","supportsLandscape":"false","primaryFormFactor":"Tablet","showStatusBar":"true","publisherVersion":"3.26112.7","minimumRequiredApiVersion":"2.2.0","hasComponent":"false","hasUnlockedComponent":"false","isUnifiedRootApp":"false","m365CopilotSettingValue":"0","sienaVersion":"20261106T111512Z-3.26104.17.0"}</Tags>
+  <CreatedByClientVersion>3.26121.6.0</CreatedByClientVersion>
+  <MinClientVersion>3.26121.6.0</MinClientVersion>
+  <Tags>{"primaryDeviceWidth":"768","primaryDeviceHeight":"1366","supportsPortrait":"true","supportsLandscape":"false","primaryFormFactor":"Tablet","showStatusBar":"true","publisherVersion":"3.26121.6","minimumRequiredApiVersion":"2.2.0","hasComponent":"false","hasUnlockedComponent":"false","isUnifiedRootApp":"false","m365CopilotSettingValue":"0","sienaVersion":"20261106T111512Z-3.26104.17.0"}</Tags>
   <IsCdsUpgraded>0</IsCdsUpgraded>
   <GalleryItemId xsi:nil="true"></GalleryItemId>
   <BackgroundColor>RGBA(0,176,240,1)</BackgroundColor>
@@ -14,7 +14,7 @@
   <CommitMessage xsi:nil="true"></CommitMessage>
   <Publisher xsi:nil="true"></Publisher>
   <AuthorizationReferences>[]</AuthorizationReferences>
-  <ConnectionReferences>{}</ConnectionReferences>
+  <ConnectionReferences>{"ca32b7fd-371e-41dc-a4dc-dc2bc168512a":{"id":"/providers/microsoft.powerapps/apis/shared_arcadevarchi-5fd09e67afa17c76d8-5fb98ed7766a233610","displayName":"ARCADEVARCHI","iconUri":"https://defaulticons.powerapps.com/defaulticons/api-dedicated.png","dataSources":["ARCADEVarchi"],"dependencies":[],"dependents":[],"parameterHints":{},"parameterHintsV2":{},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Standard","actions":["RegistraLettura"],"isCustomApiSolutionAware":false}}</ConnectionReferences>
   <DatabaseReferences>{"default.cds":{"databaseDetails":{"referenceType":"Environmental","environmentName":"default.cds","overrideValues":{"status":"NotSpecified","environmentVariableName":""}},"dataSources":{"Partecipante":{"entitySetName":"kteam_partecipantes","logicalName":"kteam_partecipante"},"Biglietti_QR":{"entitySetName":"kteam_biglietti_qrs","logicalName":"kteam_biglietti_qr"}}}}</DatabaseReferences>
   <AppComponents>[]</AppComponents>
   <AppComponentDependencies>[]</AppComponentDependencies>
