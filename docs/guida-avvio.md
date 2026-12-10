@@ -100,11 +100,8 @@ La risposta giusta è `{"stato":"ok","database":"ok",...}`. In `docker compose p
 | Cruscotto staff in diretta | http://localhost:8081/staff-dashboard/ | come sopra; fuori dai giorni di fiera è a zero, per vederlo muoversi c'è il simulatore |
 | Qualità dei dati | http://localhost:8081/staff-dashboard/qualita.html | staff |
 | Area espositori | http://localhost:8081/exhibitor-portal/ | codice espositore (es. `ESP010`) + `ARCADE_DEMO_PASSWORD` |
-| Scanner allo stand | http://localhost:8081/exhibitor-portal/scanner.html | come l'area espositori; si apre anche dal telefono, sulla stessa rete, con l'indirizzo IP del PC al posto di `localhost` |
 | API e contratto | http://localhost:8080/api/health | [api/openapi.yaml](../api/openapi.yaml) |
 | Power BI Desktop | server `localhost:5432`, database `arcade`, utenza `powerbi` | password `POWERBI_DB_PASSWORD` di `.env` |
-
-Lo scanner registra visite solo sullo stand dell'espositore che ha fatto l'accesso, nell'ultima edizione in cui ha uno stand. Per provarlo sul 2026 serve un espositore con un contratto 2026, per esempio `ESP010` dopo `demo-finale.sh vendita` (parte 7).
 
 ---
 
@@ -178,6 +175,7 @@ Cosa passa dall'una all'altra parte:
 | Preventivo firmato nel gestionale | `POST /contratti` (flusso «Contratto firmato → API») | `ARCADE_API_KEY_POWER_AUTOMATE` |
 | Acconto o saldo nel gestionale | `POST /pagamenti` (flusso «Pagamento → API») | `ARCADE_API_KEY_POWER_AUTOMATE` |
 | QR letto al varco con l'app Kinetick | `POST /varchi/letture` (connettore ARCADE Varchi) | `ARCADE_API_KEY_TORNELLI` |
+| Visita letta allo stand con l'app di scansione | `POST /stand/{codice}/scansioni` (connettore ARCADE API, connessione a parte) | `ARCADE_API_KEY_APP_SCANNER` |
 | Schermata Direzione del gestionale | vendite in diretta da Dataverse; numeri del pubblico 2024–2025 verificati e scritti nell'app | — |
 
 ---
@@ -198,7 +196,7 @@ Il copione completo, con le battute e le risposte alle domande, è in [docs/proc
    & "C:\Program Files\Git\bin\bash.exe" scripts/simula-giornata.sh avvia 2025-12-20 30 09:30
    ```
 
-3. **Visite allo stand**: dallo scanner (`scanner.html`, accesso `ESP010`) una per una, oppure una giornata intera con:
+3. **Visite allo stand**: dall'app di scansione allo stand, oppure una giornata intera con:
 
    ```powershell
    & "C:\Program Files\Git\bin\bash.exe" scripts/demo-finale.sh scansioni
@@ -217,7 +215,7 @@ Il copione completo, con le battute e le risposte alle domande, è in [docs/proc
 & "C:\Program Files\Git\bin\bash.exe" scripts/demo-finale.sh pulisci
 ```
 
-Il primo comando ferma l'orologio simulato e cancella biglietti e letture della simulazione. Il secondo cancella contratto, scansioni e contatti della demo, compresi quelli fatti a mano dallo scanner. Poi `verifica-numeri.sh` deve dire di nuovo che i numeri tornano.
+Il primo comando ferma l'orologio simulato e cancella biglietti e letture della simulazione. Il secondo cancella contratto, scansioni e contatti della demo, comprese le visite registrate dall'app di scansione sullo stand della demo. Poi `verifica-numeri.sh` deve dire di nuovo che i numeri tornano.
 
 ---
 
@@ -230,7 +228,6 @@ Il primo comando ferma l'orologio simulato e cancella biglietti e letture della 
 | `bash scripts/…` apre Ubuntu | usa `& "C:\Program Files\Git\bin\bash.exe" scripts/…` |
 | La pagina dice «Il servizio non risponde» | l'API è spenta o sta compilando: `docker compose ps`, `docker compose logs api` |
 | «Codice espositore o password non corretti» | la password è `ARCADE_DEMO_PASSWORD`; gli espositori entrano solo dopo `crea-account-prova.sh` |
-| Lo scanner dice «Non hai uno stand» | quell'espositore non ha stand in nessuna edizione: usa un altro codice, per esempio `ESP010` |
 | Cruscotto tutto a zero | normale fuori dai giorni di fiera: usa `?edizione=2025&data=2025-12-20` o il simulatore |
 | Il cruscotto mostra ancora «SIMULAZIONE» | `simula-giornata.sh pulisci` |
 | `apri-tunnel.sh` si rifiuta di partire | in `.env` ci sono ancora le chiavi di esempio: `apri-tunnel.sh chiavi` |

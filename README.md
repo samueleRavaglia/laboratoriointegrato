@@ -150,7 +150,7 @@ Il piano è nel GitHub Project del team: 6 epic, una issue per task, milestone s
 **Funziona ed è nel repository:**
 - modello dati con staging, core e mart, e caricamento ripetibile dei file 2024–2026 con le anomalie A01–A24. Il caricamento si annulla se i numeri del brief non tornano;
 - API con accesso per ruoli, contratti, pagamenti, letture ai varchi, scansioni agli stand, cruscotto, area espositori ed export dei contatti con le tutele;
-- cruscotto staff in diretta, pagina qualità dati (STF-09) e area espositori con il riepilogo post-fiera (POR-10) e lo scanner allo stand (POR-05, `web/exhibitor-portal/scanner.html`), che registra le visite al proprio stand;
+- cruscotto staff in diretta, pagina qualità dati (STF-09) e area espositori con il riepilogo post-fiera (POR-10);
 - simulatore di giornata;
 - tunnel e connettore per Power Platform;
 - soluzione Power Platform `LaboratorioIntegrato` ([powerplatform/](powerplatform/)): le 8 tabelle Dataverse, il gestionale (Commerciale, Planimetria con la mappa 3D `Kinetik.MappaFiera`, Direzione), le app di scansione e i flussi «Preventivo inviato → mail al cliente», «Contratto firmato → API» e «Pagamento → API».

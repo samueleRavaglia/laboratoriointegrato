@@ -107,7 +107,7 @@ Da fare una volta, dopo aver importato lo zip, nell'ambiente della demo e con il
    - Salva, pubblica, poi `.\scripts\pp-export.ps1` per riportare l'app nel repository.
 5. **Prova**: firma un preventivo dal gestionale. Il campo *Esito invio* diventa «Inviato» e il contratto compare nell'area espositori. Se diventa «Errore», *Errore invio* riporta la risposta dell'API.
 
-Le **scansioni allo stand** non passano da Power Apps: le registra lo scanner dell'area espositori (`web/exhibitor-portal/scanner.html`), con l'accesso dell'espositore, e per una giornata intera c'è `bash scripts/demo-finale.sh scansioni`. Un'app che le registri deve chiamare `registerStandScan` con una connessione ARCADE API **a parte**, con la chiave `ARCADE_API_KEY_APP_SCANNER`: quella di Power Automate riceve 403.
+Le **scansioni allo stand**: per una giornata intera c'è `bash scripts/demo-finale.sh scansioni`. L'app di scansione deve chiamare `registerStandScan` con una connessione ARCADE API **a parte**, con la chiave `ARCADE_API_KEY_APP_SCANNER`: quella di Power Automate riceve 403.
 
 
 Concordare con il BID modello dati, API e definizioni dei KPI: Power BI legge le viste `mart` e non ricalcola nulla.

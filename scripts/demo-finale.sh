@@ -82,8 +82,8 @@ scansioni() {
 pulisci() {
     psql_db <<SQL
 BEGIN;
--- Lo stand della demo nel 2026 esiste solo per la demo: via le scansioni dello script e quelle fatte a mano
--- dallo scanner allo stand (web/exhibitor-portal/scanner.html), con i loro contatti.
+-- Lo stand della demo nel 2026 esiste solo per la demo: via le scansioni dello script e quelle fatte
+-- dall'app di scansione allo stand, con i loro contatti.
 DELETE FROM core.contatto_stand WHERE id LIKE '$PREFISSO%' OR (codice_stand = '$STAND' AND edizione = 2026);
 DELETE FROM core.persona_contatto p WHERE p.email LIKE '%@example.com'
     AND NOT EXISTS (SELECT 1 FROM core.contatto_stand c WHERE c.id_persona = p.id);

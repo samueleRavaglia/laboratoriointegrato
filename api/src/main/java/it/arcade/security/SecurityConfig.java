@@ -100,8 +100,6 @@ public class SecurityConfig {
 
                         // Area espositori: solo espositori, e ognuno vede il proprio stand (CurrentUser)
                         .requestMatchers(HttpMethod.GET, "/portale/**").hasRole(ESPOSITORE)
-                        // App di scansione allo stand (POR-05): l'espositore registra visite solo al proprio stand
-                        .requestMatchers(HttpMethod.POST, "/portale/scansioni").hasRole(ESPOSITORE)
 
                         // Tutto il resto (percorsi fuori contratto, metodi sbagliati): basta essere autenticati,
                         // poi lo scheletro risponde 404 o 405.
