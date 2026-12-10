@@ -18,9 +18,11 @@ bash scripts/genera-connettore.sh             # riscrive il file
 bash scripts/genera-connettore.sh controlla   # errore se non è allineato
 ```
 
+L'app dei varchi (Kinetick) usa un secondo connettore, **ARCADE Varchi**, creato dal BAD nella soluzione: una sola azione, `RegistraLettura` · `POST /varchi/letture`, con la chiave dei tornelli (`ARCADE_API_KEY_TORNELLI`). Deve avere lo **stesso Host** del connettore ARCADE API. Se l'app manda `letto_il` vuoto, l'API registra la lettura alla sua ora, che durante il simulatore è l'ora della fiera: così una lettura dal telefono compare sul cruscotto della giornata simulata.
+
 ## Come arriva Power Platform all'API
 
-Power Platform gira nel cloud Microsoft e non vede `localhost`. Sul PC dove gira l'API si apre un **Dev Tunnel di Microsoft**: un indirizzo HTTPS pubblico e **fisso** (`https://<codice>-8082.euw.devtunnels.ms`, con un codice assegnato da Microsoft alla creazione). Il tunnel porta a un gateway nginx (`api/gateway/nginx.conf`) che lascia passare **solo** le operazioni della tabella. Login, cruscotto, portale espositori e tornelli da Internet rispondono 404.
+Power Platform gira nel cloud Microsoft e non vede `localhost`. Sul PC dove gira l'API si apre un **Dev Tunnel di Microsoft**: un indirizzo HTTPS pubblico e **fisso** (`https://<codice>-8082.euw.devtunnels.ms`, con un codice assegnato da Microsoft alla creazione). Il tunnel porta a un gateway nginx (`api/gateway/nginx.conf`) che lascia passare **solo** le operazioni della tabella e le letture ai varchi. Login, cruscotto, portale espositori e qualità dati da Internet rispondono 404.
 
 ```
 Power Automate / Power Apps ──HTTPS──▶ Dev Tunnel ──▶ gateway :8082 ──▶ API :8080 ──▶ PostgreSQL
