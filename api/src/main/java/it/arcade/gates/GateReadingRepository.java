@@ -2,9 +2,11 @@ package it.arcade.gates;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 import java.util.Set;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -89,23 +91,33 @@ public class GateReadingRepository {
 
     private static final DateTimeFormatter IT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-    /** Tipo e validità del biglietto (vuoto se il codice non è mai stato venduto). */
-    public Optional<TicketInfo> ticketInfo(int edition, String ticketCode) {
-        return jdbc.sql("""
-                SELECT tipo, nome_tipo, valido_il, persone
-                FROM core.dettaglio_biglietto(CAST(:edizione AS smallint), :codice)
+    /**
+     * Tipo e validità dei biglietti di un'edizione, per codice, con una sola query (core.dettaglio_biglietto, V14).
+     * I codici mai venduti non ci sono nella mappa. L'API non legge core.biglietto: esegue solo la funzione.
+     */
+    public Map<String, TicketInfo> ticketInfo(int edition, Collection<String> ticketCodes) {
+        Map<String, TicketInfo> infos = new HashMap<>();
+        if (ticketCodes.isEmpty()) {
+            return infos;
+        }
+        jdbc.sql("""
+                SELECT d.codice, d.tipo, d.nome_tipo, d.valido_il, d.persone
+                FROM unnest(ARRAY[:codici]::text[]) AS c(codice)
+                CROSS JOIN LATERAL core.dettaglio_biglietto(CAST(:edizione AS smallint), c.codice) AS d
                 """)
                 .param("edizione", edition)
-                .param("codice", ticketCode)
+                .param("codici", List.copyOf(ticketCodes))
                 .query((rs, i) -> {
                     String type = rs.getString("tipo");
                     String name = rs.getString("nome_tipo");
                     LocalDate day = rs.getObject("valido_il", LocalDate.class);
-                    return new TicketInfo(type, name != null ? name : type,
+                    return Map.entry(rs.getString("codice"), new TicketInfo(type, name != null ? name : type,
                             day != null ? day.format(IT_DATE) : "Tutti i giorni",
                             "ABB3".equals(type) ? "3 giorni" : "1 giorno",
-                            rs.getInt("persone"));
+                            rs.getInt("persone")));
                 })
-                .optional();
+                .list()
+                .forEach(e -> infos.put(e.getKey(), e.getValue()));
+        return infos;
     }
 }
