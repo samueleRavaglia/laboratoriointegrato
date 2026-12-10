@@ -83,6 +83,24 @@ const ArcadeApi = (() => {
   }
 
   /**
+   * POST di un corpo JSON su un percorso del contratto (app di scansione allo stand, POR-05).
+   * Restituisce { stato, dati }; un errore HTTP lancia ErroreApi con i campi sbagliati del 422.
+   */
+  async function post(percorso, corpo) {
+    const risposta = await fetch(`${BASE}${percorso}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(sessione ? { Authorization: `Bearer ${sessione.token}` } : {}),
+      },
+      body: JSON.stringify(corpo),
+    });
+    if (risposta.status === 401) logout();
+    if (!risposta.ok) throw new ErroreApi(risposta.status, await leggiProblema(risposta));
+    return { stato: risposta.status, dati: await risposta.json() };
+  }
+
+  /**
    * Resta in ascolto di un flusso Server-Sent Events (GET /cruscotto/stream, STF-08) e chiama suEvento(nome, dati)
    * per ogni evento. Usa fetch e non EventSource, perche' EventSource non sa mandare il token (D-API-1).
    * Finisce quando il server chiude (dopo 30 minuti) o quando si annulla il segnale; un errore HTTP lancia ErroreApi.
@@ -118,6 +136,7 @@ const ArcadeApi = (() => {
     login,
     logout,
     get,
+    post,
     ascolta,
     ErroreApi,
     get utente() { return sessione ? sessione.utente : null; },
