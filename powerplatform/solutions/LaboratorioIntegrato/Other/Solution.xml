@@ -132,22 +132,6 @@
         <Required type="66" schemaName="arc_Arcade.ArcadeFairMap" displayName="arc_Arcade.ArcadeFairMap" solution="SoluzioneMappa (1.0)" />
         <Dependent type="300" schemaName="cr099_app_3ed39" displayName="App" />
       </MissingDependency>
-      <MissingDependency>
-        <Required type="connectionreference" displayName="new_sharedcommondataserviceforapps_4e307" solution="Active" id.connectionreferencelogicalname="new_sharedcommondataserviceforapps_4e307" />
-        <Dependent type="29" displayName="Contratto firmato → API" id="{3f23853f-6bee-f111-84ea-7ced8d491312}" />
-      </MissingDependency>
-      <MissingDependency>
-        <Required type="connectionreference" displayName="new_sharedcommondataserviceforapps_4e307" solution="Active" id.connectionreferencelogicalname="new_sharedcommondataserviceforapps_4e307" />
-        <Dependent type="29" displayName="Preventivo inviato → mail al cliente" id="{78878813-10f4-f111-a5ee-7ced8d491312}" />
-      </MissingDependency>
-      <MissingDependency>
-        <Required type="connectionreference" displayName="new_sharedoffice365_0bfdf" solution="Active" id.connectionreferencelogicalname="new_sharedoffice365_0bfdf" />
-        <Dependent type="29" displayName="Preventivo inviato → mail al cliente" id="{78878813-10f4-f111-a5ee-7ced8d491312}" />
-      </MissingDependency>
-      <MissingDependency>
-        <Required type="connectionreference" displayName="rcas_sharedonedriveforbusiness_61ff3" solution="Active" id.connectionreferencelogicalname="rcas_sharedonedriveforbusiness_61ff3" />
-        <Dependent type="29" displayName="Preventivo inviato → mail al cliente" id="{78878813-10f4-f111-a5ee-7ced8d491312}" />
-      </MissingDependency>
     </MissingDependencies>
   </SolutionManifest>
 </ImportExportXml>
