@@ -88,7 +88,14 @@ Cose da sapere se le chiedono:
 
 ### 4. La direzione confronta (2 minuti)
 
-Se il report Power BI è pronto (DIR-05–08, lavoro BAD), mostrarlo. Altrimenti, dalle stesse viste:
+Gestionale Power Apps, schermata **Direzione**. Il report Power BI non c'è: la BI della direzione è questa schermata.
+
+- **Parte commerciale**: stand venduti, saturazione, incassi. È letta in diretta da Dataverse, quindi cambia con le vendite fatte dal gestionale.
+- **Parte pubblico** (presenze, picchi, curva delle entrate 2024 e 2025): i numeri sono **scritti nell'app**. Sono quelli verificati sulle viste del database, ma non si aggiornano da soli. Va detto, senza aspettare la domanda:
+
+> «Le vendite qui sono in diretta. I numeri del pubblico invece li abbiamo riportati a mano dalle viste che avete appena visto sul cruscotto: il passo successivo è collegarli, con Power BI sulle stesse viste.»
+
+Se chiedono da dove vengono quei numeri, mostrarli dalle viste del database:
 
 ```bash
 docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -P pager=off -c "SELECT edizione, presenze, conversione_pct FROM mart.presenze_edizione ORDER BY 1"'
