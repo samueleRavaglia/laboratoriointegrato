@@ -1,7 +1,10 @@
 package it.arcade.gates;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -82,5 +85,27 @@ public class GateReadingRepository {
                 .param("esito", reading.passed())
                 .param("sorgente", SOURCE_API)
                 .query(String.class).single();
+    }
+
+    private static final DateTimeFormatter IT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    /** Tipo e validità del biglietto (vuoto se il codice non è mai stato venduto). */
+    public Optional<TicketInfo> ticketInfo(int edition, String ticketCode) {
+        return jdbc.sql("""
+                SELECT tipo, nome_tipo, valido_il, persone
+                FROM core.dettaglio_biglietto(CAST(:edizione AS smallint), :codice)
+                """)
+                .param("edizione", edition)
+                .param("codice", ticketCode)
+                .query((rs, i) -> {
+                    String type = rs.getString("tipo");
+                    String name = rs.getString("nome_tipo");
+                    LocalDate day = rs.getObject("valido_il", LocalDate.class);
+                    return new TicketInfo(type, name != null ? name : type,
+                            day != null ? day.format(IT_DATE) : "Tutti i giorni",
+                            "ABB3".equals(type) ? "3 giorni" : "1 giorno",
+                            rs.getInt("persone"));
+                })
+                .optional();
     }
 }

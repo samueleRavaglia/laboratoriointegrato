@@ -69,16 +69,22 @@ public class GateReadingService {
         Map<String, Integer> byStatus = new LinkedHashMap<>();
         STATUSES.forEach(status -> byStatus.put(status, 0));
         int[] alreadyPresent = {0};
+        List<GateReadingsResult.Outcome> outcomes = new ArrayList<>();
 
         if (!valid.isEmpty()) {
             transaction.executeWithoutResult(tx -> {
                 repository.lockTickets(valid.stream().map(GateReading::ticketCode).distinct().toList());
                 for (GateReading reading : valid) {
+                    String state;
                     if (repository.alreadyRegistered(reading)) {
                         alreadyPresent[0]++;
+                        state = "gia_presente";
                     } else {
-                        byStatus.merge(repository.register(reading), 1, Integer::sum);
+                        state = repository.register(reading);
+                        byStatus.merge(state, 1, Integer::sum);
                     }
+                    outcomes.add(GateReadingsResult.Outcome.of(reading.ticketCode(), state,
+                            repository.ticketInfo(reading.edition(), reading.ticketCode()).orElse(null)));
                 }
             });
         }
@@ -88,6 +94,6 @@ public class GateReadingService {
             // Dopo il commit: il cruscotto in diretta (STF-08) manda un riepilogo aggiornato, mai letture annullate.
             events.publishEvent(new GateReadingsRegistered(registered));
         }
-        return new GateReadingsResult(items.size(), registered, alreadyPresent[0], byStatus, rejected);
+        return new GateReadingsResult(items.size(), registered, alreadyPresent[0], byStatus, rejected, outcomes);
     }
 }

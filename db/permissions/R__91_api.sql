@@ -78,6 +78,6 @@ GRANT EXECUTE ON FUNCTION core.registra_scansione(uuid, smallint, text, timestam
 -- (stand, edizioni e contratti li legge gia' per POST /contratti).
 GRANT SELECT ON core.provincia TO arcade_api_scrittura;
 
--- POST /biglietti: l'acquisto dal sito. L'API inserisce i biglietti ma continua a non leggerli,
--- modificarli o cancellarli.
-GRANT INSERT ON core.biglietto TO arcade_api_scrittura;
+-- GET/POST varchi: tipo e validita' del biglietto mostrati dall'app di scansione (V14).
+-- L'API puo' solo eseguire la funzione, non leggere core.biglietto direttamente.
+GRANT EXECUTE ON FUNCTION core.dettaglio_biglietto(smallint, text) TO arcade_api_scrittura;
