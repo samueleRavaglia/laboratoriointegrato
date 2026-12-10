@@ -610,6 +610,21 @@ paths:
                   antipassback: 0
                   respinto: 0
                 scarti: []
+                letture:
+                  - codice_biglietto: T26004217
+                    stato: valido
+                    tipo: ABB3
+                    nome_tipo: Abbonamento 3 giorni
+                    validita: Tutti i giorni
+                    durata: 3 giorni
+                    persone: 1
+                  - codice_biglietto: T26004217
+                    stato: doppia_lettura
+                    tipo: ABB3
+                    nome_tipo: Abbonamento 3 giorni
+                    validita: Tutti i giorni
+                    durata: 3 giorni
+                    persone: 1
         '401':
           $ref: "#/components/responses/NonAutenticato"
         '422':
@@ -1734,6 +1749,40 @@ components:
                 type: array
                 items:
                   $ref: "#/components/schemas/ErroreCampo"
+        letture:
+          type: array
+          description: "Esito di ogni lettura valida, nell'ordine di invio, con i dati del biglietto da mostrare nell'app dei varchi. Le letture in scarti non ci sono."
+          items:
+            type: object
+            required:
+              - codice_biglietto
+              - stato
+            properties:
+              codice_biglietto:
+                type: string
+              stato:
+                type: string
+                enum: [valido, doppia_lettura, codice_sconosciuto, antipassback, respinto, gia_presente]
+                description: "Come per_stato; gia_presente = lettura già ricevuta (nuovo tentativo)"
+              tipo:
+                type: string
+                nullable: true
+                description: Codice del tipo biglietto (INTERO, ABB3…); null se il codice non è mai stato venduto
+              nome_tipo:
+                type: string
+                nullable: true
+                description: Nome commerciale del tipo nell'edizione
+              validita:
+                type: string
+                nullable: true
+                description: "Giorno di validità gg/mm/aaaa, oppure «Tutti i giorni»"
+              durata:
+                type: string
+                nullable: true
+                description: "«3 giorni» per l'abbonamento, altrimenti «1 giorno»"
+              persone:
+                type: integer
+                nullable: true
     ScansioneNuova:
       type: object
       required:

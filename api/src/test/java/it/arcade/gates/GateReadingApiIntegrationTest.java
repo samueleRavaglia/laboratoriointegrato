@@ -57,7 +57,36 @@ class GateReadingApiIntegrationTest extends DatabaseTest {
                                             persone, fascia_eta, provincia, sorgente)
                 SELECT 'T26900' || n, 'OTEST', 2026, '2026-11-01 10:00+01', 'Online', 'TEST', 20, 1, 'ND', 'ND', 'test'
                 FROM generate_series(1, 9) AS n;
+                INSERT INTO core.tipo_biglietto VALUES ('ABB3') ON CONFLICT DO NOTHING;
+                INSERT INTO core.tipo_biglietto_nome VALUES (2026, 'Abbonamento 3 giorni', 'ABB3') ON CONFLICT DO NOTHING;
+                INSERT INTO core.biglietto (id, id_ordine, edizione, acquistato_il, canale, tipo_biglietto, giorno_valido,
+                                            prezzo_eur, persone, fascia_eta, provincia, sorgente)
+                VALUES ('T269010', 'OTEST', 2026, '2026-11-01 10:00+01', 'Online', 'ABB3', NULL, 45, 1, 'ND', 'ND', 'test'),
+                       ('T269011', 'OTEST', 2026, '2026-11-01 10:00+01', 'Online', 'TEST', '2026-12-19', 20, 4, 'ND', 'ND', 'test');
                 """);
+    }
+
+    @Test
+    void eachValidReadingComesBackWithItsTicketInOrderOfSending() throws Exception {
+        mvc.perform(send(
+                        reading("T269010", "P1-Nord", "2026-12-19T12:00:00+01:00", true),  // abbonamento
+                        reading("TFALSO10", "P1-Nord", "2026-12-19T11:00:00+01:00", true), // prima nel tempo, mai venduto
+                        reading("T269011", "P1-Sud", "2026-12-19T12:00:00+01:00", true)))  // un giorno, 4 persone
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.letture.length()").value(3))
+                .andExpect(jsonPath("$.letture[0].codice_biglietto").value("T269010"))
+                .andExpect(jsonPath("$.letture[0].stato").value("valido"))
+                .andExpect(jsonPath("$.letture[0].tipo").value("ABB3"))
+                .andExpect(jsonPath("$.letture[0].nome_tipo").value("Abbonamento 3 giorni"))
+                .andExpect(jsonPath("$.letture[0].validita").value("Tutti i giorni"))
+                .andExpect(jsonPath("$.letture[0].durata").value("3 giorni"))
+                .andExpect(jsonPath("$.letture[1].codice_biglietto").value("TFALSO10"))
+                .andExpect(jsonPath("$.letture[1].stato").value("codice_sconosciuto"))
+                .andExpect(jsonPath("$.letture[1].tipo").doesNotExist())
+                .andExpect(jsonPath("$.letture[2].nome_tipo").value("TEST"))
+                .andExpect(jsonPath("$.letture[2].validita").value("19/12/2026"))
+                .andExpect(jsonPath("$.letture[2].durata").value("1 giorno"))
+                .andExpect(jsonPath("$.letture[2].persone").value(4));
     }
 
     @Test

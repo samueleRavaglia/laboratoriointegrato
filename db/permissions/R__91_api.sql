@@ -81,3 +81,7 @@ GRANT SELECT ON core.provincia TO arcade_api_scrittura;
 -- POST /biglietti: l'acquisto dal sito. L'API inserisce i biglietti ma continua a non leggerli,
 -- modificarli o cancellarli.
 GRANT INSERT ON core.biglietto TO arcade_api_scrittura;
+
+-- POST /varchi/letture: tipo e validita' del biglietto mostrati dall'app dei varchi (V14).
+-- L'API puo' solo eseguire la funzione, non leggere core.biglietto direttamente.
+GRANT EXECUTE ON FUNCTION core.dettaglio_biglietto(smallint, text) TO arcade_api_scrittura;

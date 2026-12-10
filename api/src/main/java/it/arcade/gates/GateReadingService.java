@@ -4,10 +4,12 @@ import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -76,25 +78,49 @@ public class GateReadingService {
         Map<String, Integer> byStatus = new LinkedHashMap<>();
         STATUSES.forEach(status -> byStatus.put(status, 0));
         int[] alreadyPresent = {0};
+        Map<GateReading, String> states = new LinkedHashMap<>();
 
         if (!valid.isEmpty()) {
             transaction.executeWithoutResult(tx -> {
                 repository.lockTickets(valid.stream().map(GateReading::ticketCode).distinct().toList());
                 for (GateReading reading : valid) {
+                    String state;
                     if (repository.alreadyRegistered(reading)) {
                         alreadyPresent[0]++;
+                        state = "gia_presente";
                     } else {
-                        byStatus.merge(repository.register(reading), 1, Integer::sum);
+                        state = repository.register(reading);
+                        byStatus.merge(state, 1, Integer::sum);
                     }
+                    states.put(reading, state);
                 }
             });
         }
+        List<GateReadingsResult.Outcome> outcomes = outcomes(states);
 
         int registered = valid.size() - alreadyPresent[0];
         if (registered > 0) {
             // Dopo il commit: il cruscotto in diretta (STF-08) manda un riepilogo aggiornato, mai letture annullate.
             events.publishEvent(new GateReadingsRegistered(registered));
         }
-        return new GateReadingsResult(items.size(), registered, alreadyPresent[0], byStatus, rejected);
+        return new GateReadingsResult(items.size(), registered, alreadyPresent[0], byStatus, rejected, outcomes);
+    }
+
+    /**
+     * L'esito di ogni lettura valida, nell'ordine di invio, con tipo e validità del biglietto per la schermata
+     * dell'app dei varchi. I dettagli si leggono dopo il commit, con una query per edizione e non una per lettura:
+     * il simulatore manda centinaia di letture per richiesta.
+     */
+    private List<GateReadingsResult.Outcome> outcomes(Map<GateReading, String> states) {
+        Map<Integer, Map<String, TicketInfo>> infoByEdition = new HashMap<>();
+        states.keySet().stream()
+                .collect(Collectors.groupingBy(GateReading::edition,
+                        Collectors.mapping(GateReading::ticketCode, Collectors.toSet())))
+                .forEach((edition, codes) -> infoByEdition.put(edition, repository.ticketInfo(edition, codes)));
+        return states.entrySet().stream()
+                .sorted(Comparator.comparingInt(e -> e.getKey().index()))
+                .map(e -> GateReadingsResult.Outcome.of(e.getKey().ticketCode(), e.getValue(),
+                        infoByEdition.get(e.getKey().edition()).get(e.getKey().ticketCode())))
+                .toList();
     }
 }
