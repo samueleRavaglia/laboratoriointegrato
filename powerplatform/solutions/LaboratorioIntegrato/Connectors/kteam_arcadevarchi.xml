@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Connector xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <connectorid>ce3e70d3-6708-4ce6-8692-9089d1765c23</connectorid>
+  <description>Controllo dei biglietti ai varchi (prova)</description>
+  <displayname>ARCADEVARCHI</displayname>
+  <iconbrandcolor>#007ee5</iconbrandcolor>
+  <name>kteam_arcadevarchi</name>
+  <connectortype>1</connectortype>
+  <openapidefinition>/Connector/kteam_arcadevarchi_openapidefinition.json</openapidefinition>
+  <connectionparameters>/Connector/kteam_arcadevarchi_connectionparameters.json</connectionparameters>
+  <policytemplateinstances>/Connector/kteam_arcadevarchi_policytemplateinstances.json</policytemplateinstances>
+  <iconblob>/Connector/kteam_arcadevarchi_iconblob.Png</iconblob>
+</Connector>

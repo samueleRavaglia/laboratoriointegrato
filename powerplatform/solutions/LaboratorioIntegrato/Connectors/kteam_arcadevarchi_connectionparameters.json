@@ -1,0 +1,1 @@
+{"api_key":{"type":"securestring","uiDefinition":{"displayName":"Chiave API","description":"Chiave API per questa API","tooltip":"Specificare la Chiave API","constraints":{"tabIndex":2,"clearText":false,"required":"true"}}}}

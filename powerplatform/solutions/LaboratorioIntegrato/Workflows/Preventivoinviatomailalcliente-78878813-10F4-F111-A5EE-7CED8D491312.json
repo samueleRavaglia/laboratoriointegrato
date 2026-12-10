@@ -1,0 +1,326 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_4e307"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_onedriveforbusiness": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "rcas_sharedonedriveforbusiness_61ff3"
+        },
+        "api": {
+          "name": "shared_onedriveforbusiness"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedoffice365_0bfdf"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Quando_una_riga_viene_aggiunta,_modificata_o_eliminata": {
+          "metadata": {
+            "operationMetadataId": "799a3f29-fff8-48e8-8714-fef6819153b3"
+          },
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 4,
+              "subscriptionRequest/entityname": "kteam_preventivo",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "kteam_stato"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Condizione": {
+          "actions": {
+            "Espositore": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "1afd0f85-636f-4683-99d3-55245d1b26f3"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "kteam_espositores",
+                  "recordId": "@triggerOutputs()?['body/_kteam_espositore_value']"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Stand": {
+              "runAfter": {
+                "Espositore": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "0e4c0334-d2b4-4c85-b172-307e315308d0"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "kteam_stands",
+                  "recordId": "@triggerOutputs()?['body/_kteam_stand_value']"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Righe": {
+              "runAfter": {
+                "Stand": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "894495c1-ab8d-4641-9bcc-b0ff31c4156b"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "kteam_rigacontrattos",
+                  "$filter": "_kteam_preventivo_value eq @{triggerOutputs()?['body/kteam_preventivoid']}",
+                  "$orderby": "kteam_nriga asc"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Seleziona": {
+              "runAfter": {
+                "Righe": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "eda81293-9f48-4ad5-bc26-9e1d7fa47303"
+              },
+              "type": "Select",
+              "inputs": {
+                "from": "@outputs('Righe')?['body/value']",
+                "select": "@concat('<tr><td class=\"n\">', item()?['kteam_nriga'], '</td><td>', item()?['kteam_descrizione'], '</td><td class=\"num\">', formatNumber(item()?['kteam_quantita'], '0.##', 'it-IT'), '</td><td class=\"num\">', formatNumber(item()?['kteam_prezzounitario'], 'N2', 'it-IT'), ' €</td><td class=\"num\">', formatNumber(item()?['kteam_importo'], 'N2', 'it-IT'), ' €</td></tr>')"
+              }
+            },
+            "HTML": {
+              "runAfter": {
+                "Seleziona": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "8ad09a5a-4d40-406c-b386-ecb38b494adb"
+              },
+              "type": "Compose",
+              "inputs": "<!DOCTYPE html>\n<html lang=\"it\">\n<head>\n<meta charset=\"utf-8\">\n<title>Preventivo @{triggerOutputs()?['body/kteam_numero']} · ARCADE Milano 2026</title>\n<style>\n  @page { size: A4; margin: 14mm 14mm 16mm 14mm; }\n  body { font-family: \"Segoe UI\", Arial, Helvetica, sans-serif; font-size: 10pt; color: #0F172A; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n  table { border-collapse: collapse; width: 100%; }\n  .head td { background: #0B0F19; color: #F8FAFC; padding: 16px 20px; vertical-align: middle; }\n  .brand { font-size: 20pt; font-weight: bold; letter-spacing: 1px; }\n  .brand span { color: #FF6B00; }\n  .brandsub { font-size: 8pt; color: #94A3B8; letter-spacing: 2px; }\n  .doc { text-align: right; }\n  .doc .t { font-size: 8pt; color: #94A3B8; letter-spacing: 2px; }\n  .doc .n { font-size: 16pt; font-weight: bold; color: #FF6B00; font-family: Consolas, \"Courier New\", monospace; }\n  .doc .d { font-size: 8.5pt; color: #CBD5E1; }\n  .bar td { background: #FF6B00; height: 4px; padding: 0; font-size: 1px; line-height: 1px; }\n  h2 { font-size: 8pt; letter-spacing: 2px; color: #FF6B00; margin: 0 0 6px 0; font-weight: bold; }\n  .cards td.c { width: 50%; vertical-align: top; padding: 14px 16px; border: 1px solid #E2E8F0; background: #F8FAFC; }\n  .cards td.sp { width: 12px; border: 0; }\n  .big { font-size: 12.5pt; font-weight: bold; margin-bottom: 4px; }\n  .muted { color: #64748B; font-size: 9pt; line-height: 1.5; }\n  .righe th { background: #0B0F19; color: #F8FAFC; font-size: 8pt; letter-spacing: 1px; text-align: left; padding: 8px 10px; font-weight: bold; }\n  .righe td { padding: 8px 10px; border-bottom: 1px solid #E2E8F0; font-size: 9.5pt; }\n  .righe .num { text-align: right; font-family: Consolas, \"Courier New\", monospace; white-space: nowrap; }\n  .righe .n { color: #94A3B8; width: 28px; }\n  .tot td { padding: 6px 10px; font-size: 10pt; }\n  .tot .l { text-align: right; color: #475569; }\n  .tot .v { text-align: right; width: 150px; font-family: Consolas, \"Courier New\", monospace; white-space: nowrap; }\n  .tot .imp td { border-top: 2px solid #0B0F19; font-size: 13pt; font-weight: bold; padding-top: 10px; }\n  .tot .imp .v { color: #FF6B00; }\n  .pag td { padding: 9px 12px; border: 1px solid #E2E8F0; font-size: 9.5pt; }\n  .pag .h td { background: #F1F5F9; font-weight: bold; font-size: 8pt; letter-spacing: 1px; color: #475569; }\n  .pag .num { text-align: right; font-family: Consolas, \"Courier New\", monospace; }\n  .note { font-size: 8.5pt; color: #64748B; line-height: 1.55; }\n  .sign td { width: 50%; padding-top: 34px; font-size: 8.5pt; color: #64748B; vertical-align: top; }\n  .line { border-top: 1px solid #94A3B8; padding-top: 6px; margin-right: 24px; }\n  .foot { margin-top: 18px; border-top: 1px solid #E2E8F0; padding-top: 8px; font-size: 7.5pt; color: #94A3B8; }\n</style>\n</head>\n<body>\n\n<table class=\"head\"><tr>\n  <td>\n    <div class=\"brand\">ARCADE<span>.</span> MILANO</div>\n    <div class=\"brandsub\">18 &ndash; 20 DICEMBRE 2026 &middot; MILANO</div>\n  </td>\n  <td class=\"doc\">\n    <div class=\"t\">PREVENTIVO</div>\n    <div class=\"n\">@{triggerOutputs()?['body/kteam_numero']}</div>\n    <div class=\"d\">emesso il @{formatDateTime(utcNow(), 'dd/MM/yyyy')}</div>\n  </td>\n</tr></table>\n<table class=\"bar\"><tr><td>&nbsp;</td></tr></table>\n\n<br>\n<table class=\"cards\"><tr>\n  <td class=\"c\">\n    <h2>ESPOSITORE</h2>\n    <div class=\"big\">@{outputs('Espositore')?['body/kteam_ragionesociale']}</div>\n    <div class=\"muted\">\n      Codice @{outputs('Espositore')?['body/kteam_codice']} &middot; P.IVA @{outputs('Espositore')?['body/kteam_partitaiva']}<br>\n      @{outputs('Espositore')?['body/kteam_citta']}<br>\n      Referente: @{outputs('Espositore')?['body/kteam_referente']} &middot; @{outputs('Espositore')?['body/kteam_emailreferente']}\n    </div>\n  </td>\n  <td class=\"sp\"></td>\n  <td class=\"c\">\n    <h2>STAND</h2>\n    <div class=\"big\">@{outputs('Stand')?['body/kteam_codice']} &middot; @{outputs('Stand')?['body/kteam_m']} m&sup2;</div>\n    <div class=\"muted\">\n      Padiglione @{outputs('Stand')?['body/kteam_padiglione@OData.Community.Display.V1.FormattedValue']}<br>\n      Posizione: @{outputs('Stand')?['body/kteam_posizione@OData.Community.Display.V1.FormattedValue']}<br>\n      Edizione 2026\n    </div>\n  </td>\n</tr></table>\n\n<br>\n<h2>DETTAGLIO</h2>\n<table class=\"righe\">\n  <tr><th>#</th><th>Voce</th><th class=\"num\">Quantit&agrave;</th><th class=\"num\">Prezzo unitario</th><th class=\"num\">Importo</th></tr>\n  @{join(body('Seleziona'), '')}\n</table>\n\n<table class=\"tot\">\n  <tr><td class=\"l\">Imponibile di listino</td><td class=\"v\">@{concat(formatNumber(triggerOutputs()?['body/kteam_imponibilelistino'], 'N2', 'it-IT'), ' €')}</td></tr>\n  <tr><td class=\"l\">Sconto @{concat(formatNumber(mul(triggerOutputs()?['body/kteam_sconto'], 100), '0.##', 'it-IT'), '%')}</td><td class=\"v\">&minus; @{concat(formatNumber(sub(triggerOutputs()?['body/kteam_imponibilelistino'], triggerOutputs()?['body/kteam_imponibile']), 'N2', 'it-IT'), ' €')}</td></tr>\n  <tr class=\"imp\"><td class=\"l\">Imponibile</td><td class=\"v\">@{concat(formatNumber(triggerOutputs()?['body/kteam_imponibile'], 'N2', 'it-IT'), ' €')}</td></tr>\n  <tr><td class=\"l\" colspan=\"2\" style=\"font-size:8pt;color:#94A3B8\">Importi in euro, IVA esclusa</td></tr>\n</table>\n\n<br>\n<h2>PAGAMENTI</h2>\n<table class=\"pag\">\n  <tr class=\"h\"><td>RATA</td><td>QUANDO</td><td class=\"num\">IMPORTO</td></tr>\n  <tr><td>Acconto 30%</td><td>alla firma del contratto</td><td class=\"num\">@{concat(formatNumber(mul(triggerOutputs()?['body/kteam_imponibile'], 0.3), 'N2', 'it-IT'), ' €')}</td></tr>\n  <tr><td>Saldo 70%</td><td>entro 30 giorni prima dell'apertura</td><td class=\"num\">@{concat(formatNumber(mul(triggerOutputs()?['body/kteam_imponibile'], 0.7), 'N2', 'it-IT'), ' €')}</td></tr>\n</table>\n\n<br>\n<div class=\"note\">\n  Lo stand indicato resta riservato all'espositore fino alla firma o all'annullamento del preventivo.\n  Alla firma il preventivo diventa contratto con lo stesso numero, e le voci e i prezzi non cambiano pi&ugrave;.\n  Per accettare o per qualsiasi domanda basta rispondere alla mail con cui &egrave; stato inviato questo documento.\n</div>\n\n<table class=\"sign\"><tr>\n  <td><div class=\"line\">Per ARCADE Milano &middot; Ufficio commerciale</div></td>\n  <td><div class=\"line\">Per l'espositore &middot; timbro e firma</div></td>\n</tr></table>\n\n<div class=\"foot\">ARCADE Milano &middot; organizzata da Factory Studios &middot; Preventivo @{triggerOutputs()?['body/kteam_numero']}</div>\n\n</body>\n</html>"
+            },
+            "Crea_HTML": {
+              "runAfter": {
+                "HTML": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "d591ff79-6dcc-4774-b5fd-33b0a4d1a63a"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_onedriveforbusiness",
+                  "operationId": "CreateFile",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness"
+                },
+                "parameters": {
+                  "folderPath": "/ArcadePreventivi/tmp",
+                  "name": "@{triggerOutputs()?['body/kteam_numero']}.html",
+                  "body": "@outputs('HTML')"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "contentTransfer": {
+                  "transferMode": "Chunked"
+                }
+              }
+            },
+            "Converti_PDF": {
+              "runAfter": {
+                "Crea_HTML": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "9d3f0aaa-70af-40c6-97e6-375cc36b4df4"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_onedriveforbusiness",
+                  "operationId": "ConvertFile",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness"
+                },
+                "parameters": {
+                  "id": "@outputs('Crea_HTML')?['body/Id']",
+                  "type": "PDF"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Brochure": {
+              "runAfter": {
+                "Converti_PDF": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "04ec529c-68c1-49cb-892f-2880e2abf7c5"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_onedriveforbusiness",
+                  "operationId": "GetFileContentByPath",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness"
+                },
+                "parameters": {
+                  "path": "/ArcadePreventivi/tmp/ARCADE Milano 2026 - Espositori.pdf",
+                  "inferContentType": true
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Destinatario": {
+              "runAfter": {
+                "Brochure": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "a8f4729f-2cab-489f-a8c6-e527f4fe0f0f"
+              },
+              "type": "Compose",
+              "inputs": "@concat('riccardo.casarotti+', toLower(outputs('Espositore')?['body/kteam_codice']), '@edu-its.it')"
+            },
+            "Invia_un_messaggio_di_posta_elettronica_(v2)": {
+              "runAfter": {
+                "Destinatario": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "652d9948-c014-4431-81e8-f71f953eefc5"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {
+                  "emailMessage/To": "@outputs('Destinatario')",
+                  "emailMessage/Subject": "ARCADE Milano 2026 · Preventivo @{triggerOutputs()?['body/kteam_numero']} - @{outputs('Espositore')?['body/kteam_ragionesociale']}",
+                  "emailMessage/Body": "<p>Gentile @{outputs('Espositore')?['body/kteam_referente']},<br>\nin allegato il preventivo @{triggerOutputs()?['body/kteam_numero']} per lo stand @{outputs('Stand')?['body/kteam_codice']} ad ARCADE Milano (18–20 dicembre 2026) e la presentazione della fiera.<br>\nPer accettare o per qualsiasi domanda basta rispondere a questa mail.<br>\n<br>\nUfficio commerciale ARCADE Milano<br>\n<br>\n[Test · in produzione questa mail andrebbe a: @{outputs('Espositore')?['body/kteam_emailreferente']}</p>",
+                  "emailMessage/Attachments": [
+                    {
+                      "Name": "Preventivo @{triggerOutputs()?['body/kteam_numero']}.pdf",
+                      "ContentBytes": "@body('Converti_PDF')"
+                    },
+                    {
+                      "Name": "ARCADE Milano 2026 - Espositori.pdf",
+                      "ContentBytes": "@body('Brochure')"
+                    }
+                  ],
+                  "emailMessage/Importance": "Normal"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Elimina_file": {
+              "runAfter": {
+                "Invia_un_messaggio_di_posta_elettronica_(v2)": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "607d0da5-6f60-444b-8735-b8d5fdeffd9e"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_onedriveforbusiness",
+                  "operationId": "DeleteFile",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness"
+                },
+                "parameters": {
+                  "id": "@outputs('Crea_HTML')?['body/Id']"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {},
+          "expression": {
+            "equals": [
+              "@triggerOutputs()?['body/_kteam_stato_label']",
+              "Inviato"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "52d22bb3-5f08-4b41-b4fd-63c01861de02"
+          },
+          "type": "If"
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}
