@@ -37,6 +37,8 @@ servers:
         default: abcd1234-8082.euw.devtunnels.ms
         description: "Quello stampato da scripts/apri-tunnel.sh avvia (powerplatform/connector/README.md)"
 tags:
+  - name: Biglietti
+    description: Acquisto dei biglietti 2026 dal sito pubblico
   - name: Sistema
     description: Stato del servizio
   - name: Accesso
@@ -514,6 +516,42 @@ paths:
           $ref: "#/components/responses/NonAutorizzato"
         '404':
           $ref: "#/components/responses/NonTrovato"
+  /biglietti:
+    post:
+      tags:
+        - Biglietti
+      operationId: purchaseTickets
+      summary: Acquista biglietti dal sito
+      security: []
+      x-stato: proposta
+      description: "Salva i biglietti 2026 comprati sul sito (sorgente sito) e restituisce i codici da mettere nel QR. Codice e prezzo li decide il server; nomi ed email non si inviano. Aperto perché lo chiama il sito pubblico, senza pagamento vero; il gateway di F-19 non lo espone a Internet."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcquistoBiglietti"
+            example:
+              biglietti:
+                - tipo: INTERO
+                  giorno: "2026-12-19"
+      responses:
+        '201':
+          description: Biglietti emessi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrdineBiglietti"
+              example:
+                id_ordine: OWEB-7KQ2M9PD
+                totale_eur: 22
+                biglietti:
+                  - codice: AM26-6SUE52
+                    tipo: INTERO
+                    giorno_valido: "2026-12-19"
+                    prezzo_eur: 22
+        '422':
+          $ref: "#/components/responses/DatiNonValidi"
   /varchi/letture:
     post:
       tags:
@@ -1258,6 +1296,49 @@ components:
               - campo: varco
                 messaggio: "Valore non ammesso: P4-Nord"
   schemas:
+    AcquistoBiglietti:
+      type: object
+      required: [biglietti]
+      properties:
+        biglietti:
+          type: array
+          minItems: 1
+          maxItems: 70
+          items:
+            type: object
+            required: [tipo]
+            properties:
+              tipo:
+                type: string
+                enum: [INTERO, ABB3, VIP, BUSINESS, FAMILY, RIDOTTO, U8]
+              giorno:
+                type: string
+                format: date
+                description: "18, 19 o 20 dicembre 2026; non serve per ABB3 e BUSINESS"
+    OrdineBiglietti:
+      type: object
+      required: [id_ordine, totale_eur, biglietti]
+      properties:
+        id_ordine:
+          type: string
+        totale_eur:
+          type: number
+        biglietti:
+          type: array
+          items:
+            type: object
+            required: [codice, tipo, prezzo_eur]
+            properties:
+              codice:
+                type: string
+              tipo:
+                type: string
+              giorno_valido:
+                type: string
+                nullable: true
+                format: date
+              prezzo_eur:
+                type: number
     Problem:
       type: object
       description: Errore nel formato RFC 9457 (application/problem+json), con l'elenco dei campi non validi. Il flusso Power Automate scrive title e detail in erroreinvio.

@@ -77,3 +77,7 @@ GRANT EXECUTE ON FUNCTION core.registra_scansione(uuid, smallint, text, timestam
 -- Validazione prima della funzione, per rispondere 422 con il campo sbagliato: province ammesse
 -- (stand, edizioni e contratti li legge gia' per POST /contratti).
 GRANT SELECT ON core.provincia TO arcade_api_scrittura;
+
+-- POST /biglietti: l'acquisto dal sito. L'API inserisce i biglietti ma continua a non leggerli,
+-- modificarli o cancellarli.
+GRANT INSERT ON core.biglietto TO arcade_api_scrittura;
