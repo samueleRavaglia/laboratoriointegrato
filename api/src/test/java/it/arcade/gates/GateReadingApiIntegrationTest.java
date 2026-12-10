@@ -149,6 +149,20 @@ class GateReadingApiIntegrationTest extends DatabaseTest {
     }
 
     @Test
+    void aReadingWithoutTimeIsRegisteredAtTheApiTime() throws Exception {
+        // L'app dei varchi in Power Apps non manda letto_il: vale l'ora dell'API (FairClock, qui senza simulazione).
+        mvc.perform(raw("""
+                        {"letture": [{"edizione": 2026, "codice_biglietto": "T269007", "varco": "P1-Nord",
+                                      "letto_il": "", "esito_varco": true}]}"""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.registrate").value(1))
+                .andExpect(jsonPath("$.per_stato.valido").value(1))
+                .andExpect(jsonPath("$.scarti.length()").value(0));
+        assertThat(scalar("SELECT abs(extract(epoch FROM now() - letto_il)) < 60 FROM core.ingresso "
+                + "WHERE codice_biglietto = 'T269007'")).isEqualTo("t");
+    }
+
+    @Test
     void theDashboardViewSeesTheReadingRightAway() throws Exception {
         String before = scalar(quarterHour());
         mvc.perform(send(reading("T269008", "P3-Est", "2026-12-20T15:31:00+01:00", true)))

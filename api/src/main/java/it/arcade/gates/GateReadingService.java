@@ -1,5 +1,7 @@
 package it.arcade.gates;
 
+import java.time.Clock;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -20,7 +22,8 @@ import tools.jackson.databind.JsonNode;
  *
  * <ol>
  *   <li>corpo intero non valido (niente "letture", lista vuota, più di 500) → 422;</li>
- *   <li>ogni lettura si controlla da sola: quelle sbagliate vanno negli scarti con la loro posizione;</li>
+ *   <li>ogni lettura si controlla da sola: quelle sbagliate vanno negli scarti con la loro posizione;
+ *       senza letto_il vale l'ora dell'API, che durante il simulatore è l'ora della fiera;</li>
  *   <li>le altre si ordinano per istante, perché la regola guarda le letture già registrate
  *       (una doppia lettura è tale solo se la prima è già in archivio);</li>
  *   <li>in una sola transazione: blocco dei codici biglietto, poi per ogni lettura
@@ -36,12 +39,14 @@ public class GateReadingService {
     private final GateReadingRepository repository;
     private final TransactionTemplate transaction;
     private final ApplicationEventPublisher events;
+    private final Clock clock;
 
     public GateReadingService(GateReadingRepository repository, TransactionTemplate transaction,
-                              ApplicationEventPublisher events) {
+                              ApplicationEventPublisher events, Clock clock) {
         this.repository = repository;
         this.transaction = transaction;
         this.events = events;
+        this.clock = clock;
     }
 
     public GateReadingsResult register(JsonNode body) {
@@ -53,10 +58,12 @@ public class GateReadingService {
 
         Set<String> gates = repository.gates();
         Set<Integer> editions = repository.editions();
+        // Una sola ora per tutto il blocco: durante il simulatore è l'ora della fiera (FairClock)
+        OffsetDateTime now = OffsetDateTime.now(clock);
         List<GateReading> valid = new ArrayList<>();
         List<GateReadingsResult.Rejected> rejected = new ArrayList<>();
         for (int i = 0; i < items.size(); i++) {
-            GateReadingParser.Parsed parsed = GateReadingParser.parse(i, items.get(i), gates, editions);
+            GateReadingParser.Parsed parsed = GateReadingParser.parse(i, items.get(i), gates, editions, now);
             if (parsed.reading() != null) {
                 valid.add(parsed.reading());
             } else {

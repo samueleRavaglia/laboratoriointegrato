@@ -91,6 +91,7 @@
       <RootComponent type="1" schemaName="kteam_vocedilistino" behavior="0" />
       <RootComponent type="29" id="{3f23853f-6bee-f111-84ea-7ced8d491312}" behavior="0" />
       <RootComponent type="29" id="{78878813-10f4-f111-a5ee-7ced8d491312}" behavior="0" />
+      <RootComponent type="29" id="{c35782c5-f7b7-47ba-84a7-32d83b57aa5f}" behavior="0" />
       <RootComponent type="300" schemaName="cr099_app_3ed39" behavior="0" />
       <RootComponent type="300" schemaName="kteam_kinetick_ff031" behavior="0" />
       <RootComponent type="300" schemaName="kteam_scanqr_a5f31" behavior="0" />

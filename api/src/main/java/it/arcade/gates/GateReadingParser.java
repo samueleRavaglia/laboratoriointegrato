@@ -47,7 +47,12 @@ public final class GateReadingParser {
         return List.of();
     }
 
-    public static Parsed parse(int index, JsonNode node, Set<String> knownGates, Set<Integer> knownEditions) {
+    /**
+     * @param now l'ora dell'API (quella della fiera durante il simulatore): vale per le letture senza letto_il, come
+     *            quelle dell'app dei varchi in Power Apps, che non conosce l'ora della giornata simulata
+     */
+    public static Parsed parse(int index, JsonNode node, Set<String> knownGates, Set<Integer> knownEditions,
+                               OffsetDateTime now) {
         List<FieldError> errors = new ArrayList<>();
         if (node == null || !node.isObject()) {
             errors.add(new FieldError("lettura", "Deve essere un oggetto"));
@@ -79,7 +84,13 @@ public final class GateReadingParser {
         }
 
         OffsetDateTime readAt = null;
-        String when = text(node, "letto_il", errors);
+        JsonNode w = node.get("letto_il");
+        String when = null;
+        if (w == null || w.isNull() || (w.isString() && w.stringValue().isBlank())) {
+            readAt = now;
+        } else {
+            when = text(node, "letto_il", errors);
+        }
         if (when != null) {
             try {
                 readAt = OffsetDateTime.parse(when);
