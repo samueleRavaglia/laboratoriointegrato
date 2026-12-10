@@ -81,6 +81,7 @@
       <RootComponent type="1" schemaName="kteam_biglietti_qr" behavior="0" />
       <RootComponent type="1" schemaName="kteam_espositore" behavior="0" />
       <RootComponent type="1" schemaName="kteam_pagamento" behavior="0" />
+      <RootComponent type="1" schemaName="kteam_partecipante" behavior="0" />
       <RootComponent type="1" schemaName="kteam_preventivo" behavior="0" />
       <RootComponent type="1" schemaName="kteam_rigacontratto" behavior="0" />
       <RootComponent type="1" schemaName="kteam_scansione" behavior="0" />
@@ -92,6 +93,7 @@
       <RootComponent type="300" schemaName="kteam_kinetick_ff031" behavior="0" />
       <RootComponent type="300" schemaName="kteam_scanqr_a5f31" behavior="0" />
       <RootComponent type="372" id="{813c8f52-22fb-45bc-9eab-e401c9d39973}" schemaName="kteam_arcade-20api" behavior="0" />
+      <RootComponent type="372" id="{ce3e70d3-6708-4ce6-8692-9089d1765c23}" schemaName="kteam_arcadevarchi" behavior="0" />
       <RootComponent type="66" schemaName="kteam_Kinetik.ArcadeScanner" behavior="0" />
       <RootComponent type="66" schemaName="kteam_Kinetik.MappaFiera" behavior="0" />
       <RootComponent type="66" schemaName="kteam_Kinetik.ScannerIngressi" behavior="0" />
@@ -123,14 +125,6 @@
       <MissingDependency>
         <Required type="1" schemaName="cr099_kteam_prelazione" displayName="prelazione" solution="Active" />
         <Dependent type="1" schemaName="kteam_stand" displayName="Stand" />
-      </MissingDependency>
-      <MissingDependency>
-        <Required type="1" schemaName="kteam_partecipante" displayName="Partecipante" solution="Active" />
-        <Dependent type="300" schemaName="kteam_kinetick_ff031" displayName="Kinetick" />
-      </MissingDependency>
-      <MissingDependency>
-        <Required type="66" schemaName="arc_Arcade.ArcadeFairMap" displayName="arc_Arcade.ArcadeFairMap" solution="SoluzioneMappa (1.0)" />
-        <Dependent type="300" schemaName="cr099_app_3ed39" displayName="App" />
       </MissingDependency>
     </MissingDependencies>
   </SolutionManifest>

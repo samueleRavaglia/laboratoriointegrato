@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{97057bc3-604f-4d7f-9d6c-5df02e0e5d03}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="kteam_codicebiglietto" select="1" icon="1" preview="1">
+        <row name="result" id="kteam_partecipanteid">
+          <cell name="kteam_codicebiglietto" width="300" />
+          <cell name="kteam_cognome" width="150" />
+          <cell name="kteam_stand" width="150" />
+          <cell name="kteam_livellobiglietto" width="150" />
+          <cell name="kteam_nome" width="150" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="kteam_partecipante">
+          <attribute name="kteam_partecipanteid" />
+          <attribute name="kteam_codicebiglietto" />
+          <attribute name="createdon" />
+          <order attribute="kteam_codicebiglietto" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <attribute name="kteam_cognome" />
+          <attribute name="kteam_stand" />
+          <attribute name="kteam_livellobiglietto" />
+          <attribute name="kteam_nome" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Partecipante attivi/e" languagecode="1040" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

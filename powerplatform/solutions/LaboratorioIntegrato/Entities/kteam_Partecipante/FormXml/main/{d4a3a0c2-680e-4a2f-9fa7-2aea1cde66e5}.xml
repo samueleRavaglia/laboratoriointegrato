@@ -1,0 +1,87 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{d4a3a0c2-680e-4a2f-9fa7-2aea1cde66e5}</formid>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{6CB68102-292C-4E08-9BA9-D4134004F6AD}" IsUserDefined="1">
+          <labels>
+            <label description="Generale" languagecode="1040" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{5B009C79-E705-46D7-8E49-6B04BDC2D301}">
+                  <labels>
+                    <label description="Generale" languagecode="1040" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{93C94B8A-9BCD-4569-8AF7-8DCBE14FBD10}">
+                        <labels>
+                          <label description="" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_codicebiglietto" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="kteam_CodiceBiglietto" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{E4549AEF-0CFC-40AA-BDF6-1630D7DC5E31}">
+                        <labels>
+                          <label description="Proprietario" languagecode="1040" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{342a1a41-008f-4098-ae54-e70f86e63b94}">
+                        <labels>
+                          <label description="Cognome" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_cognome" classid="{4273edbd-ac1d-40d3-9fb2-095c621b552d}" datafieldname="kteam_cognome" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{c5bb5010-bd39-42b5-bf69-7813d5f20cca}">
+                        <labels>
+                          <label description="Stand" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_stand" classid="{4273edbd-ac1d-40d3-9fb2-095c621b552d}" datafieldname="kteam_stand" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{78d8f085-1f47-4527-9e05-0cc4adc88818}">
+                        <labels>
+                          <label description="Livello Biglietto" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_livellobiglietto" classid="{4273edbd-ac1d-40d3-9fb2-095c621b552d}" datafieldname="kteam_livellobiglietto" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{51deac01-d9d4-41bc-88b9-8afdd74f9fb2}">
+                        <labels>
+                          <label description="Nome" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_nome" classid="{4273edbd-ac1d-40d3-9fb2-095c621b552d}" datafieldname="kteam_nome" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Informazioni" languagecode="1040" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Modulo per questa entità." languagecode="1040" />
+    </Descriptions>
+  </systemform>
+</forms>

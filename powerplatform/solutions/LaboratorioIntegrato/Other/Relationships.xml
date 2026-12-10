@@ -3,6 +3,7 @@
   <EntityRelationship Name="business_unit_kteam_biglietti_qr" />
   <EntityRelationship Name="business_unit_kteam_espositore" />
   <EntityRelationship Name="business_unit_kteam_pagamento" />
+  <EntityRelationship Name="business_unit_kteam_partecipante" />
   <EntityRelationship Name="business_unit_kteam_preventivo" />
   <EntityRelationship Name="business_unit_kteam_rigacontratto" />
   <EntityRelationship Name="business_unit_kteam_scansione" />
@@ -20,6 +21,8 @@
   <EntityRelationship Name="lk_kteam_espositore_modifiedby" />
   <EntityRelationship Name="lk_kteam_pagamento_createdby" />
   <EntityRelationship Name="lk_kteam_pagamento_modifiedby" />
+  <EntityRelationship Name="lk_kteam_partecipante_createdby" />
+  <EntityRelationship Name="lk_kteam_partecipante_modifiedby" />
   <EntityRelationship Name="lk_kteam_preventivo_createdby" />
   <EntityRelationship Name="lk_kteam_preventivo_modifiedby" />
   <EntityRelationship Name="lk_kteam_rigacontratto_createdby" />
@@ -33,6 +36,7 @@
   <EntityRelationship Name="owner_kteam_biglietti_qr" />
   <EntityRelationship Name="owner_kteam_espositore" />
   <EntityRelationship Name="owner_kteam_pagamento" />
+  <EntityRelationship Name="owner_kteam_partecipante" />
   <EntityRelationship Name="owner_kteam_preventivo" />
   <EntityRelationship Name="owner_kteam_rigacontratto" />
   <EntityRelationship Name="owner_kteam_scansione" />
@@ -41,6 +45,7 @@
   <EntityRelationship Name="team_kteam_biglietti_qr" />
   <EntityRelationship Name="team_kteam_espositore" />
   <EntityRelationship Name="team_kteam_pagamento" />
+  <EntityRelationship Name="team_kteam_partecipante" />
   <EntityRelationship Name="team_kteam_preventivo" />
   <EntityRelationship Name="team_kteam_rigacontratto" />
   <EntityRelationship Name="team_kteam_scansione" />
@@ -52,6 +57,7 @@
   <EntityRelationship Name="user_kteam_biglietti_qr" />
   <EntityRelationship Name="user_kteam_espositore" />
   <EntityRelationship Name="user_kteam_pagamento" />
+  <EntityRelationship Name="user_kteam_partecipante" />
   <EntityRelationship Name="user_kteam_preventivo" />
   <EntityRelationship Name="user_kteam_rigacontratto" />
   <EntityRelationship Name="user_kteam_scansione" />
