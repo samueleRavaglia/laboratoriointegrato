@@ -145,19 +145,29 @@ Branch, commit e pull request: [CONTRIBUTING.md](CONTRIBUTING.md). Sicurezza e d
 
 Il piano è nel GitHub Project del team: 6 epic, una issue per task, milestone settimanali da S1 (SAL 1, 30 ottobre) a S6 (consegna, 4 dicembre).
 
-## Stato (29 novembre)
+## Stato (10 dicembre)
 
 **Funziona ed è nel repository:**
 - modello dati con staging, core e mart, e caricamento ripetibile dei file 2024–2026 con le anomalie A01–A24. Il caricamento si annulla se i numeri del brief non tornano;
 - API con accesso per ruoli, contratti, pagamenti, letture ai varchi, scansioni agli stand, cruscotto, area espositori ed export dei contatti con le tutele;
-- cruscotto staff in diretta e area espositori;
+- cruscotto staff in diretta, pagina qualità dati (STF-09) e area espositori con il riepilogo post-fiera (POR-10);
 - simulatore di giornata;
-- tunnel e connettore per Power Platform.
+- tunnel e connettore per Power Platform;
+- soluzione Power Platform `LaboratorioIntegrato` ([powerplatform/](powerplatform/)): le 8 tabelle Dataverse, il gestionale (Commerciale, Planimetria con la mappa 3D `Kinetik.MappaFiera`, Direzione), le app di scansione e i flussi «Preventivo inviato → mail al cliente», «Contratto firmato → API» e «Pagamento → API».
+
+Per avviare tutto da zero: [docs/guida-avvio.md](docs/guida-avvio.md).
 
 **Manca:**
-- i componenti della soluzione Power Platform: tabelle, app e flussi del BAD non sono ancora esportati qui;
-- il report Power BI;
-- la pagina qualità dati (STF-09);
-- il riepilogo post-fiera (POR-10).
+- il report Power BI: la BI per la direzione è nel gestionale Power Apps (vedi sotto).
+
+### BI direzionale
+
+La BI per la direzione è nella schermata **Direzione** del gestionale Power Apps, non in un report Power BI separato. È una scelta: chi dirige la fiera ha nella stessa app le vendite, la mappa dei padiglioni e gli indicatori, e passa dai numeri allo stand o al contratto senza cambiare strumento.
+
+Da dove arrivano i numeri:
+- **parte commerciale** (saturazione, m² venduti, contratti firmati, ricavi, incassi): calcolata in diretta dalle tabelle Dataverse `Preventivo`, `Stand` e `Pagamento`;
+- **parte del pubblico** (presenze, biglietti, conversione, picchi, curve orarie): i valori 2024 e 2025 ricalcolati dai file del kickoff con le regole di [docs/kpi/kpi-dictionary.md](docs/kpi/kpi-dictionary.md) e verificati con le viste `mart` (presenze 45.660 e 54.599, picco 19.234 sabato alle 13:30). Sono scritti nell'app: **non si aggiornano da soli** quando arrivano dati nuovi.
+
+Il report Power BI previsto dal brief non è stato realizzato. La base è pronta: viste `mart`, utenza `powerbi` in sola lettura e mockup delle quattro pagine ([docs/ui/report-direzione-mockup.html](docs/ui/report-direzione-mockup.html)). Per collegare Power BI Desktop basta seguire [powerplatform/powerbi/README.md](powerplatform/powerbi/README.md), senza modifiche al modello.
 
 Lo stato settimanale per il cliente è in [docs/weekly-status/](docs/weekly-status/).

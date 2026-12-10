@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>cr099_app_3ed39</Name>
+  <AppVersion>2026-12-10T14:14:38Z</AppVersion>
+  <Status>Ready</Status>
+  <CreatedByClientVersion>3.26121.6.0</CreatedByClientVersion>
+  <MinClientVersion>3.26121.6.0</MinClientVersion>
+  <Tags>{"primaryDeviceWidth":"1366","primaryDeviceHeight":"768","supportsPortrait":"true","supportsLandscape":"true","primaryFormFactor":"Tablet","showStatusBar":"false","publisherVersion":"3.26121.6","minimumRequiredApiVersion":"2.2.0","hasComponent":"true","hasUnlockedComponent":"true","isUnifiedRootApp":"false","m365CopilotSettingValue":"0","sienaVersion":"20261203T200045Z-3.26115.5.0","coauthoringEnabled":"true","multipleWritersEnabled":"true","acceptedCoauthoringTerms":"true"}</Tags>
+  <IsCdsUpgraded>0</IsCdsUpgraded>
+  <GalleryItemId xsi:nil="true"></GalleryItemId>
+  <BackgroundColor>RGBA(0,176,240,1)</BackgroundColor>
+  <DisplayName>App</DisplayName>
+  <Description xsi:nil="true"></Description>
+  <CommitMessage xsi:nil="true"></CommitMessage>
+  <Publisher xsi:nil="true"></Publisher>
+  <AuthorizationReferences>[]</AuthorizationReferences>
+  <ConnectionReferences>{}</ConnectionReferences>
+  <DatabaseReferences>{"default.cds":{"databaseDetails":{"referenceType":"Environmental","environmentName":"default.cds","overrideValues":{"status":"NotSpecified","environmentVariableName":""}},"dataSources":{"Stand":{"entitySetName":"kteam_stands","logicalName":"kteam_stand"},"Espositori":{"entitySetName":"kteam_espositores","logicalName":"kteam_espositore"},"Preventivo":{"entitySetName":"kteam_preventivos","logicalName":"kteam_preventivo"},"Pagamento":{"entitySetName":"kteam_pagamentos","logicalName":"kteam_pagamento"},"Voce di listino":{"entitySetName":"kteam_vocedilistinos","logicalName":"kteam_vocedilistino"},"Biglietti_QR":{"entitySetName":"kteam_biglietti_qrs","logicalName":"kteam_biglietti_qr"},"Scansione":{"entitySetName":"kteam_scansiones","logicalName":"kteam_scansione"},"Righe contratto":{"entitySetName":"kteam_rigacontrattos","logicalName":"kteam_rigacontratto"}},"components":[{"componentName":"CustomControl","identifier":"kteam_Kinetik.MappaFiera","identifierType":"LogicalName","capabilities":{"pcfExternalServiceUsageAllowed":false}}]}}</DatabaseReferences>
+  <AppComponents>[]</AppComponents>
+  <AppComponentDependencies>[]</AppComponentDependencies>
+  <CanConsumeAppPass>1</CanConsumeAppPass>
+  <CanvasAppType>0</CanvasAppType>
+  <BypassConsent>0</BypassConsent>
+  <AdminControlBypassConsent>0</AdminControlBypassConsent>
+  <EmbeddedApp xsi:nil="true"></EmbeddedApp>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <CdsDependencies>{"cdsdependencies":[{"logicalname":"kteam_stand","componenttype":1},{"logicalname":"kteam_espositore","componenttype":1},{"logicalname":"kteam_preventivo","componenttype":1},{"logicalname":"kteam_pagamento","componenttype":1},{"logicalname":"kteam_vocedilistino","componenttype":1},{"logicalname":"kteam_biglietti_qr","componenttype":1},{"logicalname":"kteam_scansione","componenttype":1},{"logicalname":"kteam_rigacontratto","componenttype":1},{"dependencyid":"","logicalname":"kteam_Kinetik.MappaFiera","componenttype":66,"componenttypeplatformname":"CustomControl"}]}</CdsDependencies>
+  <IsCustomizable>1</IsCustomizable>
+  <BackgroundImageUri>/CanvasApps/cr099_app_3ed39_BackgroundImageUri</BackgroundImageUri>
+  <DocumentUri>/CanvasApps/cr099_app_3ed39_DocumentUri.msapp</DocumentUri>
+  <AdditionalUris>
+    <AdditionalUri>/CanvasApps/cr099_app_3ed39_AdditionalUris0_identity.json</AdditionalUri>
+  </AdditionalUris>
+</CanvasApp>

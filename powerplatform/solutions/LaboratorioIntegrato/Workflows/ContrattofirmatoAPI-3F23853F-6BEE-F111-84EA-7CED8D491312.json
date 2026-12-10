@@ -183,7 +183,7 @@
             },
             "Esito_inviato": {
               "runAfter": {
-                "Esito_errore": [
+                "Registra_un_contratto_firmato": [
                   "Succeeded"
                 ]
               },
@@ -200,7 +200,8 @@
                 "parameters": {
                   "entityName": "kteam_preventivos",
                   "recordId": "@triggerOutputs()?['body/kteam_preventivoid']",
-                  "item/kteam_esitoinvio": 249200001
+                  "item/kteam_esitoinvio": 249200001,
+                  "item/kteam_erroreinvio": ""
                 },
                 "authentication": "@parameters('$authentication')"
               }

@@ -81,9 +81,33 @@ gh release create sal1 powerplatform\dist\LaboratorioIntegrato.zip --title "SAL 
 
 ## Variabili d'ambiente e connessioni
 
-<!-- Da compilare con F-02 / F-06: nome, scopo, valore da impostare dopo l'importazione (senza segreti). -->
+La soluzione non ha variabili d'ambiente. Dopo l'importazione in un ambiente nuovo si creano le connessioni dei riferimenti qui sotto e si imposta l'indirizzo dei connettori personalizzati. Nessun segreto è nel repository.
 
 | Nome | Tipo | Scopo | Valore dopo l'importazione |
 |---|---|---|---|
+| Microsoft Dataverse (`new_sharedcommondataserviceforapps_4e307`) | Riferimento di connessione | Trigger e letture dei flussi «Preventivo inviato → mail al cliente», «Contratto firmato → API» e «Pagamento → API» | Connessione Dataverse di chi importa |
+| Office 365 Outlook (`new_sharedoffice365_0bfdf`) | Riferimento di connessione | Invio della mail con il preventivo al cliente | Account Outlook che invia i preventivi |
+| OneDrive for Business (`rcas_sharedonedriveforbusiness_61ff3`) | Riferimento di connessione | File usati dal flusso della mail | Account OneDrive di chi importa |
+| ARCADE API (`kteam_sharedarcade20api…_068a3`) | Riferimento di connessione, connettore personalizzato | Invio dei contratti firmati e dei pagamenti all'API (`POST /contratti`, `GET /contratti/{codice}`, `POST /pagamenti`) | Connessione con la chiave `X-API-Key` del servizio, dal `.env` sul PC che fa girare l'API |
+| Host dei connettori ARCADE API e ARCADE Varchi | Impostazione dei due connettori | Indirizzo dell'API | Nella soluzione è `api.esempio.invalid` in entrambi: sostituirlo con l'indirizzo del Dev Tunnel del PC della demo (`<codice>-8082.euw.devtunnels.ms`, vedi [connector/README.md](connector/README.md)). Lo stesso indirizzo nei due connettori |
+| ARCADE Varchi | Connettore personalizzato | Registrazione delle letture ai varchi dall'app Kinetick (`RegistraLettura` · `POST /varchi/letture`) | Connessione con la chiave dei tornelli (`ARCADE_API_KEY_TORNELLI` del `.env`). `letto_il` si lascia vuoto: l'ora la decide l'API |
+| Excel Online (Business) (`kteam_sharedexcelonlinebusiness_399f6`) | Riferimento di connessione | Non usato da nessun flusso o app | Si può ignorare |
+| Flusso «Pagamento → API» | Flusso | Acconto, saldo e incassi creati dal gestionale vanno all'API (`POST /pagamenti`, COM-09/COM-10). Aspetta fino a 2 minuti che il contratto sia arrivato | Usa le connessioni Dataverse e ARCADE API già sopra |
+
+### Prima della demo: cosa fare nel portale
+
+Da fare una volta, dopo aver importato lo zip, nell'ambiente della demo e con il tunnel del PC che fa girare l'API.
+
+1. **Connettori**: in ARCADE API e in ARCADE Varchi, scheda *Generale*, **Host** = indirizzo del tunnel (`<codice>-8082.euw.devtunnels.ms`), lo stesso nei due. Salva il connettore.
+2. **Connessioni**: ARCADE API con la chiave `ARCADE_API_KEY_POWER_AUTOMATE`, ARCADE Varchi con `ARCADE_API_KEY_TORNELLI` (dal `.env` di quel PC, mai in chat o nel repository).
+3. **Flussi accesi**: «Contratto firmato → API», «Pagamento → API» e «Preventivo inviato → mail al cliente» devono risultare *Attivato*. Se un flusso resta spento, di solito manca una connessione del punto 2.
+4. **App Kinetick** (Power Apps Studio):
+   - *Dati* → ARCADE Varchi → **Aggiorna**: il connettore ora ha `letto_il` facoltativo;
+   - in `bcrMirino.OnChange` e in `btnCercaManuale.OnSelect` togli la riga `letto_il: …` dalla chiamata `ARCADEVarchi.RegistraLettura`. L'ora la decide l'API: durante il simulatore è l'ora della fiera, quindi la lettura compare sul cruscotto della giornata simulata. (In `bcrMirino` oggi `Now()` passa come testo nel formato della lingua del telefono, senza fuso: con ogni probabilità l'API scarta la lettura e la fotocamera risponde «NON valido».)
+   - Salva, pubblica, poi `.\scripts\pp-export.ps1` per riportare l'app nel repository.
+5. **Prova**: firma un preventivo dal gestionale. Il campo *Esito invio* diventa «Inviato» e il contratto compare nell'area espositori. Se diventa «Errore», *Errore invio* riporta la risposta dell'API.
+
+Le **scansioni allo stand**: per una giornata intera c'è `bash scripts/demo-finale.sh scansioni`. L'app di scansione deve chiamare `registerStandScan` con una connessione ARCADE API **a parte**, con la chiave `ARCADE_API_KEY_APP_SCANNER`: quella di Power Automate riceve 403.
+
 
 Concordare con il BID modello dati, API e definizioni dei KPI: Power BI legge le viste `mart` e non ricalcola nulla.

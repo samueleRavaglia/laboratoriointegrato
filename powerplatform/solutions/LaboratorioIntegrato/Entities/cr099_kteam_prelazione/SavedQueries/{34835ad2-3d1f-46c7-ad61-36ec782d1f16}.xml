@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>0</isdefault>
+    <savedqueryid>{34835ad2-3d1f-46c7-ad61-36ec782d1f16}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="cr099_idprelazione" select="1" icon="1" preview="1">
+        <row name="result" id="cr099_kteam_prelazioneid">
+          <cell name="cr099_idprelazione" width="300" />
+          <cell name="createdon" width="125" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="cr099_kteam_prelazione">
+          <attribute name="cr099_kteam_prelazioneid" />
+          <attribute name="cr099_idprelazione" />
+          <attribute name="createdon" />
+          <order attribute="cr099_idprelazione" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="1" />
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="kteam_prelazione inattivi/e" languagecode="1040" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

@@ -82,10 +82,12 @@ scansioni() {
 pulisci() {
     psql_db <<SQL
 BEGIN;
-DELETE FROM core.contatto_stand WHERE id LIKE '$PREFISSO%';
-DELETE FROM core.persona_contatto p WHERE p.email LIKE 'demo-visitatore%@example.com'
+-- Lo stand della demo nel 2026 esiste solo per la demo: via le scansioni dello script e quelle fatte
+-- dall'app di scansione allo stand, con i loro contatti.
+DELETE FROM core.contatto_stand WHERE id LIKE '$PREFISSO%' OR (codice_stand = '$STAND' AND edizione = 2026);
+DELETE FROM core.persona_contatto p WHERE p.email LIKE '%@example.com'
     AND NOT EXISTS (SELECT 1 FROM core.contatto_stand c WHERE c.id_persona = p.id);
-DELETE FROM core.scansione_stand WHERE id::text LIKE '$PREFISSO%';
+DELETE FROM core.scansione_stand WHERE id::text LIKE '$PREFISSO%' OR (codice_stand = '$STAND' AND edizione = 2026);
 DELETE FROM core.visita_stand_oraria WHERE codice_stand = '$STAND' AND edizione = 2026 AND sorgente = 'app_scanner';
 DELETE FROM core.contratto WHERE id = '$CONTRATTO';
 COMMIT;
