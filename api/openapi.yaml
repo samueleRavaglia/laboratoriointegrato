@@ -571,6 +571,8 @@ paths:
 
         Idempotenza (D-API-3): una lettura identica a una già presente (stessa edizione, codice_biglietto, varco, letto_il ed esito_varco, come la regola A23 del caricamento) non viene registrata di nuovo.
 
+        L'app dei varchi in Power Apps (connettore ARCADE Varchi, dal tunnel) manda una lettura alla volta senza letto_il: l'istante lo decide l'API.
+
         Prima della fiera i biglietti 2026 si caricano da file (scripts/carica-dati.sh 2026): senza biglietto ogni lettura risulterebbe codice sconosciuto.
       requestBody:
         required: true
@@ -1659,7 +1661,6 @@ components:
         - edizione
         - codice_biglietto
         - varco
-        - letto_il
         - esito_varco
       properties:
         edizione:
@@ -1672,7 +1673,8 @@ components:
         letto_il:
           type: string
           format: date-time
-          description: Istante della lettura con fuso orario
+          nullable: true
+          description: Istante della lettura con fuso orario. Se manca o è vuoto vale l'ora dell'API, che durante il simulatore è l'ora della fiera (app dei varchi in Power Apps).
         esito_varco:
           type: boolean
           description: "Quello che ha deciso il tornello: true = passato"
