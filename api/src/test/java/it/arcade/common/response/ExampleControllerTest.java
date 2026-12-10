@@ -48,7 +48,7 @@ class ExampleControllerTest {
     private static final Set<String> REAL_CONTROLLERS = Set.of("login", "getCurrentUser", "createContract", "registerGateReadings", "upsertPayment", "getDataQualityIssues",
             "getDashboardSummary", "getHourlyEntries", "getTopStands",
             "getMyStand", "getMyVisits", "getPavilionComparison", "getMyContactsSummary",
-            "exportMyContacts", "getMyPostShowSummary", "streamDashboard", "registerStandScan", "registerMyStandScan", "getContract", "getExhibitor",
+            "exportMyContacts", "getMyPostShowSummary", "streamDashboard", "registerStandScan", "getContract", "getExhibitor",
             "purchaseTickets");
 
     @Autowired

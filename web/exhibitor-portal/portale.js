@@ -1,6 +1,6 @@
 // Area espositori (POR-07, POR-10). Legge GET /api/portale/stand, /visite, /confronto-padiglione, /contatti
 // e /riepilogo: l'API restituisce solo i dati dell'espositore del token (POR-08), qui si formatta e basta (D4).
-// L'esportazione dei contatti (POR-09) ha l'API ma non ancora un pulsante in questa pagina. Lo scanner allo stand è in scanner.html.
+// L'esportazione dei contatti (POR-09) ha l'API ma non ancora un pulsante in questa pagina.
 
 (() => {
   const $ = (id) => document.getElementById(id);

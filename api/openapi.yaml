@@ -1099,60 +1099,6 @@ paths:
           $ref: "#/components/responses/NonAutenticato"
         '403':
           $ref: "#/components/responses/NonAutorizzato"
-  /portale/scansioni:
-    post:
-      tags:
-        - Portale
-      operationId: registerMyStandScan
-      summary: Registra una visita al proprio stand (app di scansione)
-      x-stato: confermato
-      x-task: POR-05
-      x-ruoli:
-        - ESPOSITORE
-      description: |-
-        L'app di scansione allo stand dell'area espositori (web/exhibitor-portal/scanner.html). Lo stand è quello dell'espositore collegato nell'edizione indicata (o nell'ultima): non si sceglie dalla richiesta (D8).
-
-        Poi vale tutto quello di POST /stand/{codice}/scansioni: idempotenza su id_scansione, tutele su minori e consenso, 422 con i campi sbagliati.
-
-        edizione e scansionata_il si possono omettere. Senza scansionata_il vale l'ora dell'API; durante il simulatore, se è un giorno di fiera di un'altra edizione, la visita va allo stesso giorno e alla stessa ora della fiera dell'edizione dello stand.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ScansioneDalPortale"
-            example:
-              id_scansione: 9a1d6c3e-2f4b-4d8a-8c71-5e0b3a2f9d14
-              fascia_eta: "25-34"
-              consenso_marketing: true
-              email: "visitatore@esempio.invalid"
-              provincia: MI
-      responses:
-        '200':
-          description: Scansione già ricevuta (nuovo invio dell'app)
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/EsitoScansione"
-        '201':
-          description: Scansione registrata
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/EsitoScansione"
-              example:
-                id_scansione: 9a1d6c3e-2f4b-4d8a-8c71-5e0b3a2f9d14
-                codice_stand: P1-A09
-                minore: false
-                contatto_registrato: true
-        '401':
-          $ref: "#/components/responses/NonAutenticato"
-        '403':
-          $ref: "#/components/responses/NonAutorizzato"
-        '404':
-          $ref: "#/components/responses/NonTrovato"
-        '422':
-          $ref: "#/components/responses/DatiNonValidi"
   /portale/riepilogo:
     get:
       tags:
@@ -1829,45 +1775,6 @@ components:
           nullable: true
           maxLength: 254
           description: Salvata solo con consenso e mai per i minori. Se è scritta male la scansione è rifiutata (422), così l'app la fa correggere
-        interesse:
-          type: string
-          nullable: true
-          maxLength: 200
-    ScansioneDalPortale:
-      type: object
-      required:
-        - id_scansione
-        - fascia_eta
-        - consenso_marketing
-      description: "Come ScansioneNuova, ma edizione e scansionata_il sono facoltativi: lo stand viene dal token."
-      properties:
-        id_scansione:
-          type: string
-          format: uuid
-          description: "Generato dalla pagina: chiave di idempotenza"
-        edizione:
-          $ref: "#/components/schemas/Edizione"
-        scansionata_il:
-          type: string
-          format: date-time
-          nullable: true
-          description: Se manca vale l'ora dell'API
-        codice_biglietto:
-          type: string
-          nullable: true
-          maxLength: 50
-        fascia_eta:
-          $ref: "#/components/schemas/FasciaEtaContatto"
-        provincia:
-          type: string
-          nullable: true
-        consenso_marketing:
-          type: boolean
-        email:
-          type: string
-          format: email
-          nullable: true
-          maxLength: 254
         interesse:
           type: string
           nullable: true

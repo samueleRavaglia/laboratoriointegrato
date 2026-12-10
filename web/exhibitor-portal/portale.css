@@ -65,7 +65,6 @@ button, .bottone { transition: transform .15s, border-color .2s, background .2s;
 .comandi label { font-size: 14px; color: var(--tenue); }
 .comandi select { padding: 8px 12px; border: 1px solid var(--linea); border-radius: 10px; background: var(--carta); }
 .secondario { padding: 8px 18px; border: 1px solid var(--linea); border-radius: 999px; background: transparent; cursor: pointer; }
-a.secondario { color: inherit; text-decoration: none; }
 .secondario:hover { border-color: var(--accento); }
 .testa { display: grid; gap: 6px; padding-top: 14px; }
 .sotto { color: var(--tenue); }

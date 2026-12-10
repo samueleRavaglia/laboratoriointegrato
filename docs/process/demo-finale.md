@@ -2,7 +2,7 @@
 
 Una sola storia, circa 10 minuti: **vendo lo stand → la giornata di fiera → l'espositore vede il riepilogo → la direzione confronta → parte il rinnovo.**
 
-Il protagonista è l'espositore `ESP010`, stand `P1-A09`. Il contratto arriva dal back-office Power Apps attraverso il flusso «Contratto firmato → API»; se in sala il flusso non è disponibile, lo stesso contratto lo manda `scripts/demo-finale.sh vendita` allo stesso indirizzo. Le visite allo stand si registrano dallo scanner dell'area espositori (`scanner.html`); le 240 visite di una giornata intera le manda `scripts/demo-finale.sh scansioni`. Tutto passa dall'API vera, con le stesse regole.
+Il protagonista è l'espositore `ESP010`, stand `P1-A09`. Il contratto arriva dal back-office Power Apps attraverso il flusso «Contratto firmato → API»; se in sala il flusso non è disponibile, lo stesso contratto lo manda `scripts/demo-finale.sh vendita` allo stesso indirizzo. Le visite allo stand le registra l'app di scansione; le 240 visite di una giornata intera le manda `scripts/demo-finale.sh scansioni`. Tutto passa dall'API vera, con le stesse regole.
 
 Servono in `main`: il portale con il riepilogo (POR-10), la pagina qualità dati (STF-09), il sito con la pagina Contatti e questo copione.
 
@@ -69,10 +69,6 @@ bash scripts/demo-finale.sh scansioni
 ```
 
 > «Queste sono le letture vere di un sabato del 2025, rimandate come se fosse adesso: un'ora di fiera ogni due minuti. Doppie letture e biglietti ceduti vengono riconosciuti dalle stesse regole usate per lo storico. Intanto l'app allo stand registra i visitatori.»
-
-Per far vedere l'app allo stand dal vivo, su un telefono o in un'altra scheda: `http://localhost:8081/exhibitor-portal/scanner.html`, accesso come `ESP010`. Scegliere la fascia d'età, spuntare il consenso, scrivere un'email e premere **Registra la visita**: l'esito dice se è visita e contatto, solo visita o un minore (solo visita, email mai salvata). Provare un 14-17 con l'email per mostrare la tutela.
-
-> «Questo è lo scanner che l'espositore usa allo stand. Registra solo sul proprio stand: lo stand viene dall'accesso, non da un campo della pagina.»
 
 Il confronto con l'anno prima resta intorno allo 0%: la giornata riprodotta è proprio quella del 2025. Non alzare la velocità: a 60, nel picco delle 10–11, il simulatore resta indietro. Se nel terminale scrive che è indietro di qualche minuto, recupera da solo.
 
