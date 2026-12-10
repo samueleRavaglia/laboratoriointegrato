@@ -78,6 +78,8 @@
       </Addresses>
     </Publisher>
     <RootComponents>
+      <RootComponent type="1" schemaName="cr099_kteam_contratto" behavior="0" />
+      <RootComponent type="1" schemaName="cr099_kteam_prelazione" behavior="0" />
       <RootComponent type="1" schemaName="kteam_biglietti_qr" behavior="0" />
       <RootComponent type="1" schemaName="kteam_espositore" behavior="0" />
       <RootComponent type="1" schemaName="kteam_pagamento" behavior="0" />
@@ -105,27 +107,6 @@
       <RootComponent type="9" schemaName="kteam_tipobiglietto" behavior="0" />
       <RootComponent type="9" schemaName="kteam_tipopagamentokteam" behavior="0" />
     </RootComponents>
-    <MissingDependencies>
-      <MissingDependency>
-        <Required type="1" schemaName="cr099_kteam_contratto" displayName="contratto" solution="Active" />
-        <Dependent type="1" schemaName="kteam_espositore" displayName="Espositore" />
-      </MissingDependency>
-      <MissingDependency>
-        <Required type="1" schemaName="cr099_kteam_contratto" displayName="contratto" solution="Active" />
-        <Dependent type="1" schemaName="kteam_preventivo" displayName="Preventivo" />
-      </MissingDependency>
-      <MissingDependency>
-        <Required type="1" schemaName="cr099_kteam_contratto" displayName="contratto" solution="Active" />
-        <Dependent type="1" schemaName="kteam_stand" displayName="Stand" />
-      </MissingDependency>
-      <MissingDependency>
-        <Required type="1" schemaName="cr099_kteam_prelazione" displayName="prelazione" solution="Active" />
-        <Dependent type="1" schemaName="kteam_espositore" displayName="Espositore" />
-      </MissingDependency>
-      <MissingDependency>
-        <Required type="1" schemaName="cr099_kteam_prelazione" displayName="prelazione" solution="Active" />
-        <Dependent type="1" schemaName="kteam_stand" displayName="Stand" />
-      </MissingDependency>
-    </MissingDependencies>
+    <MissingDependencies />
   </SolutionManifest>
 </ImportExportXml>
