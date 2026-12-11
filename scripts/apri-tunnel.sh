@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # API raggiungibile da Power Platform (F-19): indirizzo HTTPS pubblico e fisso verso l'API avviata su questo PC,
 # con un Dev Tunnel di Microsoft. Da Internet passano solo gli endpoint dei servizi con la chiave X-API-Key
-# (api/gateway/nginx.conf): contratti, pagamenti, espositori e scansioni allo stand.
+# (api/gateway/nginx.conf): contratti, pagamenti, espositori, scansioni allo stand e letture ai varchi.
 #
 #   bash scripts/apri-tunnel.sh chiavi   propone chiavi nuove da copiare in .env (poi si riavvia l'API)
 #   bash scripts/apri-tunnel.sh crea     una volta sola: crea il tunnel DEVTUNNEL_ID di .env, accesso anonimo
 #   bash scripts/apri-tunnel.sh avvia    gateway + tunnel; resta in primo piano, Ctrl+C per chiudere
+#   bash scripts/apri-tunnel.sh sempre   come avvia, ma aspetta Docker e riapre il tunnel se cade (sospensione,
+#                                        rete): lo usa l'avvio automatico di Windows (scripts/avvio-automatico.ps1)
 #   bash scripts/apri-tunnel.sh ferma    spegne il gateway
 #
 # Serve: docker compose up -d, l'API avviata (legge da sola .env, api/README.md) e la riga di comando devtunnel,
@@ -51,6 +53,7 @@ case "${1:-}" in
         echo "Copia in .env, poi riavvia l'API e passa le chiavi a chi crea le connessioni in Power Platform:"
         echo "ARCADE_API_KEY_POWER_AUTOMATE=$(chiave_nuova)"
         echo "ARCADE_API_KEY_APP_SCANNER=$(chiave_nuova)"
+        echo "ARCADE_API_KEY_TORNELLI=$(chiave_nuova)"
         exit 0
         ;;
     crea)
@@ -68,9 +71,9 @@ case "${1:-}" in
         echo "Gateway spento: anche con il tunnel aperto, da Internet l'API non risponde."
         exit 0
         ;;
-    avvia) ;;
+    avvia|sempre) ;;
     *)
-        sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+        sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
         exit 2
         ;;
 esac
@@ -79,9 +82,29 @@ serve_devtunnel
 errori=0
 controlla_chiave ARCADE_API_KEY_POWER_AUTOMATE || errori=1
 controlla_chiave ARCADE_API_KEY_APP_SCANNER || errori=1
+controlla_chiave ARCADE_API_KEY_TORNELLI || errori=1
 if [ "$errori" = 1 ]; then
     echo "Genera chiavi nuove con: bash scripts/apri-tunnel.sh chiavi  (poi riavvia l'API)"
     exit 1
+fi
+
+ora() { date '+%Y-%m-%d %H:%M:%S'; }
+
+if [ "${1:-}" = sempre ]; then
+    # Avvio automatico: Docker Desktop puo' partire dopo questo script, e il tunnel cade se il PC va in
+    # sospensione. Si aspetta l'API, si avvia il gateway, si apre il tunnel; se il tunnel si chiude, si riprova.
+    while true; do
+        until curl -sf http://localhost:8080/api/health >/dev/null; do sleep 15; done
+        compose up -d gateway >/dev/null 2>&1 || { sleep 15; continue; }
+        if ! devtunnel user show 2>/dev/null | grep -qi "^logged in as"; then
+            echo "$(ora) Login di devtunnel scaduto o assente: in un terminale, devtunnel user login -g -d. Riprovo tra 5 minuti."
+            sleep 300; continue
+        fi
+        echo "$(ora) Apro il tunnel $TUNNEL verso il gateway su http://localhost:$PORTA."
+        devtunnel host "$TUNNEL" || true
+        echo "$(ora) Tunnel chiuso. Riprovo tra 15 secondi."
+        sleep 15
+    done
 fi
 
 curl -sf http://localhost:8080/api/health >/dev/null \

@@ -208,6 +208,15 @@
     a.setAttribute("aria-current", "page");
     $("giorni-scelto").textContent = parametri.data ? `${a.textContent} ${parametri.data.slice(0, 4)}` : "Oggi";
   });
+  // Link al gestionale Power Apps: l'indirizzo sta in .env (POWERAPPS_GESTIONALE_URL) e arriva da /config.json.
+  fetch("/config.json", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : {}))
+    .then((config) => {
+      if (!/^https:\/\//.test(config.gestionale || "")) return;
+      $("link-gestionale").href = config.gestionale;
+      $("link-gestionale").hidden = false;
+    })
+    .catch(() => { /* senza configurazione il link resta nascosto */ });
   const apriGiorni = (aperto) => {
     $("giorni").classList.toggle("aperto", aperto);
     $("giorni-bolla").setAttribute("aria-expanded", String(aperto));

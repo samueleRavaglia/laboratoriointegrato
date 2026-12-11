@@ -1,9 +1,12 @@
 # Ambiente di sviluppo identico per tutti (docs/architettura.md, D10).
 # Avvio: docker compose up -d
+# db, api, web e gateway hanno restart: unless-stopped: ripartono da soli quando riparte Docker Desktop
+# (per esempio all'accensione del PC), finche' non li si ferma con docker compose stop.
 services:
   db:
     image: postgres:16.4
     container_name: arcade-db
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-arcade}
       POSTGRES_USER: ${POSTGRES_USER:-arcade}
@@ -62,6 +65,7 @@ services:
   api:
     build: ./api
     image: arcade-api:locale
+    restart: unless-stopped
     depends_on:
       utenti:
         condition: service_completed_successfully
@@ -77,22 +81,30 @@ services:
   # Pagine web (cruscotto staff, portale espositori) su http://localhost:8081.
   # nginx serve web/ cosi' com'e' (niente compilazione) e inoltra /api alla porta 8080 del PC: l'API del
   # servizio "api" qui sopra, oppure quella avviata con ./mvnw. Stesso indirizzo per pagine e API, niente CORS.
+  # web/nginx.conf e' un modello: all'avvio nginx ci scrive POWERAPPS_GESTIONALE_URL di .env (link «Gestionale»
+  # del cruscotto, /config.json). Solo quella variabile: NGINX_ENVSUBST_FILTER lascia stare $uri, $host...
   web:
     image: nginx:1.27.3-alpine
+    restart: unless-stopped
     ports:
       - "${WEB_PORT:-8081}:80"
+    environment:
+      NGINX_ENVSUBST_FILTER: ^POWERAPPS_
+      POWERAPPS_GESTIONALE_URL: ${POWERAPPS_GESTIONALE_URL:-}
     volumes:
       - ./web:/usr/share/nginx/html:ro
-      - ./web/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./web/nginx.conf:/etc/nginx/templates/default.conf.template:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"   # su Linux; Windows e Mac lo hanno gia'
 
   # API raggiungibile da Power Platform (F-19). Non parte con "up": lo avvia scripts/apri-tunnel.sh (profilo tunnel).
+  # Una volta avviato riparte con Docker, come gli altri; apri-tunnel.sh ferma lo spegne davvero.
   # nginx che lascia passare solo gli endpoint dei servizi con X-API-Key (api/gateway/nginx.conf), su
   # http://localhost:8082. Il Dev Tunnel di Microsoft porta qui le chiamate da Internet.
   gateway:
     image: nginx:1.27.3-alpine
     profiles: ["tunnel"]
+    restart: unless-stopped
     ports:
       - "${GATEWAY_PORT:-8082}:80"
     volumes:

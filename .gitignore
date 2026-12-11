@@ -10,6 +10,9 @@ etl/reports/*
 *.local.yml
 application-local.yml
 
+# Registro del tunnel aperto in automatico (scripts/avvio-automatico.ps1)
+logs/
+
 # Java / Maven / Gradle
 target/
 build/
