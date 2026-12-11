@@ -245,7 +245,7 @@
                 "operationMetadataId": "a8f4729f-2cab-489f-a8c6-e527f4fe0f0f"
               },
               "type": "Compose",
-              "inputs": "@concat('riccardo.casarotti+', toLower(outputs('Espositore')?['body/kteam_codice']), '@edu-its.it')"
+              "inputs": "@concat('s.ravaglia@masterwatt.it;riccardo.casarotti+', toLower(outputs('Espositore')?['body/kteam_codice']), '@edu-its.it')"
             },
             "Invia_un_messaggio_di_posta_elettronica_(v2)": {
               "runAfter": {
@@ -320,7 +320,7 @@
       },
       "outputs": {}
     },
-    "templateName": null
+    "templateName": ""
   },
   "schemaVersion": "1.0.0.0"
 }

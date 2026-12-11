@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>cr099_apppp23_0d8da</Name>
+  <AppVersion>2026-12-10T19:08:28Z</AppVersion>
+  <Status>Ready</Status>
+  <CreatedByClientVersion>3.26121.6.0</CreatedByClientVersion>
+  <MinClientVersion>3.26121.6.0</MinClientVersion>
+  <Tags>{"primaryDeviceWidth":"640","primaryDeviceHeight":"1136","supportsPortrait":"true","supportsLandscape":"true","primaryFormFactor":"Phone","showStatusBar":"false","publisherVersion":"3.26121.6","minimumRequiredApiVersion":"2.2.0","hasComponent":"false","hasUnlockedComponent":"false","isUnifiedRootApp":"false","m365CopilotSettingValue":"0"}</Tags>
+  <IsCdsUpgraded>0</IsCdsUpgraded>
+  <GalleryItemId xsi:nil="true"></GalleryItemId>
+  <BackgroundColor>RGBA(0,176,240,1)</BackgroundColor>
+  <DisplayName>Controllo Accessi</DisplayName>
+  <Description xsi:nil="true"></Description>
+  <CommitMessage xsi:nil="true"></CommitMessage>
+  <Publisher xsi:nil="true"></Publisher>
+  <AuthorizationReferences>[]</AuthorizationReferences>
+  <ConnectionReferences>{"aed8f53a-7809-4f3a-b2ab-cc9ee79931a6":{"id":"/providers/microsoft.powerapps/apis/shared_arcadevarchi2-5fd09e67afa17c76d8-5fb98ed7766a233610","displayName":"ARCADEVarchi2","iconUri":"https://defaulticons.powerapps.com/defaulticons/api-dedicated.png","dataSources":["ARCADEVarchi2"],"dependencies":[],"dependents":[],"parameterHints":{},"parameterHintsV2":{},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Standard","actions":["RegistraLettura"],"customApiLogicalName":"kteam_arcadevarchi2","isCustomApiSolutionAware":true}}</ConnectionReferences>
+  <DatabaseReferences>{"default.cds":{"databaseDetails":{"referenceType":"Environmental","environmentName":"default.cds","overrideValues":{"status":"NotSpecified","environmentVariableName":""}},"dataSources":{"Partecipante":{"entitySetName":"kteam_partecipantes","logicalName":"kteam_partecipante"},"Biglietti_QR":{"entitySetName":"kteam_biglietti_qrs","logicalName":"kteam_biglietti_qr"}}}}</DatabaseReferences>
+  <AppComponents>[]</AppComponents>
+  <AppComponentDependencies>[]</AppComponentDependencies>
+  <CanConsumeAppPass>1</CanConsumeAppPass>
+  <CanvasAppType>0</CanvasAppType>
+  <BypassConsent>0</BypassConsent>
+  <AdminControlBypassConsent>0</AdminControlBypassConsent>
+  <EmbeddedApp xsi:nil="true"></EmbeddedApp>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <CdsDependencies>{"cdsdependencies":[{"logicalname":"kteam_arcadevarchi2","componenttype":372,"componenttypeplatformname":"connector"},{"logicalname":"kteam_partecipante","componenttype":1},{"logicalname":"kteam_biglietti_qr","componenttype":1}]}</CdsDependencies>
+  <IsCustomizable>1</IsCustomizable>
+  <BackgroundImageUri>/CanvasApps/cr099_apppp23_0d8da_BackgroundImageUri</BackgroundImageUri>
+  <DocumentUri>/CanvasApps/cr099_apppp23_0d8da_DocumentUri.msapp</DocumentUri>
+  <AdditionalUris>
+    <AdditionalUri>/CanvasApps/cr099_apppp23_0d8da_AdditionalUris0_identity.json</AdditionalUri>
+  </AdditionalUris>
+</CanvasApp>

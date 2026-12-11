@@ -8,6 +8,7 @@
   <EntityRelationship Name="business_unit_kteam_partecipante" />
   <EntityRelationship Name="business_unit_kteam_preventivo" />
   <EntityRelationship Name="business_unit_kteam_rigacontratto" />
+  <EntityRelationship Name="business_unit_kteam_ruolo" />
   <EntityRelationship Name="business_unit_kteam_scansione" />
   <EntityRelationship Name="business_unit_kteam_stand" />
   <EntityRelationship Name="business_unit_kteam_vocedilistino" />
@@ -39,6 +40,8 @@
   <EntityRelationship Name="lk_kteam_preventivo_modifiedby" />
   <EntityRelationship Name="lk_kteam_rigacontratto_createdby" />
   <EntityRelationship Name="lk_kteam_rigacontratto_modifiedby" />
+  <EntityRelationship Name="lk_kteam_ruolo_createdby" />
+  <EntityRelationship Name="lk_kteam_ruolo_modifiedby" />
   <EntityRelationship Name="lk_kteam_scansione_createdby" />
   <EntityRelationship Name="lk_kteam_scansione_modifiedby" />
   <EntityRelationship Name="lk_kteam_stand_createdby" />
@@ -53,6 +56,7 @@
   <EntityRelationship Name="owner_kteam_partecipante" />
   <EntityRelationship Name="owner_kteam_preventivo" />
   <EntityRelationship Name="owner_kteam_rigacontratto" />
+  <EntityRelationship Name="owner_kteam_ruolo" />
   <EntityRelationship Name="owner_kteam_scansione" />
   <EntityRelationship Name="owner_kteam_stand" />
   <EntityRelationship Name="owner_kteam_vocedilistino" />
@@ -64,6 +68,7 @@
   <EntityRelationship Name="team_kteam_partecipante" />
   <EntityRelationship Name="team_kteam_preventivo" />
   <EntityRelationship Name="team_kteam_rigacontratto" />
+  <EntityRelationship Name="team_kteam_ruolo" />
   <EntityRelationship Name="team_kteam_scansione" />
   <EntityRelationship Name="team_kteam_stand" />
   <EntityRelationship Name="team_kteam_vocedilistino" />
@@ -79,6 +84,7 @@
   <EntityRelationship Name="user_kteam_partecipante" />
   <EntityRelationship Name="user_kteam_preventivo" />
   <EntityRelationship Name="user_kteam_rigacontratto" />
+  <EntityRelationship Name="user_kteam_ruolo" />
   <EntityRelationship Name="user_kteam_scansione" />
   <EntityRelationship Name="user_kteam_stand" />
   <EntityRelationship Name="user_kteam_vocedilistino" />

@@ -74,7 +74,7 @@
                 "parameters": {
                   "entityName": "kteam_rigacontrattos",
                   "$filter": "_kteam_preventivo_value eq @{triggerOutputs()?['body/kteam_preventivoid']}",
-                  "$expand": "kteam_voce($select=kteam_codice)"
+                  "$expand": "kteam_Voce($select=kteam_codice)"
                 },
                 "authentication": "@parameters('$authentication')"
               }
@@ -141,7 +141,7 @@
                 "from": "@outputs('Righe_del_contratto')?['body/value']",
                 "select": {
                   "riga": "@item()?['kteam_nriga']",
-                  "codice_voce": "@item()?['kteam_voce']?['kteam_codice']",
+                  "codice_voce": "@item()?['kteam_Voce']?['kteam_codice']",
                   "descrizione": "@item()?['kteam_descrizione']",
                   "quantita": "@item()?['kteam_quantita']",
                   "prezzo_unitario_eur": "@item()?['kteam_prezzounitario']",
@@ -183,8 +183,8 @@
             },
             "Esito_inviato": {
               "runAfter": {
-                "Registra_un_contratto_firmato": [
-                  "Succeeded"
+                "Esito_errore": [
+                  "Skipped"
                 ]
               },
               "metadata": {
@@ -200,8 +200,7 @@
                 "parameters": {
                   "entityName": "kteam_preventivos",
                   "recordId": "@triggerOutputs()?['body/kteam_preventivoid']",
-                  "item/kteam_esitoinvio": 249200001,
-                  "item/kteam_erroreinvio": ""
+                  "item/kteam_esitoinvio": 249200001
                 },
                 "authentication": "@parameters('$authentication')"
               }
@@ -247,7 +246,7 @@
         }
       }
     },
-    "templateName": null
+    "templateName": ""
   },
   "schemaVersion": "1.0.0.0"
 }

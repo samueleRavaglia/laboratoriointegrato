@@ -1,0 +1,63 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{4dc8b344-28f1-4c54-a804-40cbcd2c85a3}</formid>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{576b685c-85d2-4cd2-b446-81aa26cc89e2}" IsUserDefined="1">
+          <labels>
+            <label description="Generale" languagecode="1040" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{fe337345-b5c1-47ca-8018-a7480d546398}">
+                  <labels>
+                    <label description="Generale" languagecode="1040" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{68b75306-0c47-446a-a8ea-535351581a3c}">
+                        <labels>
+                          <label description="Email " languagecode="1040" />
+                        </labels>
+                        <control id="kteam_email" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="kteam_email" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{af332e22-565d-4ac2-a124-b860a55c5507}">
+                        <labels>
+                          <label description="Proprietario" languagecode="1040" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{4e18f4a7-4f3a-4ce8-85b9-f9ca040555ea}">
+                        <labels>
+                          <label description="Ruolo" languagecode="1040" />
+                        </labels>
+                        <control id="kteam_ruolo" classid="{3ef39988-22bb-4f0b-bbbe-64b5a3748aee}" datafieldname="kteam_ruolo" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Informazioni" languagecode="1040" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Modulo per questa entità." languagecode="1040" />
+    </Descriptions>
+  </systemform>
+</forms>
