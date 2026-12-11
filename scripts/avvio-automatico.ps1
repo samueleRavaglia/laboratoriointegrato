@@ -34,13 +34,13 @@ switch ($Azione) {
         New-Item -ItemType Directory -Force (Split-Path $Registro) | Out-Null
         # PowerShell nascosto che lancia Git Bash e scrive tutto nel registro
         $comando = "& '$Bash' scripts/apri-tunnel.sh sempre *>> '$Registro'"
-        $azione = New-ScheduledTaskAction -Execute "powershell.exe" `
+        $programma = New-ScheduledTaskAction -Execute "powershell.exe" `
             -Argument "-NoProfile -WindowStyle Hidden -Command `"$comando`"" -WorkingDirectory $Progetto
         $quando = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
         # Nessun limite di durata: il tunnel resta aperto finche' il PC e' acceso
         $regole = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -StartWhenAvailable `
             -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew
-        Register-ScheduledTask -TaskName $Nome -Action $azione -Trigger $quando -Settings $regole `
+        Register-ScheduledTask -TaskName $Nome -Action $programma -Trigger $quando -Settings $regole `
             -Description "Apre il Dev Tunnel verso l'API ARCADE per Power Platform (scripts/apri-tunnel.sh sempre)" -Force | Out-Null
         Start-ScheduledTask -TaskName $Nome
         "Attivita' registrata e avviata. Riparte a ogni accesso a Windows. Registro: $Registro"
