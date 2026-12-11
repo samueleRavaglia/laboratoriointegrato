@@ -109,5 +109,28 @@ Da fare una volta, dopo aver importato lo zip, nell'ambiente della demo e con il
 
 Le **scansioni allo stand**: per una giornata intera c'è `bash scripts/demo-finale.sh scansioni`. L'app di scansione deve chiamare `registerStandScan` con una connessione ARCADE API **a parte**, con la chiave `ARCADE_API_KEY_APP_SCANNER`: quella di Power Automate riceve 403.
 
+### Pulsanti verso le pagine web
+
+Il gestionale può aprire le pagine della piattaforma dati in una nuova scheda. Si fa in Power Apps Studio, poi si salva, si pubblica e si lancia `.\scripts\pp-export.ps1`.
+
+1. In **App → Formulas** l'indirizzo delle pagine, in un posto solo:
+
+   ```
+   UrlPiattaforma = "http://localhost:8081";
+   ```
+
+2. Pulsanti, per esempio nella schermata **Direzione**, con `OnSelect`:
+
+   | Pulsante | OnSelect |
+   |---|---|
+   | Cruscotto in diretta | `Launch(UrlPiattaforma & "/staff-dashboard/", {}, LaunchTarget.New)` |
+   | Sabato 2025 sul cruscotto | `Launch(UrlPiattaforma & "/staff-dashboard/?edizione=2025&data=2025-12-20", {}, LaunchTarget.New)` |
+   | Qualità dei dati | `Launch(UrlPiattaforma & "/staff-dashboard/qualita.html", {}, LaunchTarget.New)` |
+   | Area espositori | `Launch(UrlPiattaforma & "/exhibitor-portal/", {}, LaunchTarget.New)` |
+
+`localhost` vuol dire «il PC che apre l'app»: i pulsanti funzionano quando il gestionale è aperto nel browser del PC dove gira Docker, come nella demo. Da un telefono o da un altro PC non si aprono. Le pagine non passano dal tunnel di proposito, perché esporrebbero a Internet login e dati personali. Il cruscotto chiede l'accesso dello staff; l'area espositori chiede quello dell'espositore.
+
+L'altro verso, dal cruscotto al gestionale, è il link **Gestionale ↗** del cruscotto staff: si attiva con `POWERAPPS_GESTIONALE_URL` in `.env` (docs/guida-avvio.md, 6.4).
+
 
 Concordare con il BID modello dati, API e definizioni dei KPI: Power BI legge le viste `mart` e non ricalcola nulla.

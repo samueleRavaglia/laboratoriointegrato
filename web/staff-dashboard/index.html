@@ -100,6 +100,12 @@
         <a href="?edizione=2024&amp;data=2024-12-21" data-data="2024-12-21">Sab 21</a>
         <a href="?edizione=2024&amp;data=2024-12-22" data-data="2024-12-22">Dom 22</a>
       </div>
+      <!-- Altre pagine dello staff. «Gestionale» è l'app Power Apps (POWERAPPS_GESTIONALE_URL di .env, /config.json):
+           compare solo se l'indirizzo c'è, e si apre per chi ha l'account Microsoft dell'organizzazione. -->
+      <div class="giorni-anno giorni-vai"><span>Vai a</span>
+        <a href="qualita.html">Qualità dati</a>
+        <a id="link-gestionale" href="#" target="_blank" rel="noopener" hidden>Gestionale ↗</a>
+      </div>
     </div>
     <button type="button" id="giorni-bolla" class="giorni-bolla" aria-expanded="false" aria-controls="giorni-pannello" aria-label="Scegli il giorno da mostrare">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>

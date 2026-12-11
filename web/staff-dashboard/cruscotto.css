@@ -60,6 +60,7 @@ body { background: var(--sfondo); color: var(--testo); font-family: "DM Sans", s
 .giorni-testa button:hover { background: rgba(255, 255, 255, .08); color: var(--testo); }
 .giorni-anno { display: flex; align-items: center; gap: 4px; }
 .giorni-anno span { width: 34px; color: var(--tenue); font-size: 11px; }
+.giorni-vai { margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--linea); }
 .giorni-pannello a { padding: 4px 9px; border: 1px solid var(--linea); border-radius: 999px; color: var(--testo); text-decoration: none; white-space: nowrap; }
 .giorni-pannello a:hover { border-color: var(--oggi); }
 .giorni-pannello a[aria-current="page"] { background: var(--oggi); border-color: var(--oggi); color: #08131a; font-weight: 700; }

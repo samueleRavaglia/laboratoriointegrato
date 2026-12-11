@@ -151,6 +151,22 @@ devtunnel user login -g -d
 
 Resta in primo piano: la finestra va lasciata aperta. Per chiudere si preme Ctrl+C, poi `apri-tunnel.sh ferma`.
 
+### 6.2 bis In alternativa: collegate da sole all'accensione del PC
+
+Invece di aprire il tunnel a mano ogni volta, una volta sola:
+
+```powershell
+.\scripts\avvio-automatico.ps1 installa
+```
+
+Registra un'attività di Windows che parte a ogni accesso. Aspetta che Docker e l'API rispondano, avvia il gateway e tiene aperto il tunnel, e lo riapre se cade, per esempio dopo una sospensione. Database, API, pagine e gateway ripartono da soli con Docker (`restart: unless-stopped`). Così, **con Docker acceso, le Power Apps sono collegate senza lanciare altro**.
+
+- In Docker Desktop: *Settings → General → Start Docker Desktop when you sign in*.
+- Controllo: `.\scripts\avvio-automatico.ps1 stato`, che mostra l'attività e le ultime righe di `logs/tunnel.log`.
+- Per toglierlo: `.\scripts\avvio-automatico.ps1 rimuovi`, che chiude il tunnel e spegne il gateway.
+- Il login di `devtunnel` dura qualche giorno. Quando scade, il registro dice «Login di devtunnel scaduto»: si rifà `devtunnel user login -g -d` e il tunnel si riapre da solo entro 5 minuti.
+- Il PC deve restare acceso e non in sospensione: le app sono sempre online nel cloud Microsoft, ma l'API sta qui.
+
 ### 6.3 Soluzione nell'ambiente Power Platform
 
 1. Importa la soluzione `LaboratorioIntegrato`:
@@ -177,6 +193,12 @@ Cosa passa dall'una all'altra parte:
 | QR letto al varco con l'app Kinetick | `POST /varchi/letture` (connettore ARCADE Varchi) | `ARCADE_API_KEY_TORNELLI` |
 | Visita letta allo stand con l'app di scansione | `POST /stand/{codice}/scansioni` (connettore ARCADE API, connessione a parte) | `ARCADE_API_KEY_APP_SCANNER` |
 | Schermata Direzione del gestionale | vendite in diretta da Dataverse; numeri del pubblico 2024–2025 verificati e scritti nell'app | — |
+
+### 6.4 Collegamenti tra gestionale e pagine web
+
+- **Dal cruscotto al gestionale**: in `.env` metti `POWERAPPS_GESTIONALE_URL`, cioè il collegamento web dell'app (make.powerapps.com → app → *Dettagli* → *Collegamento web*), poi `docker compose up -d web`. Nel cruscotto, nel pannello in basso a destra, compare **Gestionale ↗** accanto a **Qualità dati**. Si apre per chi ha un account dell'organizzazione con l'app condivisa.
+- **Dal gestionale alle pagine**: pulsanti con `Launch(...)` verso cruscotto e qualità dati. La formula è in [powerplatform/README.md](../powerplatform/README.md), sezione «Pulsanti verso le pagine web». Funzionano quando il gestionale è aperto sul PC dove gira Docker, perché le pagine sono su `localhost`.
+- Le pagine web **non** passano dal tunnel: esporrebbero a Internet login e dati personali. Da Internet arrivano solo le chiamate dei servizi con la chiave.
 
 ---
 
