@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Connector xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <connectorid>96da08de-adde-487d-a63d-be412f75cff7</connectorid>
+  <description></description>
+  <displayname>ARCADEVarchi2</displayname>
+  <iconbrandcolor>#007ee5</iconbrandcolor>
+  <name>kteam_arcadevarchi2</name>
+  <connectortype>1</connectortype>
+  <openapidefinition>/Connector/kteam_arcadevarchi2_openapidefinition.json</openapidefinition>
+  <connectionparameters>/Connector/kteam_arcadevarchi2_connectionparameters.json</connectionparameters>
+  <policytemplateinstances>/Connector/kteam_arcadevarchi2_policytemplateinstances.json</policytemplateinstances>
+  <iconblob>/Connector/kteam_arcadevarchi2_iconblob.Png</iconblob>
+</Connector>

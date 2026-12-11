@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ImportExportXml version="9.2.26114.151" SolutionPackageVersion="9.2" languagecode="1040" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26114.151" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26114.00153">
+<ImportExportXml version="9.2.26114.151" SolutionPackageVersion="9.2" languagecode="1040" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26114.151" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26114.00156">
   <SolutionManifest>
     <UniqueName>LaboratorioIntegrato</UniqueName>
     <LocalizedNames>
@@ -86,17 +86,16 @@
       <RootComponent type="1" schemaName="kteam_partecipante" behavior="0" />
       <RootComponent type="1" schemaName="kteam_preventivo" behavior="0" />
       <RootComponent type="1" schemaName="kteam_rigacontratto" behavior="0" />
+      <RootComponent type="1" schemaName="kteam_ruolo" behavior="0" />
       <RootComponent type="1" schemaName="kteam_scansione" behavior="0" />
       <RootComponent type="1" schemaName="kteam_stand" behavior="0" />
       <RootComponent type="1" schemaName="kteam_vocedilistino" behavior="0" />
       <RootComponent type="29" id="{3f23853f-6bee-f111-84ea-7ced8d491312}" behavior="0" />
       <RootComponent type="29" id="{78878813-10f4-f111-a5ee-7ced8d491312}" behavior="0" />
-      <RootComponent type="29" id="{c35782c5-f7b7-47ba-84a7-32d83b57aa5f}" behavior="0" />
       <RootComponent type="300" schemaName="cr099_app_3ed39" behavior="0" />
-      <RootComponent type="300" schemaName="kteam_kinetick_ff031" behavior="0" />
-      <RootComponent type="300" schemaName="kteam_scanqr_a5f31" behavior="0" />
+      <RootComponent type="300" schemaName="cr099_apppp23_0d8da" behavior="0" />
       <RootComponent type="372" id="{813c8f52-22fb-45bc-9eab-e401c9d39973}" schemaName="kteam_arcade-20api" behavior="0" />
-      <RootComponent type="372" id="{ce3e70d3-6708-4ce6-8692-9089d1765c23}" schemaName="kteam_arcadevarchi" behavior="0" />
+      <RootComponent type="372" id="{96da08de-adde-487d-a63d-be412f75cff7}" schemaName="kteam_arcadevarchi2" behavior="0" />
       <RootComponent type="66" schemaName="kteam_Kinetik.ArcadeScanner" behavior="0" />
       <RootComponent type="66" schemaName="kteam_Kinetik.MappaFiera" behavior="0" />
       <RootComponent type="66" schemaName="kteam_Kinetik.ScannerIngressi" behavior="0" />
