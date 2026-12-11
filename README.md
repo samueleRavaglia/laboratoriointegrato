@@ -157,6 +157,8 @@ Il piano è nel GitHub Project del team: 6 epic, una issue per task, milestone s
 
 Per avviare tutto da zero: [docs/guida-avvio.md](docs/guida-avvio.md).
 
+Presentazione finale (10 minuti, demo compresa; scaletta e tempi nelle note): [docs/presentazione/ARCADE-Milano-Presentazione-Finale.pptx](docs/presentazione/ARCADE-Milano-Presentazione-Finale.pptx).
+
 **Manca:**
 - il report Power BI: la BI per la direzione è nel gestionale Power Apps (vedi sotto).
 
